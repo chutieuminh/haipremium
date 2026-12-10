@@ -1,4 +1,5 @@
 import { createCustomerOrder } from './user.service.js';
+import { sendTelegram, orderTelegramText } from '../../services/telegram.js';
 import { Op } from 'sequelize';
 import { Inventory, Order, OrderDelivery, OrderItem } from "../../models.js";
 
@@ -12,6 +13,7 @@ export const handlePostOrders = async (req, res) => {
   const code = requestOrderCode(req.user.id, req.body.requestId);
   const result = await createCustomerOrder(req.user.id, req.body, code);
   const { order, replay } = result;
+  if (!replay) void sendTelegram(orderTelegramText(order));
   if (!replay) await audit(req, 'ORDER_CREATED', 'Order', order.id, { orderCode: order.orderCode, total: order.total });
   return success(res, serializeOrder(order, { customer: true, includeDeliveries: false }), replay ? 'Đơn hàng đã được tạo trước đó.' : 'Tạo đơn hàng thành công.', replay ? 200 : 201);
 };

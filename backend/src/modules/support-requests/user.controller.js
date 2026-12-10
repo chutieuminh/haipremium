@@ -1,4 +1,5 @@
 import { sequelize } from "../../config.js";
+import { sendTelegram, supportTelegramText } from '../../services/telegram.js';
 import { Order, SupportRequest, SupportAttachment } from "../../models.js";
 
 import { AppError, success } from "../../utils.js";
@@ -25,6 +26,7 @@ export const handlePostSupportRequests = async (req, res) => {
     for(const file of req.files||[]){const saved=await SupportAttachment.create({requestId:created.id,mimeType:file.mimetype,byteSize:file.size,content:file.buffer},{transaction});attachments.push(attachmentMetadata(saved));}
     return {...created.get({plain:true}),attachments};
   });
+  void sendTelegram(supportTelegramText(request));
   return success(res, request, 'Đã gửi yêu cầu hỗ trợ.', 201);
 };
 
