@@ -349,6 +349,7 @@
   background: var(--hp-bg, #f5f7fb);
   border: 1px solid var(--hp-border, #e2e8f2);
 }
+.ap-modal-tabs--two { grid-template-columns: repeat(2,minmax(0,1fr)); }
 
 .ap-modal-tabs button {
   display: inline-flex;

@@ -1,6 +1,7 @@
 import { sequelize } from '../../config.js';
 import { Order, OrderItem, Product, ProductPackage, User } from '../../models.js';
-import { AppError, numberValue } from '../../utils.js';
+import { AppError } from '../../common/http.js';
+import { numberValue } from '../../common/serializers.js';
 import { validateMoney } from '../../services/validation.js';
 import { notifyOrder } from '../../services/notifications.js';
 import { orderInclude } from '../admin-shared.js';

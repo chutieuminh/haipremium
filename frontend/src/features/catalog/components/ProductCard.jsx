@@ -35,7 +35,7 @@ export default function ProductCard({ product }) {
     >
       <div className="product-card__media">
         <Link to={`/products/${product.slug}`} className="product-card__logo-link">
-          <img src={assetUrl(product.logo)} alt={`Logo ${product.name}`} loading="lazy" />
+          <img src={assetUrl(product.logo)||'/assets/brand-icon.svg'} alt={`Logo ${product.name}`} loading="lazy" />
         </Link>
         {badge && <span className={`product-card__badge product-card__badge--${badge.type}`}>
           {badge.label}
@@ -45,8 +45,8 @@ export default function ProductCard({ product }) {
       <div className="product-card__body">
         <Link className="product-card__name" to={`/products/${product.slug}`}>{product.name}</Link>
         <div className="product-card__price">
-          <div><strong>{formatCurrency(price)}</strong>{originalPrice > price && <del>{formatCurrency(originalPrice)}</del>}</div>
-          {discount > 0 && <span>-{discount}%</span>}
+          <div><strong>{product.packages?.length?formatCurrency(price):'Chưa có gói'}</strong>{product.packages?.length>0&&originalPrice > price && <del>{formatCurrency(originalPrice)}</del>}</div>
+          {product.packages?.length>0&&discount > 0 && <span>-{discount}%</span>}
         </div>
         <div className="product-card__actions">
           <Link className="button button--soft" to={`/products/${product.slug}`}>Chi tiết</Link>

@@ -5,6 +5,7 @@ import { common } from './options.js';
 export const Product = sequelize.define('Product', {
   id: { type: DataTypes.INTEGER.UNSIGNED, autoIncrement: true, primaryKey: true },
   name: { type: DataTypes.STRING(180), allowNull: false },
+  sortOrder: { type: DataTypes.INTEGER.UNSIGNED, allowNull: false, defaultValue: 0 },
   slug: { type: DataTypes.STRING(190), allowNull: false, unique: true },
   shortDescription: { type: DataTypes.STRING(500) },
   description: { type: DataTypes.TEXT('long') },

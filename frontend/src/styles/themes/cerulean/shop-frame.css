@@ -1,0 +1,589 @@
+/* ==========================================================================
+   2. SHOP FRAME — BRIGHT CERULEAN OUTER SHELL + FLOATING ROUNDED SHEET
+   ========================================================================== */
+html.hp-user-theme .shop-dashboard {
+  background: var(--hp-brand) !important;
+  background-image: none !important;
+  color: var(--hp-ink);
+  padding: 12px 12px 12px 0 !important;
+}
+
+html.hp-user-theme .shop-sidebar {
+  background: transparent !important;
+  background-image: none !important;
+  color: #ffffff !important;
+  border-right: 0 !important;
+  box-shadow: none !important;
+}
+
+html.hp-user-theme .shop-brand strong {
+  color: #ffffff !important;
+}
+
+html.hp-user-theme .shop-brand img {
+  background: #ffffff !important;
+  border: 0 !important;
+  box-shadow: 0 4px 12px rgba(3, 105, 161, 0.24) !important;
+}
+
+html.hp-user-theme .shop-brand button {
+  color: #ffffff !important;
+}
+
+html.hp-user-theme .shop-brand button:hover {
+  color: #e0f2fe !important;
+}
+
+html.hp-user-theme .shop-nav__label {
+  color: rgba(224, 242, 254, 0.85) !important;
+  letter-spacing: 0.08em;
+}
+
+html.hp-user-theme .shop-nav__label:not(:first-child),
+html.hp-user-theme .shop-sidebar__bottom,
+html.hp-user-theme .shop-dashboard.is-collapsed .shop-nav-group + .shop-nav-group {
+  border-top-color: rgba(255, 255, 255, 0.2) !important;
+}
+
+html.hp-user-theme .shop-nav__link {
+  border-radius: 999px;
+  color: rgba(255, 255, 255, 0.9) !important;
+  background: transparent;
+}
+
+html.hp-user-theme .shop-nav__link svg {
+  color: inherit;
+  transition: color 0.18s ease;
+}
+
+html.hp-user-theme .shop-nav__link:hover {
+  color: #ffffff !important;
+  background: rgba(255, 255, 255, 0.16) !important;
+}
+
+html.hp-user-theme .shop-nav-pill {
+  border-radius: 999px !important;
+  background: #ffffff !important;
+  border: 0 !important;
+  box-shadow: 0 8px 20px -4px rgba(3, 105, 161, 0.3) !important;
+}
+
+html.hp-user-theme .shop-dashboard.is-collapsed .shop-nav-pill,
+html.hp-user-theme .shop-dashboard.is-collapsed .shop-nav__link {
+  border-radius: 12px !important;
+}
+
+html.hp-user-theme .shop-nav__link.is-active {
+  color: var(--hp-brand-deep) !important;
+  font-weight: 750;
+  background: transparent !important;
+}
+
+html.hp-user-theme .shop-nav__link.is-active svg {
+  color: var(--hp-brand) !important;
+}
+
+html.hp-user-theme .shop-nav:not(.has-pill) .shop-nav__link.is-active {
+  background: #ffffff !important;
+  border: 0 !important;
+  box-shadow: 0 6px 16px rgba(3, 105, 161, 0.24) !important;
+}
+
+html.hp-user-theme .shop-sidebar__bottom .shop-nav__link:hover {
+  background: rgba(255, 255, 255, 0.16) !important;
+  color: #ffffff !important;
+}
+
+html.hp-user-theme .shop-main {
+  min-height: calc(100vh - 24px) !important;
+  border-radius: 24px !important;
+  background: var(--hp-bg) !important;
+  box-shadow:
+    0 20px 50px -12px rgba(7, 89, 133, 0.28),
+    0 0 0 1px rgba(255, 255, 255, 0.24) !important;
+}
+
+html.hp-user-theme .shop-topbar {
+  border-radius: 24px 24px 0 0 !important;
+  background: #ffffff !important;
+  backdrop-filter: none;
+  -webkit-backdrop-filter: none;
+  border-bottom: 1px solid var(--hp-border) !important;
+}
+
+html.hp-user-theme .shop-mobile-brand {
+  display: none;
+}
+
+@media (max-width: 760px) {
+  html.hp-user-theme .shop-dashboard {
+    padding: 0 !important;
+    background: var(--hp-bg) !important;
+    max-width: 100%;
+    overflow-x: clip;
+  }
+
+  /* Fix z-index: Drawer & scrim must sit cleanly ABOVE sticky topbar (30) and contact widget (97) */
+  html.hp-user-theme .shop-sidebar__scrim {
+    z-index: 120 !important;
+    background: rgba(15, 23, 42, 0.52) !important;
+    backdrop-filter: blur(2px);
+    -webkit-backdrop-filter: blur(2px);
+  }
+
+  html.hp-user-theme .shop-sidebar {
+    z-index: 130 !important;
+    width: min(296px, 84vw) !important;
+    max-width: 100vw;
+    padding: 14px 16px max(22px, env(safe-area-inset-bottom)) !important;
+    border-radius: 0 22px 22px 0;
+    background: var(--hp-brand) !important;
+    box-shadow: 12px 0 36px rgba(7, 89, 133, 0.34) !important;
+    overflow-y: auto;
+    -webkit-overflow-scrolling: touch;
+  }
+
+  html.hp-user-theme .shop-sidebar .shop-brand {
+    height: auto;
+    min-height: 52px;
+    padding: 4px 4px 14px 8px;
+    margin-bottom: 12px;
+    border-bottom: 1px solid rgba(255, 255, 255, 0.18);
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+  }
+
+  html.hp-user-theme .shop-sidebar .shop-brand__home {
+    min-width: 0;
+    gap: 10px;
+  }
+
+  html.hp-user-theme .shop-sidebar .shop-brand img {
+    width: 34px;
+    height: 34px;
+    padding: 4px;
+    border-radius: 10px;
+    flex: 0 0 34px;
+  }
+
+  html.hp-user-theme .shop-sidebar .shop-brand strong {
+    font-size: 16px;
+    font-weight: 800;
+    letter-spacing: -0.02em;
+    color: #ffffff !important;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+
+  html.hp-user-theme .shop-sidebar .shop-brand button {
+    display: grid !important;
+    place-items: center;
+    width: 34px;
+    height: 34px;
+    flex: 0 0 34px;
+    padding: 0;
+    border-radius: 10px;
+    background: rgba(255, 255, 255, 0.16) !important;
+    color: #ffffff !important;
+    transition: background-color 0.16s ease;
+  }
+
+  html.hp-user-theme .shop-sidebar .shop-brand button:hover,
+  html.hp-user-theme .shop-sidebar .shop-brand button:active {
+    background: rgba(255, 255, 255, 0.28) !important;
+    color: #ffffff !important;
+  }
+
+  html.hp-user-theme .shop-sidebar .shop-brand button svg {
+    width: 18px;
+    height: 18px;
+  }
+
+  html.hp-user-theme .shop-main {
+    width: 100% !important;
+    min-height: 100vh !important;
+    margin-left: 0 !important;
+    border-radius: 0 !important;
+    box-shadow: none !important;
+    max-width: 100%;
+    overflow-x: clip;
+  }
+
+  /* Clean App-Style Mobile Topbar with Logo + Shop Name */
+  html.hp-user-theme .shop-topbar {
+    height: 60px !important;
+    padding: 0 14px !important;
+    gap: 8px;
+    border-radius: 0 !important;
+    box-shadow: 0 4px 14px -10px rgba(2, 132, 199, 0.22);
+  }
+
+  html.hp-user-theme .shop-topbar__left {
+    min-width: 0;
+    flex: 1 1 auto;
+    gap: 10px;
+  }
+
+  html.hp-user-theme .shop-menu-button {
+    width: 38px;
+    height: 38px;
+    flex: 0 0 38px;
+    border-radius: 10px;
+    border: 1px solid var(--hp-border);
+    background: var(--hp-bg) !important;
+    color: var(--hp-ink) !important;
+  }
+
+  html.hp-user-theme .shop-mobile-brand {
+    display: inline-flex;
+    align-items: center;
+    gap: 9px;
+    min-width: 0;
+    text-decoration: none;
+    padding: 3px 4px 3px 0;
+    border-radius: 10px;
+  }
+
+  html.hp-user-theme .shop-mobile-brand__logo {
+    width: 32px;
+    height: 32px;
+    flex: 0 0 32px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 5px;
+    overflow: hidden;
+    border-radius: 9px;
+    background: var(--hp-brand-soft);
+    border: 1px solid var(--hp-sky-border);
+  }
+
+  html.hp-user-theme .shop-mobile-brand__logo img {
+    width: 20px;
+    height: 20px;
+    max-width: 100%;
+    max-height: 100%;
+    object-fit: contain;
+    display: block;
+  }
+
+  html.hp-user-theme .shop-mobile-brand__name {
+    font-size: 15px;
+    font-weight: 800;
+    letter-spacing: -0.02em;
+    color: var(--hp-ink);
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+
+  html.hp-user-theme .shop-topbar__right {
+    flex: 0 0 auto;
+    gap: 6px;
+  }
+
+  html.hp-user-theme .shop-topbar__right > .shop-auth-btn--primary {
+    height: 36px;
+    padding: 0 12px;
+    border-radius: 10px;
+    font-size: 12.5px;
+  }
+
+  /* Storefront Content Polish on Mobile */
+  html.hp-user-theme .shop-content {
+    grid-template-columns: minmax(0, 1fr) !important;
+    padding: 16px 14px 104px !important;
+    gap: 18px !important;
+  }
+
+  html.hp-user-theme .shop-content--route {
+    padding: 12px 12px 100px !important;
+  }
+
+  html.hp-user-theme .shop-section-head {
+    gap: 10px;
+    margin-bottom: 12px;
+  }
+
+  html.hp-user-theme .shop-section-head h1,
+  html.hp-user-theme .shop-package-heading h2 {
+    font-size: 15.5px;
+  }
+
+  html.hp-user-theme .shop-product-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
+    gap: 10px !important;
+  }
+
+  html.hp-user-theme .shop-product {
+    min-height: 68px;
+    padding: 10px 11px !important;
+    gap: 10px !important;
+    border-radius: 13px;
+  }
+
+  html.hp-user-theme .shop-product__logo {
+    width: 38px !important;
+    height: 38px !important;
+    border-radius: 10px;
+  }
+
+  html.hp-user-theme .shop-product__copy {
+    gap: 3px;
+  }
+
+  html.hp-user-theme .shop-product__copy strong {
+    font-size: 13px !important;
+    line-height: 1.25;
+  }
+
+  html.hp-user-theme .shop-product__copy small {
+    font-size: 11.5px !important;
+  }
+
+  html.hp-user-theme .shop-package-heading {
+    margin: 20px 0 12px;
+    gap: 8px;
+    flex-wrap: wrap;
+  }
+
+  html.hp-user-theme .shop-package-heading span {
+    font-size: 11.5px;
+    max-width: 100%;
+  }
+
+  html.hp-user-theme .shop-package__badge {
+    font-size: 12px !important;
+    padding: 6px 10px;
+  }
+
+  html.hp-user-theme .shop-package li {
+    font-size: 11.5px !important;
+  }
+
+  html.hp-user-theme .shop-package__price {
+    font-size: 15.5px !important;
+  }
+
+  html.hp-user-theme .shop-order-card {
+    position: static !important;
+    padding: 16px !important;
+    border-radius: 16px;
+  }
+
+  html.hp-user-theme .shop-cart-list {
+    max-height: 36vh;
+  }
+
+  html.hp-user-theme .shop-cart-item {
+    padding: 10px;
+    gap: 10px;
+  }
+
+  html.hp-user-theme .shop-cart-item__remove {
+    opacity: 1 !important;
+    top: 6px;
+    right: 6px;
+    width: 28px;
+    height: 28px;
+  }
+
+  html.hp-user-theme .shop-quantity {
+    height: 34px;
+  }
+
+  html.hp-user-theme .shop-checkout {
+    min-height: 46px;
+    font-size: 13.5px;
+    border-radius: 12px;
+  }
+
+  html.hp-user-theme .shop-detail-section {
+    margin-top: 4px;
+  }
+
+  html.hp-user-theme .shop-detail-card {
+    padding: 15px 16px;
+    border-radius: 14px;
+  }
+
+  html.hp-user-theme .cw-root {
+    right: 14px;
+    bottom: max(16px, env(safe-area-inset-bottom));
+  }
+}
+
+@media (max-width: 540px) {
+  html.hp-user-theme .shop-section-head {
+    flex-direction: column;
+    align-items: stretch;
+  }
+
+  html.hp-user-theme .shop-search {
+    width: 100% !important;
+    height: 42px;
+    padding: 0 13px;
+    border-radius: 12px;
+  }
+
+  html.hp-user-theme .shop-search input {
+    font-size: 14px;
+  }
+
+  /* 2-column vertical package cards on mobile (matches desktop card orientation) */
+  html.hp-user-theme .shop-package-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
+    gap: 10px !important;
+  }
+
+  html.hp-user-theme .shop-package {
+    min-height: 196px !important;
+    padding: 12px 11px !important;
+    border-radius: 13px;
+    align-items: stretch;
+    text-align: left;
+  }
+
+  html.hp-user-theme .shop-package__top {
+    justify-content: stretch;
+  }
+
+  html.hp-user-theme .shop-package__badge {
+    width: 100%;
+    justify-content: center;
+    text-align: center;
+    font-size: 11.5px !important;
+    line-height: 1.3;
+    padding: 7px 8px;
+    border-radius: 8px;
+    word-break: break-word;
+  }
+
+  html.hp-user-theme .shop-package ul {
+    margin: 10px 0 10px !important;
+    display: grid !important;
+    gap: 6px !important;
+  }
+
+  html.hp-user-theme .shop-package li {
+    align-items: flex-start;
+    justify-content: flex-start;
+    gap: 5px;
+    font-size: 11.5px !important;
+    line-height: 1.35;
+    text-align: left;
+  }
+
+  html.hp-user-theme .shop-package li svg {
+    width: 13px;
+    height: 13px;
+    margin-top: 1px;
+    flex: 0 0 13px;
+  }
+
+  html.hp-user-theme .shop-package__description {
+    margin: 0 0 8px;
+    font-size: 11px;
+    line-height: 1.35;
+  }
+
+  html.hp-user-theme .shop-package__foot {
+    margin-top: auto;
+    padding-top: 9px;
+  }
+
+  html.hp-user-theme .shop-package__price {
+    font-size: 15px !important;
+  }
+
+  html.hp-user-theme .shop-mobile-brand__name {
+    font-size: 14.5px;
+  }
+}
+
+@media (max-width: 340px) {
+  html.hp-user-theme .shop-package-grid {
+    grid-template-columns: minmax(0, 1fr) !important;
+  }
+}
+
+@media (max-width: 360px) {
+  html.hp-user-theme .shop-product-grid {
+    grid-template-columns: minmax(0, 1fr) !important;
+  }
+}
+
+html.hp-user-theme .shop-menu-button {
+  color: var(--hp-ink-2) !important;
+}
+
+html.hp-user-theme .shop-menu-button:hover {
+  background: var(--hp-brand-soft) !important;
+  color: var(--hp-brand) !important;
+}
+
+html.hp-user-theme .shop-global-search,
+html.hp-user-theme .shop-search {
+  background: var(--hp-bg) !important;
+  border-color: var(--hp-border) !important;
+  color: var(--hp-ink);
+}
+
+html.hp-user-theme .shop-global-search:focus-within,
+html.hp-user-theme .shop-search:focus-within {
+  background: #ffffff !important;
+  border-color: var(--hp-sky) !important;
+  box-shadow: 0 0 0 3px rgba(14, 165, 233, 0.14) !important;
+}
+
+html.hp-user-theme .shop-topbar__right > .shop-auth-btn--ghost,
+html.hp-user-theme .shop-topbar__right .hp-notifications__bell,
+html.hp-user-theme .shop-topbar__right > .shop-account-pill {
+  border-color: var(--hp-border) !important;
+  background: #ffffff !important;
+  color: var(--hp-ink-2) !important;
+}
+
+html.hp-user-theme .shop-topbar__right > .shop-auth-btn--ghost:hover,
+html.hp-user-theme .shop-topbar__right .hp-notifications__bell:hover,
+html.hp-user-theme .shop-topbar__right .hp-notifications__bell[aria-expanded="true"],
+html.hp-user-theme .shop-topbar__right > .shop-account-pill:hover {
+  border-color: var(--hp-border-strong) !important;
+  background: var(--hp-brand-soft) !important;
+  color: var(--hp-brand) !important;
+}
+
+html.hp-user-theme .shop-topbar__right > .shop-admin-pill {
+  background: var(--hp-brand-soft) !important;
+  border-color: var(--hp-sky-border) !important;
+  color: var(--hp-brand-deep) !important;
+}
+
+html.hp-user-theme .shop-topbar__right > .shop-admin-pill:hover {
+  background: var(--hp-brand) !important;
+  border-color: var(--hp-brand) !important;
+  color: #ffffff !important;
+}
+
+html.hp-user-theme .shop-topbar__right > .shop-auth-btn--primary {
+  background: var(--hp-brand) !important;
+  background-image: none !important;
+  color: #ffffff !important;
+  box-shadow: 0 6px 14px -4px rgba(2, 132, 199, 0.34) !important;
+}
+
+html.hp-user-theme .shop-topbar__right > .shop-auth-btn--primary:hover {
+  background: var(--hp-brand-hover) !important;
+  background-image: none !important;
+}
+
+html.hp-user-theme .shop-avatar,
+html.hp-user-theme .acc-avatar-lg,
+html.hp-user-theme .acc-avatar-xl {
+  background: var(--hp-brand) !important;
+  background-image: none !important;
+}
+

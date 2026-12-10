@@ -1,7 +1,7 @@
 import { body } from 'express-validator';
 
 import { validate } from "../../middleware.js";
-import { asyncHandler } from "../../utils.js";
+import { asyncHandler } from '../../common/http.js';
 
 import { handlePostOrders, handleGetOrdersRequestsByRequestId, handleGetOrdersMyOrders, handleGetOrdersByOrderCode, handleGetOrdersByOrderCodeDeliveries } from "./user.controller.js";
 
@@ -17,6 +17,7 @@ router.post('/orders', [
   body('expectedQuantity').isInt({min:1,max:99}),
   body('expectedUnitPrice').isFloat({min:0,max:9999999999.99}),
   body('expectedTotal').isFloat({min:0,max:9999999999.99}),
+  body('renewalItemId').optional({nullable:true}).isInt({min:1,max:4294967295}),
 ], validate, asyncHandler(handlePostOrders));
 
 router.get('/orders/requests/:requestId', asyncHandler(handleGetOrdersRequestsByRequestId));

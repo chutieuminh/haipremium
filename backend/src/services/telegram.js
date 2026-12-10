@@ -65,6 +65,7 @@ export function orderTelegramText(order) {
     '<b>🔔 HẢI PREMIUM — ĐƠN HÀNG MỚI</b>',
     '━━━━━━━━━━━━━━━',
     `<b>Mã đơn:</b> ${safe(order.orderCode, 40)}`,
+    ...(order.renewalOrderCode ? [`<b>Gia hạn từ đơn:</b> ${safe(order.renewalOrderCode, 40)}`] : []),
     `<b>Khách hàng:</b> ${safe(order.customerName, 120)}`,
     `<b>SĐT:</b> ${safe(order.customerPhone, 30)}`,
     `<b>Email:</b> ${safe(order.customerEmail, 190)}`,

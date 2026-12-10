@@ -1,6 +1,7 @@
 import { Category, OrderItem, Product, ProductPackage, User } from "../models.js";
 
-import { AppError, numberValue } from "../utils.js";
+import { AppError } from '../common/http.js';
+import { numberValue } from '../common/serializers.js';
 
 import { pageParams } from "../services/validation.js";
 
@@ -62,7 +63,7 @@ export const orderInclude = [
   { model: User, as: 'user', attributes: ['id', 'fullName', 'email', 'phone'] },
   { model: OrderItem, as: 'items', include: [
     { model: Product, as: 'product', paranoid: false, include: productInclude },
-    { model: ProductPackage, as: 'package' },
+    { model: ProductPackage, as: 'package', paranoid: false },
 
   ] },
 ];

@@ -1,11 +1,36 @@
+import { Op } from 'sequelize';
 import { sequelize } from '../../config.js';
 import { Cart, CartItem, Category, CouponUsage, Order, OrderItem, Product, ProductPackage } from '../../models.js';
-import { AppError, calculateCoupon } from '../../utils.js';
+import { AppError } from '../../common/http.js';
+import { calculateCoupon } from '../../common/pricing.js';
 import { assertCheckoutSnapshot, assertReplay } from '../../services/checkout.js';
 import { validateMoney } from '../../services/validation.js';
 import { findValidCoupon } from '../../services/coupons.js';
 import { notifyOrder } from '../../services/notifications.js';
 import { cartInclude, serializeCart, orderInclude } from '../user-shared.js';
+
+async function getRenewalSource(userId, itemId, pkg, transaction) {
+  if (itemId == null) return null;
+  const source = await OrderItem.findOne({
+    where: { id: itemId, productId: pkg.productId },
+    include: [{ model: Order, as: 'order', required: true, where: { userId, orderStatus: 'completed' } }],
+    transaction,
+    lock: transaction.LOCK.UPDATE,
+  });
+  if (!source) throw new AppError('Không tìm thấy gói đã bàn giao phù hợp để gia hạn.', 422);
+
+  const existing = await Order.findOne({
+    where: {
+      userId,
+      renewalItemId: source.id,
+      orderStatus: { [Op.notIn]: ['cancelled', 'refunded'] },
+    },
+    transaction,
+    lock: transaction.LOCK.UPDATE,
+  });
+  if (existing) throw new AppError(`Gói này đã có đơn gia hạn ${existing.orderCode}. Vui lòng xem trạng thái trong mục Gia hạn gói.`, 409);
+  return source;
+}
 
 export async function createCustomerOrder(userId, body, code) {
   return sequelize.transaction(async (transaction) => {
@@ -35,6 +60,7 @@ export async function createCustomerOrder(userId, body, code) {
     const coupon = await findValidCoupon(body.couponCode, subtotal, userId, transaction);
     const discountAmount = calculateCoupon(coupon, subtotal);
     assertCheckoutSnapshot(cartItems[0], Number(lockedPackages[0].pkg.salePrice), discountAmount, body);
+    const renewal = await getRenewalSource(userId, body.renewalItemId, lockedPackages[0].pkg, transaction);
     const order = await Order.create({
       orderCode: code,
       userId: userId,
@@ -47,6 +73,8 @@ export async function createCustomerOrder(userId, body, code) {
       discountAmount,
       total: Math.round((subtotal - discountAmount) * 100) / 100,
       orderStatus: 'pending',
+      renewalItemId: renewal?.id ?? null,
+      renewalOrderCode: renewal?.order.orderCode ?? null,
     }, { transaction });
 
     for (const { pkg, quantity } of lockedPackages) {

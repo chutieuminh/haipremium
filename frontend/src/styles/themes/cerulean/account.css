@@ -1,0 +1,1160 @@
+/* ==========================================================================
+   11. CLEAN SCIENTIFIC ACCOUNT PAGE LAYOUT (DESKTOP + MOBILE)
+   ========================================================================== */
+html.hp-user-theme .acc-clean {
+  max-width: 1080px;
+  width: 100%;
+  min-width: 0;
+  margin-inline: auto;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 18px;
+}
+
+/* Header Card with Identity Lockup + Icon Underline Tabs */
+html.hp-user-theme .acc-header-clean {
+  min-width: 0;
+  max-width: 100%;
+  background: var(--hp-surface);
+  border: 1px solid var(--hp-border);
+  border-radius: 16px;
+  box-shadow: var(--hp-shadow-card);
+  overflow: hidden;
+}
+
+html.hp-user-theme .acc-header-clean__row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 14px 18px;
+  padding: 20px 24px 18px;
+}
+
+html.hp-user-theme .acc-header-clean__identity-wrap {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  min-width: 0;
+  flex: 1 1 260px;
+}
+
+html.hp-user-theme .acc-avatar-monogram {
+  width: 46px;
+  height: 46px;
+  flex: 0 0 46px;
+  border-radius: 13px;
+  background: var(--hp-brand-soft);
+  border: 1px solid var(--hp-sky-border);
+  color: var(--hp-brand-deep);
+  font-size: 15px;
+  font-weight: 850;
+  letter-spacing: 0.02em;
+  display: grid;
+  place-items: center;
+}
+
+html.hp-user-theme .acc-header-clean__identity {
+  min-width: 0;
+  display: grid;
+  gap: 3px;
+}
+
+html.hp-user-theme .acc-header-clean__title-line {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+html.hp-user-theme .acc-header-clean__title-line h1 {
+  margin: 0;
+  font-size: 20px;
+  font-weight: 800;
+  letter-spacing: -0.4px;
+  color: var(--hp-ink);
+  line-height: 1.25;
+}
+
+html.hp-user-theme .acc-role-tag,
+html.hp-user-theme .acc-member-tag {
+  padding: 2px 8px;
+  border-radius: 999px;
+  font-size: 11px;
+  font-weight: 750;
+  line-height: 1.35;
+}
+
+html.hp-user-theme .acc-role-tag {
+  background: var(--hp-brand-soft);
+  color: var(--hp-brand-deep);
+  border: 1px solid var(--hp-sky-border);
+}
+
+html.hp-user-theme .acc-member-tag {
+  background: var(--hp-bg);
+  color: var(--hp-ink-2);
+  border: 1px solid var(--hp-border);
+}
+
+html.hp-user-theme .acc-header-clean__identity p {
+  margin: 0;
+  font-size: 13px;
+  color: var(--hp-muted);
+  overflow-wrap: anywhere;
+}
+
+html.hp-user-theme .acc-header-clean__actions {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex: 0 0 auto;
+}
+
+html.hp-user-theme .acc-header-clean__actions .acc-quick-btn {
+  height: 38px;
+  padding: 0 14px;
+  border-radius: 10px;
+  font-size: 12.5px;
+  font-weight: 700;
+  white-space: nowrap;
+  box-shadow: none;
+}
+
+html.hp-user-theme .acc-header-clean__actions .acc-quick-btn--primary {
+  background: var(--hp-brand) !important;
+  background-image: none !important;
+  color: #ffffff !important;
+  border: 1px solid var(--hp-brand) !important;
+}
+
+html.hp-user-theme .acc-header-clean__actions .acc-quick-btn--primary:hover {
+  background: var(--hp-brand-hover) !important;
+  border-color: var(--hp-brand-hover) !important;
+}
+
+/* Flush Underline Tab Bar with Icons */
+html.hp-user-theme .acc-tabs-clean {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  padding: 0 20px;
+  border-top: 1px solid #edf3fa;
+  overflow-x: auto;
+  scrollbar-width: none;
+  -webkit-overflow-scrolling: touch;
+}
+
+html.hp-user-theme .acc-tabs-clean::-webkit-scrollbar {
+  display: none;
+}
+
+html.hp-user-theme .acc-tabs-clean button {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  height: 46px;
+  padding: 0 13px;
+  border: 0;
+  border-bottom: 2px solid transparent;
+  background: transparent;
+  color: var(--hp-muted);
+  font-size: 13px;
+  font-weight: 650;
+  white-space: nowrap;
+  flex: 0 0 auto;
+  cursor: pointer;
+  transition: color 0.16s ease, border-color 0.16s ease;
+}
+
+html.hp-user-theme .acc-tabs-clean button svg {
+  flex: 0 0 auto;
+  opacity: 0.78;
+}
+
+html.hp-user-theme .acc-tabs-clean button:hover {
+  color: var(--hp-ink);
+}
+
+html.hp-user-theme .acc-tabs-clean button.is-active {
+  color: var(--hp-brand);
+  font-weight: 750;
+  border-bottom-color: var(--hp-brand);
+}
+
+html.hp-user-theme .acc-tabs-clean button.is-active svg {
+  opacity: 1;
+}
+
+html.hp-user-theme .acc-tabs-clean button b {
+  min-width: 18px;
+  height: 18px;
+  padding: 0 5px;
+  border-radius: 999px;
+  background: var(--hp-bg-subtle);
+  color: var(--hp-brand-deep);
+  font-size: 10.5px;
+  font-weight: 800;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+}
+
+html.hp-user-theme .acc-tabs-clean button.is-active b {
+  background: var(--hp-brand-soft);
+  color: var(--hp-brand);
+}
+
+html.hp-user-theme .acc-tabs-clean button b.is-urgent {
+  background: #fef2f2;
+  color: #dc2626;
+}
+
+/* Overview Workspace */
+html.hp-user-theme .acc-overview-clean {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 18px;
+  min-width: 0;
+}
+
+/* 4 Clean Compact KPI Cards */
+html.hp-user-theme .acc-kpi-clean-grid {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 12px;
+}
+
+html.hp-user-theme .acc-kpi-clean {
+  padding: 15px 17px;
+  border-radius: 14px;
+  border: 1px solid var(--hp-border);
+  background: var(--hp-surface);
+  box-shadow: var(--hp-shadow-card);
+  text-align: left;
+  font: inherit;
+  display: grid;
+  gap: 5px;
+  min-width: 0;
+  transition: border-color 0.16s ease, transform 0.16s ease;
+}
+
+html.hp-user-theme button.acc-kpi-clean {
+  cursor: pointer;
+}
+
+html.hp-user-theme button.acc-kpi-clean:hover {
+  border-color: var(--hp-sky);
+  transform: translateY(-1px);
+}
+
+html.hp-user-theme .acc-kpi-clean__top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+html.hp-user-theme .acc-kpi-clean__top span {
+  font-size: 12px;
+  font-weight: 650;
+  color: var(--hp-muted);
+}
+
+html.hp-user-theme .acc-kpi-clean__ico {
+  width: 28px;
+  height: 28px;
+  border-radius: 8px;
+  background: var(--hp-brand-soft);
+  color: var(--hp-brand);
+  display: grid;
+  place-items: center;
+  flex: 0 0 28px;
+}
+
+html.hp-user-theme .acc-kpi-clean__ico--green {
+  background: var(--hp-success-soft);
+  color: var(--hp-success);
+}
+
+html.hp-user-theme .acc-kpi-clean__ico--amber {
+  background: #fffbeb;
+  color: #d97706;
+}
+
+html.hp-user-theme .acc-kpi-clean strong {
+  font-size: clamp(18px, 2vw, 22px);
+  font-weight: 800;
+  letter-spacing: -0.45px;
+  color: var(--hp-ink);
+  font-variant-numeric: tabular-nums;
+  line-height: 1.2;
+  overflow-wrap: anywhere;
+}
+
+html.hp-user-theme .acc-kpi-clean small {
+  font-size: 11.5px;
+  color: var(--hp-muted);
+}
+
+/* 2-Column Overview Grid (Desktop) -> 1-Column Stack (Tablet/Mobile) */
+html.hp-user-theme .acc-ov-grid {
+  display: grid;
+  grid-template-columns: minmax(0, 1.55fr) minmax(290px, 0.85fr);
+  gap: 18px;
+  align-items: start;
+  min-width: 0;
+}
+
+html.hp-user-theme .acc-ov-main,
+html.hp-user-theme .acc-ov-side {
+  display: grid;
+  gap: 16px;
+  min-width: 0;
+}
+
+/* Clean Section Cards */
+html.hp-user-theme .acc-card-clean {
+  padding: 20px 22px;
+  border-radius: 16px;
+  border: 1px solid var(--hp-border);
+  background: var(--hp-surface);
+  box-shadow: var(--hp-shadow-card);
+  min-width: 0;
+}
+
+html.hp-user-theme .acc-card-clean__head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px 14px;
+  padding-bottom: 13px;
+  margin-bottom: 14px;
+  border-bottom: 1px solid #edf3fa;
+}
+
+html.hp-user-theme .acc-card-clean__head h1,
+html.hp-user-theme .acc-card-clean__head h2 {
+  margin: 0;
+  font-size: 15.5px;
+  font-weight: 800;
+  color: var(--hp-ink);
+}
+
+html.hp-user-theme .acc-card-clean__sub {
+  margin: 3px 0 0;
+  font-size: 12.5px;
+  color: var(--hp-muted);
+  line-height: 1.45;
+}
+
+html.hp-user-theme .acc-card-clean__head > button,
+html.hp-user-theme .acc-head-link {
+  display: inline-flex;
+  align-items: center;
+  gap: 3px;
+  border: 0;
+  padding: 0;
+  background: transparent;
+  color: var(--hp-brand);
+  font-size: 12.5px;
+  font-weight: 700;
+  text-decoration: none;
+  white-space: nowrap;
+  cursor: pointer;
+}
+
+html.hp-user-theme .acc-card-clean__head > button:hover,
+html.hp-user-theme .acc-head-link:hover {
+  color: var(--hp-brand-hover);
+}
+
+/* Flat Hairline Service Rows inside Overview */
+html.hp-user-theme .acc-svc-rows {
+  display: grid;
+}
+
+html.hp-user-theme .acc-svc-row {
+  display: grid;
+  grid-template-columns: 42px minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 13px;
+  padding: 13px 0;
+  border-bottom: 1px solid #edf3fa;
+}
+
+html.hp-user-theme .acc-svc-row:first-child {
+  padding-top: 2px;
+}
+
+html.hp-user-theme .acc-svc-row:last-child {
+  padding-bottom: 2px;
+  border-bottom: 0;
+}
+
+html.hp-user-theme .acc-svc-row__logo {
+  width: 42px;
+  height: 42px;
+  border-radius: 10px;
+  border: 1px solid var(--hp-border);
+  background: #ffffff;
+  display: grid;
+  place-items: center;
+  overflow: hidden;
+  padding: 4px;
+}
+
+html.hp-user-theme .acc-svc-row__logo img {
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+  border-radius: 6px;
+}
+
+html.hp-user-theme .acc-svc-row__info {
+  min-width: 0;
+  display: grid;
+  gap: 2px;
+}
+
+html.hp-user-theme .acc-svc-row__info strong {
+  font-size: 14px;
+  font-weight: 750;
+  color: var(--hp-ink);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+html.hp-user-theme .acc-svc-row__info small {
+  font-size: 12px;
+  color: var(--hp-muted);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+html.hp-user-theme .acc-svc-row__progress {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-top: 4px;
+  min-width: 0;
+}
+
+html.hp-user-theme .acc-svc-row__progress .svc-progress__track {
+  width: 84px;
+  flex: 0 0 84px;
+  height: 4px;
+  background: var(--hp-bg-subtle);
+}
+
+html.hp-user-theme .acc-svc-row__progress span {
+  font-size: 11px;
+  color: var(--hp-muted);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+html.hp-user-theme .acc-svc-row__actions {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+}
+
+html.hp-user-theme .acc-svc-row__btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 5px;
+  height: 32px;
+  padding: 0 12px;
+  border-radius: 8px;
+  border: 1px solid var(--hp-border-strong);
+  background: #ffffff;
+  color: var(--hp-brand-deep);
+  font-size: 12px;
+  font-weight: 700;
+  white-space: nowrap;
+  cursor: pointer;
+  transition: background-color 0.15s ease, border-color 0.15s ease, color 0.15s ease;
+}
+
+html.hp-user-theme .acc-svc-row__btn:hover {
+  background: var(--hp-brand);
+  border-color: var(--hp-brand);
+  color: #ffffff;
+}
+
+/* Recent Orders inside Overview */
+html.hp-user-theme .acc-recent-list {
+  display: grid;
+}
+
+html.hp-user-theme .acc-recent-item {
+  width: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 12px 0;
+  border: 0;
+  border-bottom: 1px solid #edf3fa;
+  background: transparent;
+  text-align: left;
+  font: inherit;
+  cursor: pointer;
+  transition: background-color 0.15s ease;
+}
+
+html.hp-user-theme .acc-recent-item:first-child {
+  padding-top: 2px;
+}
+
+html.hp-user-theme .acc-recent-item:last-child {
+  padding-bottom: 2px;
+  border-bottom: 0;
+}
+
+html.hp-user-theme .acc-recent-item:hover strong {
+  color: var(--hp-brand);
+}
+
+html.hp-user-theme .acc-recent-item__left {
+  min-width: 0;
+  display: grid;
+  gap: 3px;
+}
+
+html.hp-user-theme .acc-recent-item__top {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 7px;
+}
+
+html.hp-user-theme .acc-recent-item__top code {
+  font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+  font-size: 11.5px;
+  font-weight: 750;
+  color: var(--hp-brand-deep);
+}
+
+html.hp-user-theme .acc-recent-item__left strong {
+  font-size: 13.5px;
+  font-weight: 700;
+  color: var(--hp-ink);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  transition: color 0.15s ease;
+}
+
+html.hp-user-theme .acc-recent-item__left small {
+  font-size: 11.5px;
+  color: var(--hp-muted);
+}
+
+html.hp-user-theme .acc-recent-item__right {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  flex: 0 0 auto;
+  color: var(--hp-muted);
+}
+
+html.hp-user-theme .acc-recent-item__right b {
+  font-size: 14px;
+  font-weight: 800;
+  color: var(--hp-ink);
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+
+/* Side Rail: Profile Health & Care Support */
+html.hp-user-theme .acc-side-panel {
+  display: grid;
+  gap: 13px;
+}
+
+html.hp-user-theme .acc-side-panel__head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+}
+
+html.hp-user-theme .acc-side-panel__head h3 {
+  margin: 0;
+  font-size: 14.5px;
+  font-weight: 800;
+  color: var(--hp-ink);
+}
+
+html.hp-user-theme .acc-pct-badge {
+  padding: 2px 9px;
+  border-radius: 999px;
+  background: var(--hp-success-soft);
+  color: var(--hp-success);
+  font-size: 11.5px;
+  font-weight: 800;
+  font-variant-numeric: tabular-nums;
+}
+
+html.hp-user-theme .acc-completion__bar > div {
+  background: var(--hp-brand) !important;
+  background-image: none !important;
+}
+
+html.hp-user-theme .acc-checklist {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  gap: 9px;
+}
+
+html.hp-user-theme .acc-checklist li {
+  display: flex;
+  align-items: flex-start;
+  gap: 8px;
+  font-size: 12.5px;
+  line-height: 1.4;
+  color: var(--hp-muted);
+}
+
+html.hp-user-theme .acc-checklist li svg {
+  flex: 0 0 auto;
+  margin-top: 2px;
+  color: var(--hp-muted);
+}
+
+html.hp-user-theme .acc-checklist li.is-done {
+  color: var(--hp-ink-2);
+}
+
+html.hp-user-theme .acc-checklist li.is-done svg {
+  color: var(--hp-success);
+}
+
+html.hp-user-theme .acc-side-btn {
+  width: 100%;
+  height: 38px;
+  padding: 0 13px;
+  border-radius: 10px;
+  border: 1px solid var(--hp-border-strong);
+  background: var(--hp-bg);
+  color: var(--hp-ink);
+  font-size: 12.5px;
+  font-weight: 700;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  cursor: pointer;
+  transition: border-color 0.15s ease, color 0.15s ease, background-color 0.15s ease;
+}
+
+html.hp-user-theme .acc-side-btn:hover {
+  background: #ffffff;
+  border-color: var(--hp-brand);
+  color: var(--hp-brand);
+}
+
+html.hp-user-theme .acc-care-card {
+  padding: 18px;
+  border-radius: 16px;
+  border: 1px solid var(--hp-sky-border);
+  background: var(--hp-brand-soft);
+  display: grid;
+  gap: 14px;
+}
+
+html.hp-user-theme .acc-care-card__top {
+  display: flex;
+  align-items: flex-start;
+  gap: 11px;
+}
+
+html.hp-user-theme .acc-care-card__top strong {
+  display: block;
+  font-size: 13.5px;
+  font-weight: 800;
+  color: var(--hp-ink);
+  line-height: 1.3;
+}
+
+html.hp-user-theme .acc-care-card__top p {
+  margin: 4px 0 0;
+  font-size: 12px;
+  line-height: 1.5;
+  color: var(--hp-ink-2);
+}
+
+html.hp-user-theme .acc-care-strip__icon {
+  width: 36px;
+  height: 36px;
+  border-radius: 10px;
+  background: #ffffff;
+  border: 1px solid var(--hp-sky-border);
+  color: var(--hp-brand);
+  display: grid;
+  place-items: center;
+  flex: 0 0 36px;
+}
+
+html.hp-user-theme .acc-care-card__actions {
+  display: grid;
+  gap: 8px;
+}
+
+html.hp-user-theme .acc-care-strip__zalo {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 7px;
+  width: 100%;
+  height: 38px;
+  padding: 0 14px;
+  border-radius: 10px;
+  background: var(--hp-brand);
+  color: #ffffff;
+  font-size: 12.5px;
+  font-weight: 700;
+  white-space: nowrap;
+  text-decoration: none;
+}
+
+html.hp-user-theme .acc-care-strip__zalo:hover {
+  background: var(--hp-brand-hover);
+}
+
+html.hp-user-theme .acc-care-strip__zalo img {
+  width: 18px;
+  height: 18px;
+  border-radius: 4px;
+}
+
+html.hp-user-theme .acc-care-card__more {
+  width: 100%;
+  height: 34px;
+  border-radius: 9px;
+  border: 1px solid var(--hp-sky-border);
+  background: #ffffff;
+  color: var(--hp-brand-deep);
+  font-size: 12px;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+html.hp-user-theme .acc-care-card__more:hover {
+  border-color: var(--hp-brand);
+  color: var(--hp-brand);
+}
+
+/* Symmetrical 2-Column Profile & Password Split on Desktop */
+html.hp-user-theme .acc-profile-split {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 18px;
+  align-items: start;
+  min-width: 0;
+}
+
+html.hp-user-theme .acc-inline-security {
+  margin-top: 16px;
+  padding-top: 13px;
+  border-top: 1px solid #edf3fa;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  font-size: 12.5px;
+  color: var(--hp-muted);
+}
+
+html.hp-user-theme .acc-inline-security span {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+
+html.hp-user-theme .acc-inline-security svg {
+  color: var(--hp-success);
+}
+
+/* Services & Renew Section Header Hierarchy */
+html.hp-user-theme .acc-section-head--stacked {
+  display: grid;
+  gap: 14px;
+  padding: 18px 22px;
+}
+
+html.hp-user-theme .acc-section-head__top {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px 16px;
+}
+
+html.hp-user-theme .acc-filter-pills {
+  padding-top: 12px;
+  border-top: 1px solid #edf3fa;
+  flex-wrap: nowrap;
+  overflow-x: auto;
+  scrollbar-width: none;
+  -webkit-overflow-scrolling: touch;
+}
+
+html.hp-user-theme .acc-filter-pills::-webkit-scrollbar {
+  display: none;
+}
+
+html.hp-user-theme .acc-filter-pills button {
+  flex: 0 0 auto;
+  white-space: nowrap;
+}
+
+/* Support Tab inside Account */
+html.hp-user-theme .acc-support-panel {
+  display: grid;
+  gap: 16px;
+}
+
+html.hp-user-theme .acc-support-panel .acc-card-clean__head {
+  margin-bottom: 0;
+}
+
+html.hp-user-theme .acc-support-order-banner {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 13px 16px;
+  border-radius: 12px;
+  border: 1px solid var(--hp-sky-border);
+  background: var(--hp-brand-soft);
+}
+
+html.hp-user-theme .acc-support-order-banner > div {
+  display: grid;
+  gap: 2px;
+}
+
+html.hp-user-theme .acc-support-order-banner small {
+  font-size: 11px;
+  font-weight: 750;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  color: var(--hp-brand-deep);
+}
+
+html.hp-user-theme .acc-support-order-banner strong {
+  font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+  font-size: 14px;
+  font-weight: 800;
+  color: var(--hp-ink);
+}
+
+html.hp-user-theme .acc-support-order-banner span {
+  font-size: 12px;
+  color: var(--hp-ink-2);
+}
+
+/* Tablet Breakpoint (<= 900px) */
+@media (max-width: 900px) {
+  html.hp-user-theme .acc-kpi-clean-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  html.hp-user-theme .acc-ov-grid,
+  html.hp-user-theme .acc-profile-split {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 14px;
+  }
+
+  html.hp-user-theme .rnw-suggest-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+/* Mobile Breakpoint (<= 640px) */
+@media (max-width: 640px) {
+  html.hp-user-theme .acc-clean .tactile-3d,
+  html.hp-user-theme .acc-clean .tactile-3d:hover {
+    transform: none !important;
+  }
+
+  html.hp-user-theme .acc-clean {
+    gap: 14px;
+  }
+
+  html.hp-user-theme .acc-header-clean__row {
+    padding: 15px 14px 13px;
+    gap: 12px;
+  }
+
+  html.hp-user-theme .acc-avatar-monogram {
+    width: 40px;
+    height: 40px;
+    flex: 0 0 40px;
+    border-radius: 11px;
+    font-size: 13.5px;
+  }
+
+  html.hp-user-theme .acc-header-clean__title-line h1 {
+    font-size: 17.5px;
+  }
+
+  html.hp-user-theme .acc-header-clean__identity p {
+    font-size: 12px;
+  }
+
+  html.hp-user-theme .acc-header-clean__actions {
+    width: 100%;
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 8px;
+  }
+
+  html.hp-user-theme .acc-header-clean__actions .acc-quick-btn {
+    width: 100%;
+    height: 38px;
+    padding: 0 10px;
+    justify-content: center;
+  }
+
+  html.hp-user-theme .acc-tabs-clean {
+    padding: 0 8px;
+    gap: 2px;
+  }
+
+  html.hp-user-theme .acc-tabs-clean button {
+    height: 44px;
+    padding: 0 10px;
+    font-size: 12.5px;
+    gap: 6px;
+  }
+
+  html.hp-user-theme .acc-overview-clean {
+    gap: 14px;
+  }
+
+  html.hp-user-theme .acc-kpi-clean-grid {
+    gap: 10px;
+  }
+
+  html.hp-user-theme .acc-kpi-clean {
+    padding: 13px 12px;
+    border-radius: 13px;
+    gap: 4px;
+  }
+
+  html.hp-user-theme .acc-kpi-clean__top span {
+    font-size: 11.5px;
+  }
+
+  html.hp-user-theme .acc-kpi-clean strong {
+    font-size: clamp(16px, 4.5vw, 19px);
+  }
+
+  html.hp-user-theme .acc-kpi-clean small {
+    font-size: 11px;
+  }
+
+  html.hp-user-theme .acc-card-clean {
+    padding: 15px 14px;
+    border-radius: 14px;
+  }
+
+  html.hp-user-theme .acc-card-clean__head {
+    padding-bottom: 11px;
+    margin-bottom: 12px;
+  }
+
+  html.hp-user-theme .acc-svc-row {
+    grid-template-columns: 38px minmax(0, 1fr);
+    gap: 10px;
+    align-items: start;
+  }
+
+  html.hp-user-theme .acc-svc-row__logo {
+    width: 38px;
+    height: 38px;
+  }
+
+  html.hp-user-theme .acc-svc-row__progress .svc-progress__track {
+    width: 68px;
+    flex: 0 0 68px;
+  }
+
+  html.hp-user-theme .acc-svc-row__actions {
+    grid-column: 1 / -1;
+    justify-content: space-between;
+    padding-top: 2px;
+  }
+
+  html.hp-user-theme .acc-recent-item {
+    align-items: flex-start;
+  }
+
+  html.hp-user-theme .acc-recent-item__left strong {
+    white-space: normal;
+    display: -webkit-box;
+    -webkit-line-clamp: 2;
+    -webkit-box-orient: vertical;
+    line-height: 1.35;
+  }
+
+  html.hp-user-theme .acc-form-foot {
+    flex-direction: column;
+    align-items: stretch;
+    gap: 10px;
+  }
+
+  html.hp-user-theme .acc-form-foot .button {
+    width: 100%;
+    min-height: 42px;
+    justify-content: center;
+  }
+
+  /* Services & Renew Cards on Mobile */
+  html.hp-user-theme .acc-section {
+    gap: 14px;
+  }
+
+  html.hp-user-theme .acc-section-head,
+  html.hp-user-theme .acc-section-head--stacked {
+    padding: 15px 14px;
+    border-radius: 14px;
+    gap: 12px;
+  }
+
+  html.hp-user-theme .acc-search {
+    width: 100%;
+  }
+
+  html.hp-user-theme .co-zalo-mini {
+    width: 100%;
+    justify-content: center;
+  }
+
+  html.hp-user-theme .svc-card,
+  html.hp-user-theme .rnw-card {
+    padding: 15px 14px;
+    border-radius: 14px;
+    gap: 12px;
+  }
+
+  html.hp-user-theme .svc-card__meta {
+    grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
+    gap: 10px 8px;
+    padding: 10px 11px;
+  }
+
+  html.hp-user-theme .svc-card__meta > div:first-child {
+    grid-column: 1 / -1;
+    padding-bottom: 8px;
+    border-bottom: 1px dashed var(--hp-border);
+  }
+
+  html.hp-user-theme .svc-card__actions {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 8px;
+  }
+
+  html.hp-user-theme .svc-card__actions .svc-act-btn {
+    justify-content: center;
+    min-height: 36px;
+  }
+
+  html.hp-user-theme .svc-card__actions .svc-act-btn--primary {
+    grid-column: 1 / -1;
+  }
+
+  html.hp-user-theme .rnw-card__foot {
+    flex-wrap: wrap;
+    gap: 10px;
+  }
+
+  html.hp-user-theme .rnw-card__btns {
+    flex: 1 1 160px;
+  }
+
+  html.hp-user-theme .rnw-card__btns .button {
+    width: 100%;
+    justify-content: center;
+  }
+
+  html.hp-user-theme .rnw-suggest {
+    padding: 15px 14px;
+    border-radius: 14px;
+  }
+
+  html.hp-user-theme .rnw-suggest-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
+    gap: 10px;
+  }
+
+  html.hp-user-theme .rnw-suggest-card {
+    padding: 11px;
+    gap: 10px;
+  }
+
+  html.hp-user-theme .rnw-suggest-card__foot {
+    flex-direction: column;
+    align-items: stretch;
+    gap: 7px;
+  }
+
+  html.hp-user-theme .rnw-mini-cta {
+    width: 100%;
+    padding: 7px 10px;
+    text-align: center;
+  }
+
+  /* Account Support Center & Forms: strict mobile width containment */
+  html.hp-user-theme .acc-form,
+  html.hp-user-theme .form-field,
+  html.hp-user-theme .input-with-icon,
+  html.hp-user-theme .oh-shell {
+    min-width: 0 !important;
+    max-width: 100% !important;
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  html.hp-user-theme .co-note-head {
+    flex-wrap: wrap;
+    gap: 4px 8px;
+  }
+
+  html.hp-user-theme .input-with-icon {
+    display: flex;
+    width: 100%;
+  }
+
+  html.hp-user-theme .input-with-icon input,
+  html.hp-user-theme .form-field input,
+  html.hp-user-theme .form-field textarea,
+  html.hp-user-theme .form-field select {
+    min-width: 0;
+    width: 100%;
+    max-width: 100%;
+    font-size: 14px;
+  }
+}
+
+@media (max-width: 350px) {
+  html.hp-user-theme .acc-kpi-clean-grid,
+  html.hp-user-theme .rnw-suggest-grid {
+    grid-template-columns: minmax(0, 1fr) !important;
+  }
+}
+

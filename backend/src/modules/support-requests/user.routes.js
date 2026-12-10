@@ -1,7 +1,7 @@
 import { body, param } from 'express-validator';
 
 import { validate } from "../../middleware.js";
-import { asyncHandler } from "../../utils.js";
+import { asyncHandler } from '../../common/http.js';
 
 import { supportUpload } from "../../services/supportAttachments.js";
 

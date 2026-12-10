@@ -1,0 +1,48 @@
+/* ==========================================================================
+   3. SHARED BUTTONS, BRAND MARK, HEADINGS & SKELETONS
+   ========================================================================== */
+html.hp-user-theme .button--primary,
+html.hp-user-theme .product-card__actions .button--soft {
+  background: var(--hp-brand) !important;
+  background-image: none !important;
+  border-color: var(--hp-brand) !important;
+  color: #ffffff !important;
+}
+
+html.hp-user-theme .button--primary:hover:not(:disabled),
+html.hp-user-theme .product-card__actions .button--soft:hover:not(:disabled) {
+  background: var(--hp-brand-hover) !important;
+  background-image: none !important;
+  border-color: var(--hp-brand-hover) !important;
+}
+
+html.hp-user-theme .brand__mark-wrap {
+  background: var(--hp-brand-soft) !important;
+  background-image: none !important;
+  border: 1px solid var(--hp-sky-border);
+}
+
+html.hp-user-theme .section-heading > div::before {
+  background: var(--hp-sky) !important;
+  background-image: none !important;
+}
+
+html.hp-user-theme .section-heading::after {
+  background: var(--hp-border) !important;
+  background-image: none !important;
+}
+
+html.hp-user-theme .section--dark {
+  background: #0369a1 !important;
+}
+
+html.hp-user-theme .section--dark .section-heading::after {
+  background: #0284c7 !important;
+  background-image: none !important;
+}
+
+html.hp-user-theme .product-skeleton {
+  background: var(--hp-bg-subtle) !important;
+  background-image: none !important;
+}
+

@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useRef, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import { useLocation, useNavigate, useSearchParams } from "react-router-dom";
 
 
@@ -6,34 +6,18 @@ import { useStore } from "../../checkout/StoreContext";
 import { useAuth } from "../../auth/AuthContext";
 import { useCatalog } from "../../catalog/CatalogContext";
 import { api } from "../../../services/api/client";
-import { ordersApi } from "../../../services/api/orders";
-import { supportApi } from "../../../services/api/support";
+import { useCustomerOrders } from "../../orders/useCustomerOrders";
 import { ZALO_CONTACT_URL, safeContact } from "../../../shared/constants/contact";
 
-import { buildUserServices } from "../accountServices";
+import { buildUserServices } from "../../services/serviceRecords";
 
-const TAB_LABELS = {
-  overview: "Tổng quan",
-  profile: "Thông tin cá nhân",
-  services: "Quản lý dịch vụ",
-  renew: "Gia hạn dịch vụ",
-  support: "Yêu cầu hỗ trợ",
-};
+import { TAB_LABELS } from "../accountTabs";
 
 export function useAccount() {
   const [searchParams, setSearchParams] = useSearchParams();
   const [active, setActive] = useState(
     () => TAB_LABELS[searchParams.get("tab") === "password" ? "profile" : searchParams.get("tab")] || TAB_LABELS.overview,
   );
-  const [orders, setOrders] = useState([]);
-  const [supportRequests, setSupportRequests] = useState([]);
-  const [loading, setLoading] = useState(true);
-  const [refreshing, setRefreshing] = useState(false);
-  const orderRequest = useRef(0);
-  const supportRequest = useRef(0);
-  const [loadError, setLoadError] = useState("");
-  const [supportError, setSupportError] = useState("");
-  const [supportLoading, setSupportLoading] = useState(true);
   const [saving, setSaving] = useState(false);
   const [profile, setProfile] = useState({ fullName: "", phone: "" });
   const [passwordForm, setPasswordForm] = useState({
@@ -46,15 +30,9 @@ export function useAccount() {
     next: false,
     confirm: false,
   });
-  const [supportForm, setSupportForm] = useState({
-    subject: "",
-    message: "",
-    orderId: "",
-  });
-  const [focusedRenewKey, setFocusedRenewKey] = useState("");
-
-  const { notify, addToCart, syncing } = useStore();
+  const { notify } = useStore();
   const { user, updateProfile, logout, openAuthModal } = useAuth();
+  const { orders, loading, loadError, loadOrders } = useCustomerOrders(user?.id);
   const { settings, products } = useCatalog();
   const navigate = useNavigate();
   const location = useLocation();
@@ -71,75 +49,9 @@ export function useAccount() {
     setSearchParams(key && key !== "overview" ? { tab: key } : {});
   };
 
-  const loadOrders = async ({ refresh = false } = {}) => {
-    const id = ++orderRequest.current;
-    if (refresh) setRefreshing(true);
-    else setLoading(true);
-    setLoadError("");
-    try {
-      const result = await ordersApi.history();
-      if (id === orderRequest.current) setOrders(result.data);
-    } catch (error) {
-      if (id === orderRequest.current) setLoadError(error.message);
-    } finally {
-      if (id === orderRequest.current) {
-        setLoading(false);
-        setRefreshing(false);
-      }
-    }
-  };
-
-  const loadSupport = async () => {
-    const id = ++supportRequest.current;
-    setSupportLoading(true);
-    setSupportError("");
-    try {
-      const result = await supportApi.list();
-      if (id === supportRequest.current) setSupportRequests(result.data);
-    } catch (error) {
-      if (id === supportRequest.current) setSupportError(error.message);
-    } finally {
-      if (id === supportRequest.current) setSupportLoading(false);
-    }
-  };
-
-  const loadAccount = () => {
-    loadOrders();
-    loadSupport();
-  };
-
-  const requestOrderSupport = (order) => {
-    setSupportForm({
-      orderId: String(order.id),
-      subject: "Hỗ trợ đơn " + order.orderCode,
-      message: "",
-    });
-    selectAccountTab(TAB_LABELS.support);
-  };
-
-  const handleRenewFromService = (service) => {
-    setFocusedRenewKey(service.key);
-    selectAccountTab(TAB_LABELS.renew);
-  };
-
   useEffect(() => {
-    setOrders([]);
-    setSupportRequests([]);
-    setSupportForm({ subject: "", message: "", orderId: "" });
     setProfile({ fullName: user?.fullName || "", phone: user?.phone || "" });
-    if (user?.id) loadAccount();
-    return () => {
-      orderRequest.current += 1;
-      supportRequest.current += 1;
-    };
   }, [user?.id]);
-
-  useEffect(() => {
-    const order = location.state?.supportOrder;
-    if (searchParams.get("tab") === "support" && order?.id && order?.orderCode) {
-      setSupportForm({ orderId: String(order.id), subject: "Hỗ trợ đơn " + order.orderCode, message: "" });
-    }
-  }, [location.key, user?.id]);
 
   const completedOrders = useMemo(
     () => orders.filter((order) => order.orderStatus === "completed"),
@@ -165,16 +77,6 @@ export function useAccount() {
         .length,
     [services],
   );
-  const openSupportCount = useMemo(
-    () =>
-      supportRequests.filter((req) =>
-        ["open", "pending", "in_progress", "processing"].includes(
-          String(req.status || "").toLowerCase(),
-        ),
-      ).length,
-    [supportRequests],
-  );
-
   const zaloUrl = safeContact(settings?.zalo_url, ZALO_CONTACT_URL);
 
   const profileCompletion = useMemo(() => {
@@ -262,57 +164,13 @@ export function useAccount() {
     }
   };
 
-  const sendSupport = async (event, images = []) => {
-    event.preventDefault();
-    if (saving) return false;
-    const submittedForm = {
-      subject: supportForm.subject.trim(),
-      message: supportForm.message.trim(),
-      orderId: supportForm.orderId,
-    };
-    if (
-      submittedForm.subject.length < 3 ||
-      submittedForm.subject.length > 190 ||
-      submittedForm.message.length < 10 ||
-      submittedForm.message.length > 5000
-    ) {
-      notify("Vui lòng kiểm tra tiêu đề và nội dung yêu cầu hỗ trợ.", "error");
-      return false;
-    }
-    setSaving(true);
-    try {
-      const body = new FormData();
-      body.append("subject", submittedForm.subject);
-      body.append("message", submittedForm.message);
-      if (submittedForm.orderId) body.append("orderId", submittedForm.orderId);
-      images.forEach((file) => body.append("images", file));
-      const payload = await supportApi.create(body, AbortSignal.timeout(60000));
-      setSupportRequests((current) => [payload.data, ...current]);
-      setSupportForm((current) =>
-        current.subject === supportForm.subject &&
-        current.message === supportForm.message &&
-        current.orderId === supportForm.orderId
-          ? { subject: "", message: "", orderId: "" }
-          : current,
-      );
-      notify(payload.message);
-      return true;
-    } catch (error) {
-      notify(error.message, "error");
-      return false;
-    } finally {
-      setSaving(false);
-    }
+  const needsOrders = active === TAB_LABELS.overview;
+  return {
+    active, orders, loading, loadError, saving, profile, setProfile,
+    passwordForm, setPasswordForm, showPwd, setShowPwd,
+    notify, user, selectAccountTab, loadOrders,
+    supportOrderCode: location.state?.supportOrder?.orderCode,
+    completedOrders, totalSpent, services, activeServicesCount,
+    urgentRenewCount, zaloUrl, profileCompletion, profileDirty, saveProfile, changePassword, needsOrders,
   };
-
-  const needsOrders = [
-    TAB_LABELS.overview,
-    TAB_LABELS.services,
-    TAB_LABELS.renew,
-  ].includes(active);
-  const activeError =
-    active === TAB_LABELS.support ? supportError : needsOrders ? loadError : "";
-
-  
-  return { searchParams, active, orders, supportRequests, setSupportRequests, loading, refreshing, loadError, supportLoading, saving, profile, setProfile, passwordForm, setPasswordForm, showPwd, setShowPwd, supportForm, setSupportForm, focusedRenewKey, notify, addToCart, syncing, user, products, selectAccountTab, loadOrders, loadSupport, requestOrderSupport, handleRenewFromService, completedOrders, totalSpent, services, activeServicesCount, urgentRenewCount, openSupportCount, zaloUrl, profileCompletion, profileDirty, saveProfile, changePassword, sendSupport, needsOrders, activeError };
 }

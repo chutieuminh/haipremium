@@ -1,0 +1,28 @@
+/* ==========================================================================
+   1. DISABLE ALL GRADIENT OVERLAYS / SHEENS / ORBS (KEEP 3D TILT & MOTION)
+   ========================================================================== */
+html.hp-user-theme .tactile-3d::before,
+html.hp-user-theme .shop-product__logo::after,
+html.hp-user-theme .shop-detail-card::after,
+html.hp-user-theme .shop-checkout::after,
+html.hp-user-theme .warranty-card-3d::after,
+html.hp-user-theme .auth-3d-orb--1,
+html.hp-user-theme .auth-3d-orb--2,
+html.hp-user-theme .auth-3d-grid,
+html.hp-user-theme .auth-pass-card__foil,
+html.hp-user-theme .auth-pass-card__glare,
+html.hp-user-theme .auth-face::before,
+html.hp-user-theme .auth-submit-btn::after,
+html.hp-user-theme .co-submit-btn::after,
+html.hp-user-theme .cw-menu__icon::after,
+html.hp-user-theme .cw-launcher__shine,
+html.hp-user-theme .cw-launcher__shine::before,
+html.hp-user-theme .product-card__media::after,
+html.hp-user-theme .product-card__logo-link::before {
+  background: none !important;
+  background-image: none !important;
+  mask-image: none !important;
+  -webkit-mask-image: none !important;
+  display: none !important;
+}
+

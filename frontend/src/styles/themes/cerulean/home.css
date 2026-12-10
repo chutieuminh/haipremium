@@ -1,0 +1,69 @@
+/* ==========================================================================
+   4. HOME PAGE — PRODUCT TILES, PACKAGES, DETAIL & ORDER SUMMARY
+   ========================================================================== */
+html.hp-user-theme .shop-product,
+html.hp-user-theme .shop-package,
+html.hp-user-theme .shop-detail-card,
+html.hp-user-theme .shop-order-card {
+  background: var(--hp-surface) !important;
+  border-color: var(--hp-border) !important;
+}
+
+html.hp-user-theme .shop-product:hover,
+html.hp-user-theme .shop-package:hover,
+html.hp-user-theme .shop-package:focus-visible {
+  border-color: var(--hp-border-strong) !important;
+}
+
+html.hp-user-theme .shop-product.is-selected,
+html.hp-user-theme .shop-package.is-selected {
+  border-color: var(--hp-brand) !important;
+  background: var(--hp-surface-active) !important;
+  box-shadow: var(--hp-shadow-selected) !important;
+}
+
+html.hp-user-theme .shop-product__logo,
+html.hp-user-theme .shop-cart-item__logo {
+  border: 1px solid var(--hp-border) !important;
+  background: #ffffff !important;
+}
+
+html.hp-user-theme .shop-package-heading span {
+  background: var(--hp-sky-soft) !important;
+  color: var(--hp-brand-deep) !important;
+  border: 1px solid var(--hp-sky-border);
+}
+
+html.hp-user-theme .shop-package__badge {
+  background: var(--hp-brand-soft) !important;
+  color: var(--hp-brand-deep) !important;
+}
+
+html.hp-user-theme .shop-package.is-selected .shop-package__badge {
+  background: var(--hp-brand) !important;
+  color: #ffffff !important;
+}
+
+html.hp-user-theme .shop-cart-item {
+  background: var(--hp-bg) !important;
+  border-color: var(--hp-border) !important;
+}
+
+html.hp-user-theme .shop-cart-item:hover {
+  background: #ffffff !important;
+  border-color: var(--hp-border-strong) !important;
+}
+
+html.hp-user-theme .shop-checkout {
+  background: var(--hp-brand) !important;
+  background-image: none !important;
+  color: #ffffff !important;
+  box-shadow: 0 8px 20px -4px rgba(2, 132, 199, 0.34) !important;
+}
+
+html.hp-user-theme .shop-checkout:hover:not(.is-disabled) {
+  background: var(--hp-brand-hover) !important;
+  background-image: none !important;
+  box-shadow: 0 12px 24px -4px rgba(2, 132, 199, 0.42) !important;
+}
+

@@ -1,7 +1,7 @@
 import { body } from 'express-validator';
 
 import { validate } from "../../middleware.js";
-import { asyncHandler } from "../../utils.js";
+import { asyncHandler } from '../../common/http.js';
 
 import { handlePostCouponsValidate } from "./user.controller.js";
 

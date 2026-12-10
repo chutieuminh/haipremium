@@ -1,8 +1,8 @@
 import { CheckCircle2, Info, XCircle } from 'lucide-react';
-import { useStore } from "../../features/checkout/StoreContext";
+import { useToast } from "../../features/checkout/StoreContext";
 
 export default function Toast() {
-  const { toast } = useStore();
+  const toast = useToast();
   if (!toast) return null;
   const Icon = toast.type === 'error' ? XCircle : toast.type === 'info' ? Info : CheckCircle2;
   return (

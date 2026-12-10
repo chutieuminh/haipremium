@@ -1,12 +1,12 @@
 /* ==========================================================================
-   HẢI PREMIUM — ERROR BOUNDARY PAGE (100% SOLID FLAT • 0% GRADIENT)
+   HẢI PREMIUM — ERROR BOUNDARY PAGE (CLEAN SOLID FLAT • 0% GRADIENT)
    Resilient standalone styling synced with Cerulean Light & Admin Slate.
    ========================================================================== */
 
 @keyframes ebCardEnter {
   0% {
     opacity: 0;
-    transform: translateY(14px) scale(0.985);
+    transform: translateY(12px) scale(0.985);
   }
   100% {
     opacity: 1;
@@ -14,41 +14,36 @@
   }
 }
 
-@keyframes ebEmblemFloat {
-  0%,
-  100% {
-    transform: translateY(0);
-  }
-  50% {
-    transform: translateY(-4px);
-  }
-}
-
 .eb-shell {
-  --eb-bg: #f5f9ff;
+  --eb-bg: #f4f8fd;
   --eb-surface: #ffffff;
-  --eb-subtle: #f0f6fe;
-  --eb-border: #dce8f5;
-  --eb-border-strong: #b6d4ee;
+  --eb-subtle: #f7fafd;
+  --eb-border: #dce7f3;
+  --eb-border-strong: #bfd6ec;
   --eb-ink: #0f172a;
   --eb-ink-2: #334155;
   --eb-muted: #64748b;
   --eb-brand: #0284c7;
   --eb-brand-hover: #0369a1;
-  --eb-brand-soft: #e8f5fe;
+  --eb-brand-soft: #eaf5fe;
   --eb-brand-text: #0369a1;
   --eb-danger: #dc2626;
   --eb-danger-bg: #fef2f2;
   --eb-danger-border: #fecaca;
+  --eb-ok-bg: #ecfdf5;
+  --eb-ok-border: #a7f3d0;
+  --eb-ok-text: #047857;
 
   min-height: 100vh;
+  min-height: 100dvh;
   width: 100%;
   background: var(--eb-bg);
   color: var(--eb-ink);
   font-family: var(--font-family, "Be Vietnam Pro", system-ui, sans-serif);
   display: grid;
   place-items: center;
-  padding: 28px 18px;
+  padding: 24px 16px;
+  box-sizing: border-box;
 }
 
 /* Automatic adaptation if an error occurs inside /admin */
@@ -67,18 +62,17 @@ html.hp-admin-theme .eb-shell {
 }
 
 .eb-container {
-  width: min(560px, 100%);
-  animation: ebCardEnter 0.34s cubic-bezier(0.22, 1, 0.36, 1) backwards;
+  width: min(520px, 100%);
+  animation: ebCardEnter 0.32s cubic-bezier(0.22, 1, 0.36, 1) backwards;
 }
 
 .eb-card {
   background: var(--eb-surface);
   border: 1px solid var(--eb-border);
-  border-top: 3px solid var(--eb-brand);
   border-radius: 20px;
   box-shadow:
-    0 2px 6px rgba(15, 23, 42, 0.04),
-    0 20px 44px -16px rgba(15, 23, 42, 0.12);
+    0 1px 3px rgba(15, 23, 42, 0.04),
+    0 18px 42px -18px rgba(15, 23, 42, 0.12);
   overflow: hidden;
 }
 
@@ -88,7 +82,7 @@ html.hp-admin-theme .eb-shell {
   align-items: center;
   justify-content: space-between;
   gap: 12px;
-  padding: 15px 22px;
+  padding: 14px 20px;
   border-bottom: 1px solid var(--eb-border);
   background: var(--eb-surface);
 }
@@ -96,25 +90,29 @@ html.hp-admin-theme .eb-shell {
 .eb-brand {
   display: inline-flex;
   align-items: center;
-  gap: 9px;
+  gap: 10px;
   color: var(--eb-ink);
   text-decoration: none;
+  min-width: 0;
 }
 
 .eb-brand img {
-  width: 28px;
-  height: 28px;
+  width: 30px;
+  height: 30px;
+  flex: 0 0 30px;
   object-fit: contain;
-  border-radius: 8px;
+  border-radius: 9px;
   background: var(--eb-brand-soft);
   border: 1px solid var(--eb-border);
-  padding: 3px;
+  padding: 4px;
+  box-sizing: border-box;
 }
 
 .eb-brand__fallback {
-  width: 28px;
-  height: 28px;
-  border-radius: 8px;
+  width: 30px;
+  height: 30px;
+  flex: 0 0 30px;
+  border-radius: 9px;
   background: var(--eb-brand);
   color: #ffffff;
   font-size: 11px;
@@ -127,61 +125,82 @@ html.hp-admin-theme .eb-shell {
   font-size: 14.5px;
   font-weight: 800;
   letter-spacing: -0.2px;
+  white-space: nowrap;
 }
 
 .eb-code-pill {
-  font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
-  font-size: 11.5px;
-  font-weight: 700;
-  padding: 4px 10px;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  height: 28px;
+  padding: 0 10px;
   border-radius: 999px;
   background: var(--eb-subtle);
   border: 1px solid var(--eb-border);
   color: var(--eb-ink-2);
+  font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+  font-size: 11.5px;
+  font-weight: 700;
+  cursor: pointer;
+  white-space: nowrap;
+  transition:
+    background-color 0.16s ease,
+    border-color 0.16s ease,
+    color 0.16s ease;
+}
+
+.eb-code-pill:hover {
+  background: var(--eb-brand-soft);
+  border-color: var(--eb-border-strong);
+  color: var(--eb-brand-text);
+}
+
+.eb-code-pill.is-copied {
+  background: var(--eb-ok-bg);
+  border-color: var(--eb-ok-border);
+  color: var(--eb-ok-text);
+  font-family: inherit;
 }
 
 /* Main Centered Body */
 .eb-body {
-  padding: 32px 28px 26px;
+  padding: 34px 28px 28px;
   text-align: center;
   display: flex;
   flex-direction: column;
   align-items: center;
 }
 
-.eb-emblem-wrap {
-  display: grid;
-  place-items: center;
-  margin-bottom: 12px;
-}
-
 .eb-emblem {
-  background: transparent;
-  border: 0;
+  width: 60px;
+  height: 60px;
+  border-radius: 18px;
+  background: var(--eb-danger-bg);
+  border: 1px solid var(--eb-danger-border);
   color: var(--eb-danger);
   display: grid;
   place-items: center;
-  box-shadow: none;
-  animation: ebEmblemFloat 3.4s ease-in-out infinite;
+  margin-bottom: 18px;
+  box-shadow: 0 0 0 6px rgba(220, 38, 38, 0.05);
 }
 
 .eb-eyebrow {
-  display: inline-block;
-  padding: 0;
-  border-radius: 0;
-  background: transparent;
+  display: inline-flex;
+  align-items: center;
+  padding: 4px 11px;
+  border-radius: 999px;
+  background: var(--eb-brand-soft);
   color: var(--eb-brand-text);
-  border: 0;
-  font-size: 12px;
+  font-size: 11.5px;
   font-weight: 750;
-  letter-spacing: 0.05em;
+  letter-spacing: 0.04em;
   text-transform: uppercase;
-  margin-bottom: 10px;
+  margin-bottom: 12px;
 }
 
 .eb-body h1 {
   margin: 0 0 10px;
-  font-size: clamp(20px, 3vw, 24px);
+  font-size: clamp(20px, 3vw, 23px);
   font-weight: 800;
   letter-spacing: -0.4px;
   line-height: 1.25;
@@ -189,8 +208,8 @@ html.hp-admin-theme .eb-shell {
 }
 
 .eb-lead {
-  margin: 0 0 24px;
-  max-width: 440px;
+  margin: 0 0 26px;
+  max-width: 400px;
   font-size: 14px;
   line-height: 1.65;
   color: var(--eb-muted);
@@ -198,17 +217,16 @@ html.hp-admin-theme .eb-shell {
 
 /* Primary & Secondary Recovery Buttons */
 .eb-actions {
-  display: flex;
-  flex-wrap: wrap;
-  justify-content: center;
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
   gap: 10px;
-  width: 100%;
-  margin-bottom: 14px;
+  width: min(352px, 100%);
+  margin-bottom: 16px;
 }
 
 .eb-btn {
-  height: 42px;
-  padding: 0 18px;
+  height: 44px;
+  padding: 0 16px;
   border-radius: 11px;
   font: inherit;
   font-size: 13.5px;
@@ -218,6 +236,7 @@ html.hp-admin-theme .eb-shell {
   justify-content: center;
   gap: 8px;
   cursor: pointer;
+  white-space: nowrap;
   transition:
     transform 0.14s ease,
     background-color 0.16s ease,
@@ -226,18 +245,18 @@ html.hp-admin-theme .eb-shell {
 }
 
 .eb-btn:active {
-  transform: scale(0.97);
+  transform: scale(0.98);
 }
 
 .eb-btn--primary {
   border: 1px solid var(--eb-brand);
   background: var(--eb-brand);
   color: #ffffff;
-  box-shadow: 0 8px 18px -6px rgba(2, 132, 199, 0.34);
+  box-shadow: 0 6px 16px -6px rgba(2, 132, 199, 0.36);
 }
 
 html.hp-admin-theme .eb-btn--primary {
-  box-shadow: 0 8px 18px -6px rgba(24, 26, 31, 0.24);
+  box-shadow: 0 6px 16px -6px rgba(24, 26, 31, 0.24);
 }
 
 .eb-btn--primary:hover {
@@ -255,7 +274,7 @@ html.hp-admin-theme .eb-btn--primary {
 .eb-btn--secondary:hover {
   background: var(--eb-subtle);
   border-color: var(--eb-brand);
-  color: var(--eb-brand);
+  color: var(--eb-brand-text);
 }
 
 /* Secondary Quick Links */
@@ -264,7 +283,7 @@ html.hp-admin-theme .eb-btn--primary {
   flex-wrap: wrap;
   align-items: center;
   justify-content: center;
-  gap: 8px;
+  gap: 6px 8px;
 }
 
 .eb-link-btn {
@@ -272,19 +291,21 @@ html.hp-admin-theme .eb-btn--primary {
   align-items: center;
   gap: 5px;
   border: 0;
-  padding: 4px 6px;
-  border-radius: 7px;
+  padding: 6px 9px;
+  border-radius: 8px;
   background: transparent;
   color: var(--eb-muted);
   font: inherit;
   font-size: 12.5px;
   font-weight: 650;
   cursor: pointer;
-  transition: color 0.15s ease, background-color 0.15s ease;
+  transition:
+    color 0.15s ease,
+    background-color 0.15s ease;
 }
 
 .eb-link-btn:hover {
-  color: var(--eb-brand);
+  color: var(--eb-brand-text);
   background: var(--eb-brand-soft);
 }
 
@@ -296,11 +317,10 @@ html.hp-admin-theme .eb-btn--primary {
 /* Footer Support Bar */
 .eb-footer {
   display: flex;
-  flex-wrap: wrap;
   align-items: center;
   justify-content: space-between;
-  gap: 10px 14px;
-  padding: 14px 22px;
+  gap: 12px 16px;
+  padding: 14px 20px;
   border-top: 1px solid var(--eb-border);
   background: var(--eb-subtle);
 }
@@ -308,9 +328,11 @@ html.hp-admin-theme .eb-btn--primary {
 .eb-footer__trust {
   display: inline-flex;
   align-items: center;
-  gap: 7px;
+  gap: 8px;
   font-size: 12px;
+  line-height: 1.45;
   color: var(--eb-muted);
+  text-align: left;
 }
 
 .eb-footer__trust svg {
@@ -321,16 +343,23 @@ html.hp-admin-theme .eb-btn--primary {
 .eb-support-link {
   display: inline-flex;
   align-items: center;
+  justify-content: center;
   gap: 6px;
-  padding: 6px 12px;
-  border-radius: 8px;
+  height: 34px;
+  padding: 0 13px;
+  border-radius: 9px;
   background: #ffffff;
   border: 1px solid var(--eb-border-strong);
   color: var(--eb-brand-text);
-  font-size: 12px;
+  font-size: 12.5px;
   font-weight: 750;
   text-decoration: none;
   white-space: nowrap;
+  flex: 0 0 auto;
+  transition:
+    background-color 0.16s ease,
+    border-color 0.16s ease,
+    color 0.16s ease;
 }
 
 .eb-support-link:hover {
@@ -340,28 +369,59 @@ html.hp-admin-theme .eb-btn--primary {
 }
 
 @media (max-width: 520px) {
-  .eb-topbar,
-  .eb-footer {
-    padding: 13px 16px;
+  .eb-shell {
+    padding: 16px 12px;
   }
+
+  .eb-card {
+    border-radius: 16px;
+  }
+
+  .eb-topbar {
+    padding: 12px 15px;
+  }
+
   .eb-body {
-    padding: 24px 18px 20px;
+    padding: 26px 18px 22px;
   }
+
+  .eb-emblem {
+    width: 54px;
+    height: 54px;
+    border-radius: 16px;
+    margin-bottom: 14px;
+  }
+
+  .eb-lead {
+    font-size: 13.5px;
+    margin-bottom: 22px;
+  }
+
   .eb-actions {
-    flex-direction: column;
-  }
-  .eb-btn {
+    grid-template-columns: 1fr;
     width: 100%;
   }
-  .eb-details__meta {
-    grid-template-columns: 1fr;
+
+  .eb-footer {
+    flex-direction: column;
+    align-items: stretch;
+    padding: 14px 16px;
+    gap: 10px;
+  }
+
+  .eb-footer__trust {
+    justify-content: center;
+    text-align: center;
+  }
+
+  .eb-support-link {
+    width: 100%;
+    height: 38px;
   }
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .eb-container,
-  .eb-emblem,
-  .eb-emblem__ring {
+  .eb-container {
     animation: none !important;
   }
 }

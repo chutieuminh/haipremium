@@ -1,9 +1,9 @@
 import { useEffect, useRef, useState } from 'react';
 import { Link, useLocation, useNavigate } from 'react-router-dom';
 import {
-  ArrowRight, BookOpen, History, LayoutDashboard, LogIn, LogOut, Menu, ShieldCheck, Store, UserRound, X,
+  ArrowRight, HelpCircle, History, Layers, LayoutDashboard, LogIn, LogOut, Menu, RefreshCw, Store, UserRound, X,
 } from 'lucide-react';
-import { useStore } from "../../features/checkout/StoreContext";
+import { useNotify } from "../../features/checkout/StoreContext";
 import { useAuth } from "../../features/auth/AuthContext";
 import { useCatalog } from "../../features/catalog/CatalogContext";
 import NotificationCenter from "../../features/notifications/components/NotificationCenter";
@@ -11,11 +11,18 @@ import NotificationCenter from "../../features/notifications/components/Notifica
 const groups = [
   { label: 'CỬA HÀNG', items: [['/', Store, 'Cửa hàng']] },
   { label: 'QUẢN LÝ TÀI KHOẢN', items: [['/account', UserRound, 'Tài khoản cá nhân'], ['/orders', History, 'Lịch sử đơn hàng']] },
-  { label: 'HỖ TRỢ', items: [['/support', ShieldCheck, 'Hỗ trợ & bảo hành'], ['/guide', BookOpen, 'Hướng dẫn sử dụng']] },
+  {
+    label: 'DỊCH VỤ & HỖ TRỢ',
+    items: [
+      ['/services', Layers, 'Gói đang sử dụng'],
+      ['/renew', RefreshCw, 'Gia hạn gói'],
+      ['/faq', HelpCircle, 'Câu hỏi thường gặp'],
+    ],
+  },
 ];
 
 export default function ShopFrame({ children }) {
-  const { notify } = useStore();
+  const notify = useNotify();
   const { user, logout, openAuthModal } = useAuth();
   const { settings } = useCatalog();
   const siteName = settings.site_name?.trim() || 'Hải Premium';
@@ -108,13 +115,11 @@ export default function ShopFrame({ children }) {
             {group.items.map(([to, Icon, label]) => {
               const [route, hash = ''] = to.split('#');
               const [path, query] = route.split('?');
-              const tabParam = new URLSearchParams(location.search).get('tab');
               const shopActive = path === '/' && (location.pathname === '/' || location.pathname.startsWith('/products') || ['/cart', '/checkout'].includes(location.pathname))
-                || (path === '/account' && location.pathname === '/account' && tabParam !== 'orders')
-                || (path === '/orders' && location.pathname === '/orders');
-              const active = shopActive || location.pathname === path
+                || (['/account', '/orders', '/services', '/renew'].includes(path) && location.pathname === path);
+              const active = shopActive || (location.pathname === path
                 && location.search === (query ? `?${query}` : '')
-                && location.hash === (hash ? `#${hash}` : '');
+                && location.hash === (hash ? `#${hash}` : ''));
               return <Link key={label} to={to} title={label} onClick={() => setSidebarOpen(false)} aria-current={active ? 'page' : undefined} className={`shop-nav__link ${active ? 'is-active' : ''}`}><Icon /><span className="shop-nav__text">{label}</span></Link>;
             })}
           </div>)}

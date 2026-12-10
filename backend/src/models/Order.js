@@ -15,4 +15,6 @@ export const Order = sequelize.define('Order', {
   orderStatus: { type: DataTypes.ENUM('pending', 'pending_payment', 'payment_review', 'paid', 'processing', 'completed', 'cancelled', 'refunded'), allowNull: false, defaultValue: 'pending' },
   internalNote: { type: DataTypes.TEXT },
   completedAt: { type: DataTypes.DATE },
-}, { ...common, tableName: 'orders', indexes: [{ fields: ['userId', 'createdAt'] }, { fields: ['orderStatus'] }, { fields: ['createdAt'] }, { name: 'hp_orders_expiry', fields: ['orderStatus', 'createdAt', 'orderCode'] }] });
+  renewalItemId: { type: DataTypes.INTEGER.UNSIGNED },
+  renewalOrderCode: { type: DataTypes.STRING(40) },
+}, { ...common, tableName: 'orders', indexes: [{ fields: ['userId', 'createdAt'] }, { fields: ['orderStatus'] }, { fields: ['createdAt'] }, { name: 'hp_orders_expiry', fields: ['orderStatus', 'createdAt', 'orderCode'] }, { name: 'hp_orders_renewal', fields: ['userId', 'renewalItemId', 'orderStatus'] }] });

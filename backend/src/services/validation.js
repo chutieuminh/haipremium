@@ -1,4 +1,4 @@
-import { AppError } from '../utils.js';
+import { AppError } from '../common/http.js';
 
 export function pageParams(query, defaultLimit = 20) {
   const page = Number(query.page ?? 1);
@@ -12,8 +12,12 @@ export function validateMoney(value, name) {
     throw new AppError('Giá trị không hợp lệ: ' + name, 422);
 }
 export function validatePackage(data) {
+  if(data.warrantyMode != null && !['none','days','full'].includes(data.warrantyMode)) throw new AppError('Hình thức bảo hành không hợp lệ.',422);
+  if(data.warrantyMode === 'days' && !(Number(data.warrantyDays) > 0)) throw new AppError('Số ngày bảo hành phải lớn hơn 0.',422);
+  if(data.warrantyMode === 'none' && Number(data.warrantyDays || 0) !== 0) throw new AppError('Gói không bảo hành phải có 0 ngày.',422);
+  if(data.sharedUsers != null && (typeof data.sharedUsers !== 'string' || data.sharedUsers.length > 40)) throw new AppError('Số người dùng chung không hợp lệ.',422);
   for (const key of ['originalPrice', 'salePrice']) if (data[key] !== undefined) validateMoney(data[key], key);
-  for (const key of ['stock','warrantyDays']) if (data[key] !== undefined && (data[key] === null || data[key] === '' || !Number.isSafeInteger(Number(data[key])) || Number(data[key]) < 0 || Number(data[key]) > 4294967295))
+  for (const key of ['stock','warrantyDays','sortOrder']) if (data[key] !== undefined && (data[key] === null || data[key] === '' || !Number.isSafeInteger(Number(data[key])) || Number(data[key]) < 0 || Number(data[key]) > 4294967295))
     throw new AppError('Số lượng không hợp lệ: ' + key, 422);
   for (const [key,max] of [['name',200],['duration',80]]) if (typeof data[key] !== 'string' || !data[key].trim() || data[key].length > max)
     throw new AppError('Thông tin gói không hợp lệ: ' + key, 422);

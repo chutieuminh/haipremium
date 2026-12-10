@@ -6,9 +6,9 @@ import { useStore } from "../StoreContext";
 import { useAuth } from "../../auth/AuthContext";
 import { useCatalog } from "../../catalog/CatalogContext";
 import { ordersApi } from "../../../services/api/orders";
-
-
 import { useRollingNumber } from "../../../shared/utils/tactile3d";
+
+import { useCheckoutCoupon } from "../hooks/useCheckoutCoupon";
 
 export function useCheckout() {
   const {
@@ -24,46 +24,19 @@ export function useCheckout() {
   const { settings } = useCatalog();
   const navigate = useNavigate();
   const location = useLocation();
+  const renewal = location.state?.renewal;
+  const renewalMismatch = Boolean(renewal && String(cart[0]?.packageId) !== String(renewal.packageId));
 
-  const initialCoupon = location.state?.couponCode || "";
-  const [couponInput, setCouponInput] = useState(initialCoupon);
-  const [appliedCode, setAppliedCode] = useState(initialCoupon);
-  const [discount, setDiscount] = useState(0);
-  const [validCoupon, setValidCoupon] = useState("");
-  const [couponError, setCouponError] = useState("");
-  const [couponLoading, setCouponLoading] = useState(Boolean(initialCoupon));
-
-  useEffect(() => {
-    let active = true;
-    setDiscount(0);
-    setValidCoupon("");
-    setCouponError("");
-    if (!appliedCode || syncing || !cart.length) {
-      setCouponLoading(false);
-      return undefined;
-    }
-    setCouponLoading(true);
-    ordersApi.validateCoupon({ code: appliedCode, subtotal: cartTotal })
-      .then((p) => {
-        if (active) {
-          setDiscount(Number(p.data.discountAmount));
-          setValidCoupon(p.data.coupon.code);
-          setCouponError("");
-        }
-      })
-      .catch((e) => {
-        if (active) {
-          setCouponError(e.message || "Mã ưu đãi không hợp lệ.");
-          notify(e.message, "error");
-        }
-      })
-      .finally(() => {
-        if (active) setCouponLoading(false);
-      });
-    return () => {
-      active = false;
-    };
-  }, [appliedCode, cartTotal, syncing]);
+  const {
+    couponInput, setCouponInput, appliedCode, discount, validCoupon, couponError,
+    couponLoading, applyInlineCoupon, clearCoupon,
+  } = useCheckoutCoupon({
+    initialCoupon: location.state?.couponCode || "",
+    cartTotal,
+    hasItems: cart.length > 0,
+    syncing,
+    notify,
+  });
 
   const [order, setOrder] = useState(null);
   const orderCode = new URLSearchParams(location.search).get("order");
@@ -206,26 +179,6 @@ export function useCheckout() {
     });
   };
 
-  const applyInlineCoupon = () => {
-    const trimmed = couponInput.trim().toUpperCase();
-    if (!trimmed) {
-      setAppliedCode("");
-      setDiscount(0);
-      setValidCoupon("");
-      setCouponError("");
-      return;
-    }
-    setAppliedCode(trimmed);
-  };
-
-  const clearCoupon = () => {
-    setCouponInput("");
-    setAppliedCode("");
-    setDiscount(0);
-    setValidCoupon("");
-    setCouponError("");
-  };
-
   const submit = async (event) => {
     event.preventDefault();
     if (
@@ -233,8 +186,10 @@ export function useCheckout() {
       submitting ||
       recovering ||
       syncing ||
+      syncError ||
       couponLoading ||
       cart.length !== 1 ||
+      renewalMismatch ||
       (appliedCode && !validCoupon)
     )
       return;
@@ -244,6 +199,7 @@ export function useCheckout() {
       expectedQuantity: Number(item.quantity),
       expectedUnitPrice: Number(item.price),
       expectedTotal: Math.round(Math.max(0, cartTotal - discount) * 100) / 100,
+      ...(renewal && { renewalItemId: renewal.itemId }),
     };
     const fingerprint = JSON.stringify({ ...snapshot, coupon: validCoupon });
     const previous = readPending();
@@ -293,6 +249,12 @@ export function useCheckout() {
     }
   };
 
-  
-  return { cart, cartTotal, syncing, syncError, refreshRemoteState, user, settings, navigate, couponInput, setCouponInput, appliedCode, discount, validCoupon, couponError, couponLoading, orderCode, displayedOrder, orderError, submitting, recovering, recoveryMessage, setRecoveryMessage, recoveryNotFound, savePending, recover, copiedCode, form, setForm, rollingFinalTotal, copyOrderCode, toggleQuickNote, applyInlineCoupon, clearCoupon, submit };
+  return {
+    cart, cartTotal, syncing, syncError, refreshRemoteState, user, settings, navigate,
+    couponInput, setCouponInput, appliedCode, discount, validCoupon, couponError, couponLoading,
+    orderCode, displayedOrder, orderError, submitting, recovering, recoveryMessage,
+    setRecoveryMessage, recoveryNotFound, savePending, recover, copiedCode, form, setForm,
+    rollingFinalTotal, copyOrderCode, toggleQuickNote, applyInlineCoupon, clearCoupon, submit,
+    renewal, renewalMismatch,
+  };
 }

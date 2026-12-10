@@ -106,12 +106,10 @@
   0% {
     opacity: 0;
     transform: perspective(900px) translateY(8px) scale(0.982);
-    filter: blur(2px);
   }
   100% {
     opacity: 1;
     transform: none;
-    filter: none;
   }
 }
 
@@ -132,6 +130,15 @@
 
 .hp-route-enter {
   animation: hpRouteEnter 0.24s cubic-bezier(0.22, 1, 0.36, 1) backwards;
+}
+
+@media (hover: none), (pointer: coarse) {
+  .tactile-3d { transform-style: flat; transition: border-color .15s ease, background-color .15s ease; }
+  .tactile-3d::before { display: none; }
+  .hp-depth-enter, .hp-route-enter { animation-duration: .14s; animation-delay: 0ms !important; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .hp-depth-enter, .hp-route-enter { animation: none; }
 }
 
 @keyframes hpStockPulse {

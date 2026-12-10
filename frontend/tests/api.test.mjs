@@ -2,10 +2,9 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFile } from 'node:fs/promises';
 
-const code = (await readFile(new URL("../src/services/api/client.js", import.meta.url), 'utf8'))
-  .replace('import.meta.env.VITE_API_URL', 'undefined');
-const module = await import('data:text/javascript;base64,' + Buffer.from(code).toString('base64'));
-const { api, refreshAccessToken, invalidateSession, getAllPages, getAccessToken, assetUrl } = module;
+import { api, refreshAccessToken, invalidateSession, getAllPages, getAccessToken, assetUrl } from '../src/services/api/client.js';
+
+const code = await readFile(new URL('../src/services/api/assets.js', import.meta.url), 'utf8');
 const json = (data, status = 200) => new Response(JSON.stringify(data), { status, headers: { 'content-type': 'application/json' } });
 
 test('concurrent refresh requests share one fetch', async () => {

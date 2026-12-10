@@ -550,6 +550,8 @@ html.hp-admin-theme .ad-chart-selected {
 }
 
 html.hp-admin-theme .scroll-top-button {
+  right: 24px !important;
+  bottom: 24px !important;
   background: var(--adm-accent) !important;
   color: #ffffff !important;
   border: 1px solid var(--adm-accent) !important;

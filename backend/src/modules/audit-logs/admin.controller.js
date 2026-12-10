@@ -1,6 +1,6 @@
 import { AuditLog, User } from "../../models.js";
 
-import { success } from "../../utils.js";
+import { success } from '../../common/http.js';
 
 import { pageParams } from "../../services/validation.js";
 

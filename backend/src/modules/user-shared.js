@@ -1,7 +1,8 @@
 import { sequelize } from "../config.js";
 import { Cart, CartItem, Category, OrderItem, Product, ProductPackage, User } from "../models.js";
 
-import { numberValue } from "../utils.js";
+import { numberValue } from '../common/serializers.js';
+import { packageDisplayLabel } from '../common/serializers.js';
 
 export const productInclude = [
   { model: Category, as: 'category', attributes: ['id', 'code', 'name', 'slug'] },
@@ -32,7 +33,7 @@ export const serializeCart = (cart) => {
       name: product.name,
       logo: product.logo,
       packageId: pkg.id,
-      packageLabel: pkg.name.includes('—') ? pkg.name.split('—').pop().trim() : pkg.name,
+      packageLabel: packageDisplayLabel(pkg,product.name),
       accountType: pkg.components?.length ? 'Combo nhiều sản phẩm' : pkg.accountType,
       components: pkg.components || [],
       price: numberValue(pkg.salePrice),
@@ -57,7 +58,7 @@ export const orderInclude = [
   { model: User, as: 'user', attributes: ['id', 'fullName', 'email', 'phone'] },
   { model: OrderItem, as: 'items', include: [
     { model: Product, as: 'product', paranoid: false, include: productInclude },
-    { model: ProductPackage, as: 'package' },
+    { model: ProductPackage, as: 'package', paranoid: false },
 
   ] },
 ];

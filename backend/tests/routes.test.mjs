@@ -4,7 +4,7 @@ import {readFile} from 'node:fs/promises';
 import app from '../src/app.js';
 import { sequelize } from '../src/config.js';
 import { Notification, SupportAttachment, SupportRequest, AuditLog, Product, ProductPackage, RefreshToken, User, Order, OrderItem, Cart, CartItem } from '../src/models.js';
-import { signAccessToken, signRefreshToken, hashToken } from '../src/utils.js';
+import { signAccessToken, signRefreshToken, hashToken } from '../src/common/tokens.js';
 
 let server;
 let base;
@@ -32,6 +32,26 @@ const mockAuth = t => {
 test('public product pagination rejects invalid page', async()=>{
   assert.equal((await request('/products?page=oops')).status,422);
 });
+test('customer history page keeps ownership, server pagination and global summary', async t=>{
+  mockAuth(t);
+  t.mock.method(Order,'findAndCountAll',async opts=>{
+    assert.equal(opts.where.userId,customer.id);
+    assert.equal(opts.limit,8); assert.equal(opts.offset,8);
+    assert.equal(opts.distinct,true);
+    assert.deepEqual(opts.order,[['total','DESC'],['createdAt','DESC'],['id','DESC']]);
+    return {rows:[{id:1,orderCode:'HP123',orderStatus:'completed',total:69000,items:[],internalNote:'private'}],count:9};
+  });
+  t.mock.method(Order,'findAll',async opts=>{
+    assert.deepEqual(opts.where,{userId:customer.id});
+    return [{orderStatus:'completed',count:'9',spent:'621000'},{orderStatus:'pending',count:'2',spent:'100000'}];
+  });
+  const response=await request('/orders/my-orders?view=history&page=2&limit=8&sort=highest&status=completed&q=HP',{user:customer});
+  assert.equal(response.status,200);
+  assert.equal(response.data.pagination.totalPages,2);
+  assert.equal(response.data.pagination.summary.counts.all,11);
+  assert.equal(response.data.pagination.summary.spent,621000);
+  assert.equal(response.data.data[0].internalNote,undefined);
+});
 test('non-admin cannot access admin routes',async t=>{
   mockAuth(t);
   assert.equal((await request('/admin/packages',{user:customer})).status,403);
@@ -51,6 +71,21 @@ test('admin package rejects invalid price and status cannot create completed ord
   mockAuth(t);
   assert.equal((await request('/admin/packages',{user:admin,method:'POST',body:{productId:1,name:'Test',duration:'1m',accountType:ProductPackage.rawAttributes.accountType.values[0],salePrice:-1}})).status,422);
   assert.equal((await request('/admin/orders',{user:admin,method:'POST',body:{userId:2,packageId:1,quantity:1,orderStatus:'completed'}})).status,422);
+});
+test('admin package deletion is soft, preserves history, and blocks active combo dependencies',async t=>{
+  mockAuth(t);
+  t.mock.method(sequelize,'transaction',async cb=>cb({LOCK:{UPDATE:'UPDATE'}}));
+  let deleted=0,dependent=true;
+  const pkg={id:10,isActive:true,async save(){},async destroy(options){assert.notEqual(options.force,true);deleted++;}};
+  t.mock.method(ProductPackage,'findByPk',async()=>pkg);
+  t.mock.method(ProductPackage,'findAll',async()=>dependent?[{components:[{packageId:10}]}]:[]);
+  t.mock.method(AuditLog,'create',async()=>({}));
+  assert.equal((await request('/admin/packages/10',{user:admin,method:'DELETE'})).status,409);
+  assert.equal(deleted,0);assert.equal(pkg.isActive,true);
+  dependent=false;
+  assert.equal((await request('/admin/packages/10',{user:admin,method:'DELETE'})).status,200);
+  assert.equal(deleted,1);assert.equal(pkg.isActive,false);
+  assert.equal(ProductPackage.options.paranoid,true);
 });
 test('customer order API removes internal notes', async t=>{
   mockAuth(t);

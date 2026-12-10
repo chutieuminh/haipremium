@@ -1,5 +1,5 @@
 import { imageUpload, verifyImage } from "../../middleware.js";
-import { asyncHandler } from "../../utils.js";
+import { asyncHandler } from '../../common/http.js';
 
 import { sanitizeMultipartFields } from "../admin-shared.js";
 

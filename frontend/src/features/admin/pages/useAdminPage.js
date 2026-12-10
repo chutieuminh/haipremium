@@ -4,7 +4,7 @@ import { useNavigate } from "react-router-dom";
 
 import { api, getAllPages } from "../../../services/api/client";
 import { useAuth } from "../../auth/AuthContext";
-import { useStore } from "../../checkout/StoreContext";
+import { useNotify } from "../../checkout/StoreContext";
 import { useCatalog } from "../../catalog/CatalogContext";
 
 const endpointMap = {
@@ -53,7 +53,7 @@ export function useAdminPage() {
   activeRef.current = active;
 
   const { user, logout } = useAuth();
-  const { notify } = useStore();
+  const notify = useNotify();
   const { reload: reloadCatalog, reloadContent } = useCatalog();
   const [loadError, setLoadError] = useState("");
   const navigate = useNavigate();

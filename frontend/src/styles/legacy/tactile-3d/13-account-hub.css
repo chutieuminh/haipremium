@@ -695,7 +695,7 @@
   gap: 14px 20px;
 }
 
-.acc-section-head h2 {
+.acc-section-head :is(h1, h2) {
   margin: 0 0 3px;
   display: inline-flex;
   align-items: center;
@@ -705,7 +705,7 @@
   color: var(--hp-ink);
 }
 
-.acc-section-head h2 svg {
+.acc-section-head :is(h1, h2) svg {
   color: var(--hp-brand);
 }
 
@@ -1012,6 +1012,15 @@
   gap: 8px;
   padding-top: 10px;
   border-top: 1px solid var(--hp-border);
+}
+
+.svc-card__support {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  padding: 10px;
+  border-radius: 10px;
+  background: var(--hp-brand-soft);
 }
 
 .svc-act-btn {

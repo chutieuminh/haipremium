@@ -16,7 +16,8 @@ export const orderLabel = order => orderState(order.orderStatus) === 'unknown' ?
 const normalize = value => String(value ?? '').normalize('NFD').replace(/\p{Diacritic}/gu,'').replace(/đ/gi,'d').toLowerCase().trim();
 const vnDate = new Intl.DateTimeFormat('sv-SE',{timeZone:'Asia/Ho_Chi_Minh',year:'numeric',month:'2-digit',day:'2-digit'});
 export const dateKey = value => { const date=new Date(value); return Number.isFinite(date.getTime()) ? vnDate.format(date) : ''; };
-export const displayDate = value => { if(!value)return '—'; const d=new Date(value);return Number.isFinite(d.getTime())?new Intl.DateTimeFormat('vi-VN',{dateStyle:'short',timeStyle:'short',timeZone:'Asia/Ho_Chi_Minh'}).format(d):'—'; };
+const displayFormatter = new Intl.DateTimeFormat('vi-VN',{dateStyle:'short',timeStyle:'short',timeZone:'Asia/Ho_Chi_Minh'});
+export const displayDate = value => { if(!value)return '-'; const d=new Date(value);return Number.isFinite(d.getTime())?displayFormatter.format(d):'-'; };
 export function filterOrders(orders, { query='', status='all', period='all', sort='newest' }={}, now=new Date()) {
   const q=normalize(query);const date=period==='all'?null:dateKey(new Date(now.getTime()-(Number(period)-1)*86400000));
   const filtered=orders.filter(order=>{

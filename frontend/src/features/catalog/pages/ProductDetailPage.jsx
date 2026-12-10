@@ -1,9 +1,11 @@
 import { useEffect, useMemo, useState } from 'react';
 import { Link, useNavigate, useParams } from 'react-router-dom';
-import { ArrowLeft, BadgeCheck, Check, ChevronRight, Minus, Plus, RefreshCcw, ShieldCheck, Zap } from "lucide-react";
+import { ArrowLeft, BadgeCheck, ChevronRight, Minus, Plus, RefreshCcw, ShieldCheck, Zap } from "lucide-react";
 import ProductCard from '../components/ProductCard';
 import SectionHeading from "../../../shared/components/SectionHeading";
 import { formatCurrency } from "../productData";
+import { warrantyLabel, sharedUsersLabel } from '../packageDisplay';
+import DescriptionText from '../DescriptionText';
 import { useStore } from "../../checkout/StoreContext";
 import { useCatalog } from "../CatalogContext";
 import { api, assetUrl } from "../../../services/api/client";
@@ -13,7 +15,7 @@ const detailMediaTilt = createMicroTiltHandlers(2.8);
 const optionTilt = createMicroTiltHandlers(2.5);
 
 
-const tabs = ['Mô tả', 'Tính năng', 'Hướng dẫn sử dụng', 'Bảo hành'];
+const tabs = ['Mô tả gói', 'Hướng dẫn sử dụng', 'Bảo hành'];
 
 export default function ProductDetailPage() {
   const { slug } = useParams();
@@ -25,7 +27,7 @@ export default function ProductDetailPage() {
   const [error, setError] = useState('');
   const [selectedPackageId, setSelectedPackageId] = useState(null);
   const [quantity, setQuantity] = useState(1);
-  const [activeTab, setActiveTab] = useState('Mô tả');
+  const [activeTab, setActiveTab] = useState('Mô tả gói');
 
   useEffect(() => {
     let active = true;
@@ -57,10 +59,9 @@ export default function ProductDetailPage() {
   }
 
   const tabContent = {
-    'Mô tả': <p>{product.description}</p>,
-    'Tính năng': <ul>{(product.features || []).map((item) => <li key={item}><Check size={17} /> {item}</li>)}</ul>,
     'Hướng dẫn sử dụng': <p>{product.usageInstructions || 'Cửa hàng sẽ liên hệ và cung cấp hướng dẫn kích hoạt sau khi xác nhận đơn hàng.'}</p>,
     'Bảo hành': <p>{product.warrantyDescription || product.warranty}</p>,
+    ...(product.terms?{'Điều khoản sử dụng':<p>{product.terms}</p>}:{}),
 
   };
 
@@ -81,7 +82,6 @@ export default function ProductDetailPage() {
         <div className="product-detail-info">
           <span className="eyebrow">Tài khoản premium</span>
           <div className="product-title-row"><h1>{product.name}</h1></div>
-          <p className="product-detail-description">{product.shortDescription}</p>
 
           <div className="package-picker">
             <div className="package-picker__head"><h3>Chọn gói sử dụng</h3></div>
@@ -94,7 +94,7 @@ export default function ProductDetailPage() {
                     onPointerLeave={optionTilt.onPointerLeave}
                     onClick={() => { setSelectedPackageId(item.id); setQuantity(1); }}
                   >
-                  <strong>{item.label || item.name}</strong><span>{item.accountType}</span><b>{formatCurrency(item.price ?? item.salePrice)}</b>
+                  <strong>{item.name || item.label}</strong><span>{item.duration} · {sharedUsersLabel(item)||item.accountType} · {warrantyLabel(item)}</span><b>{formatCurrency(item.price ?? item.salePrice)}</b>
                   {item.components?.length > 0 && <small>Gồm: {item.components.map(component => `${component.productName} — ${component.packageName}${component.quantity > 1 ? ` × ${component.quantity}` : ''}`).join('; ')}</small>}
                 </button>
               ))}
@@ -112,8 +112,8 @@ export default function ProductDetailPage() {
 
       <section className="section section--muted product-tabs-section">
         <div className="container">
-          <div className="product-tabs">{tabs.map((tab) => <button key={tab} className={activeTab === tab ? 'active' : ''} onClick={() => setActiveTab(tab)}>{tab}</button>)}</div>
-          <div key={activeTab} className="product-tab-content hp-depth-enter"><h2>{activeTab}</h2>{tabContent[activeTab]}</div>
+          <div className="product-tabs">{[...tabs,...(product.terms?['Điều khoản sử dụng']:[])].map((tab) => <button key={tab} className={activeTab === tab ? 'active' : ''} onClick={() => setActiveTab(tab)}>{tab}</button>)}</div>
+            <div key={activeTab} className="product-tab-content hp-depth-enter"><h2>{activeTab}</h2>{activeTab==='Mô tả gói'&&(selectedPackage?.description?<DescriptionText value={selectedPackage.description}/>:<p>Chưa có mô tả gói.</p>)} {tabContent[activeTab]}</div>
         </div>
       </section>
 

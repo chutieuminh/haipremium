@@ -2,7 +2,7 @@ import { body } from 'express-validator';
 
 import { ProductPackage } from "../../models.js";
 import { validate } from "../../middleware.js";
-import { asyncHandler } from "../../utils.js";
+import { asyncHandler } from '../../common/http.js';
 
 import { getPackages, postPackages, putPackagesById, deletePackagesById } from "./admin.controller.js";
 

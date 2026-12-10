@@ -1,7 +1,7 @@
 import multer from 'multer';
 import { sequelize } from '../config.js';
 import { SupportAttachment } from '../models.js';
-import { AppError } from '../utils.js';
+import { AppError } from '../common/http.js';
 import { validateImageBuffer } from './imageValidation.js';
 export const SUPPORT_MAX_FILES=3;
 export const SUPPORT_MAX_SIZE=5*1024*1024;

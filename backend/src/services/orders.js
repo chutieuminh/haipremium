@@ -1,6 +1,6 @@
 import { randomUUID } from 'node:crypto';
 import { Coupon, CouponUsage, Order, OrderItem, Product } from '../models.js';
-import { AppError } from '../utils.js';
+import { AppError } from '../common/http.js';
 import { notifyOrder } from './notifications.js';
 
 export const normalizeOrderStatus = status => ({

@@ -1,0 +1,60 @@
+/* ==========================================================================
+   5. CATALOG & PRODUCT DETAIL PAGES
+   ========================================================================== */
+html.hp-user-theme .catalog-hero {
+  background: var(--hp-brand) !important;
+  background-image: none !important;
+  border-bottom: 3px solid #38bdf8;
+}
+
+html.hp-user-theme .product-card {
+  background: var(--hp-surface) !important;
+  border-color: var(--hp-border) !important;
+}
+
+html.hp-user-theme .product-card__media,
+html.hp-user-theme .product-detail-media,
+html.hp-user-theme .product-detail__visual {
+  background: var(--hp-bg) !important;
+  background-image: none !important;
+  border-bottom: 1px solid var(--hp-border);
+}
+
+html.hp-user-theme .product-card__body {
+  background: var(--hp-surface) !important;
+  background-image: none !important;
+}
+
+html.hp-user-theme .product-card__price > span {
+  background: #fef2f2 !important;
+  background-image: none !important;
+  color: #dc2626 !important;
+  border: 1px solid #fecaca;
+}
+
+html.hp-user-theme .product-card__badge--best-seller {
+  background: var(--hp-sky) !important;
+  background-image: none !important;
+  color: #ffffff !important;
+  box-shadow: 0 6px 14px rgba(14, 165, 233, 0.28);
+}
+
+html.hp-user-theme .product-card__badge--hot {
+  background: #dc2626 !important;
+  background-image: none !important;
+  color: #ffffff !important;
+}
+
+html.hp-user-theme .product-card__badge--new {
+  background: var(--hp-brand) !important;
+  background-image: none !important;
+  color: #ffffff !important;
+}
+
+html.hp-user-theme .product-tabs button.active {
+  background: var(--hp-surface) !important;
+  background-image: none !important;
+  border-color: var(--hp-brand) !important;
+  color: var(--hp-brand) !important;
+}
+

@@ -48,6 +48,7 @@ CREATE TABLE IF NOT EXISTS `coupons` (
 CREATE TABLE IF NOT EXISTS `products` (
   `id` int unsigned NOT NULL AUTO_INCREMENT,
   `name` varchar(180) COLLATE utf8mb4_unicode_ci NOT NULL,
+  `sortOrder` int unsigned NOT NULL DEFAULT 0,
   `slug` varchar(190) COLLATE utf8mb4_unicode_ci NOT NULL,
   `shortDescription` varchar(500) COLLATE utf8mb4_unicode_ci DEFAULT NULL,
   `description` longtext COLLATE utf8mb4_unicode_ci,
@@ -149,6 +150,8 @@ CREATE TABLE IF NOT EXISTS `orders` (
   `orderStatus` enum('pending', 'pending_payment', 'payment_review', 'paid', 'processing', 'completed', 'cancelled', 'refunded') COLLATE utf8mb4_unicode_ci NOT NULL DEFAULT 'pending',
   `internalNote` text COLLATE utf8mb4_unicode_ci,
   `completedAt` datetime DEFAULT NULL,
+  `renewalItemId` int unsigned DEFAULT NULL,
+  `renewalOrderCode` varchar(40) COLLATE utf8mb4_unicode_ci DEFAULT NULL,
   `createdAt` datetime NOT NULL,
   `updatedAt` datetime NOT NULL,
   `userId` int unsigned NOT NULL,
@@ -162,6 +165,7 @@ CREATE TABLE IF NOT EXISTS `orders` (
   CONSTRAINT `orders_ibfk_1` FOREIGN KEY (`userId`) REFERENCES `users` (`id`) ON DELETE RESTRICT ON UPDATE CASCADE,
   CONSTRAINT `orders_ibfk_2` FOREIGN KEY (`couponId`) REFERENCES `coupons` (`id`) ON DELETE RESTRICT ON UPDATE CASCADE,
   KEY `hp_orders_expiry` (`orderStatus`, `createdAt`, `orderCode`),
+  KEY `hp_orders_renewal` (`userId`, `renewalItemId`, `orderStatus`),
   CONSTRAINT `hp_order_amount` CHECK (`subtotal` >= 0 AND `discountAmount` >= 0 AND `discountAmount` <= `subtotal` AND `total` = `subtotal` - `discountAmount`)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
@@ -182,6 +186,10 @@ CREATE TABLE IF NOT EXISTS `product_packages` (
   `id` int unsigned NOT NULL AUTO_INCREMENT,
   `name` varchar(200) COLLATE utf8mb4_unicode_ci NOT NULL,
   `duration` varchar(80) COLLATE utf8mb4_unicode_ci NOT NULL,
+  `sortOrder` int unsigned NOT NULL DEFAULT 0,
+  `warrantyMode` enum('none','days','full') DEFAULT NULL,
+  `sharedUsers` varchar(40) COLLATE utf8mb4_unicode_ci DEFAULT NULL,
+  `deletedAt` datetime DEFAULT NULL,
   `accountType` enum('Tài khoản riêng', 'Tài khoản dùng chung', 'Nâng cấp chính chủ', 'Mã kích hoạt', 'Thành viên nhóm') COLLATE utf8mb4_unicode_ci NOT NULL,
   `components` json DEFAULT NULL,
   `description` text COLLATE utf8mb4_unicode_ci,

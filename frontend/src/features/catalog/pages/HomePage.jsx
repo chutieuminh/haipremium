@@ -1,4 +1,4 @@
-﻿import { useEffect, useMemo, useState } from 'react';
+import { useEffect, useMemo, useState } from 'react';
 import { Link } from 'react-router-dom';
 import {
   Box, Check, ChevronDown, ChevronUp, Clock3, Info, Minus, Plus, Search, ShieldCheck, ShoppingCart, X, Zap,
@@ -7,6 +7,8 @@ import { useCatalog } from "../CatalogContext";
 import { useStore } from "../../checkout/StoreContext";
 import { useAuth } from "../../auth/AuthContext";
 import { formatCurrency } from "../productData";
+import { warrantyLabel, sharedUsersLabel } from '../packageDisplay';
+import DescriptionText from '../DescriptionText';
 import { api, assetUrl } from "../../../services/api/client";
 import { createMicroTiltHandlers, useRollingNumber } from "../../../shared/utils/tactile3d";
 
@@ -40,6 +42,7 @@ export default function HomePage() {
   }, [selectedProduct?.slug]);
 
   const activeDetail = selectedProduct;
+  const detailPackage = selectedProduct?.packages?.find(pkg => String(pkg.id) === String(cart[0]?.packageId)) || selectedProduct?.packages?.[0];
 
   const isPackageInCart = (productId, pkgId) => cart.some((item) =>
     Number(item.productId) === Number(productId) && String(item.packageId) === String(pkgId),
@@ -67,8 +70,8 @@ export default function HomePage() {
           {visibleProducts.map((product) => {
             const selected = Number(selectedProduct?.id) === Number(product.id);
             return <button key={product.id} disabled={syncing} onClick={() => chooseProduct(product)} onPointerMove={productTilt.onPointerMove} onPointerLeave={productTilt.onPointerLeave} className={`shop-product tactile-3d is-resting ${selected ? 'is-selected' : ''}`}>
-              <span className={`shop-product__logo shop-product__logo--${product.slug}`}><img src={assetUrl(product.logo)} alt="" loading="lazy" /></span>
-              <span className="shop-product__copy"><strong>{product.name}</strong><small>Từ {money(product.price)}</small></span>
+              <span className={`shop-product__logo shop-product__logo--${product.slug}`}><img src={assetUrl(product.logo)||'/assets/brand-icon.svg'} alt="" loading="lazy" /></span>
+              <span className="shop-product__copy"><strong>{product.name}</strong><small>{product.packages?.length?`Từ ${money(product.price)}`:'Chưa có gói'}</small></span>
             </button>;
           })}
           {!visibleProducts.length && <p className="shop-empty">Không tìm thấy sản phẩm phù hợp.</p>}
@@ -79,8 +82,9 @@ export default function HomePage() {
           {(selectedProduct?.packages || []).map((pkg, index) => {
             const inCart = isPackageInCart(selectedProduct.id, pkg.id);
             return <article key={pkg.id} className={`shop-package tactile-3d is-resting hp-depth-enter ${inCart ? 'is-selected' : ''}`} style={{ animationDelay: `${index * 35}ms` }} role="button" aria-disabled={syncing} aria-pressed={inCart} tabIndex={syncing ? -1 : 0} onPointerMove={packageTilt.onPointerMove} onPointerLeave={packageTilt.onPointerLeave} onClick={() => addPackage(selectedProduct, pkg)} onKeyDown={(event) => { if (event.key === 'Enter' || event.key === ' ') { event.preventDefault(); addPackage(selectedProduct, pkg); } }}>
-              <div className="shop-package__top"><div className="shop-package__badge">{pkg.label || pkg.name}</div></div>
-              <ul><li><Clock3 />{pkg.duration || 'Gói dịch vụ'}</li><li><ShieldCheck />{pkg.warrantyDays ? `Bảo hành ${pkg.warrantyDays} ngày` : 'Không bảo hành'}</li></ul>
+              <div className="shop-package__top"><div className="shop-package__badge">{pkg.name || pkg.label}</div></div>
+              <ul><li><Clock3 />{pkg.duration || 'Gói dịch vụ'}</li><li><ShieldCheck />{warrantyLabel(pkg)}</li><li><Info />{sharedUsersLabel(pkg)||pkg.accountType}</li></ul>
+              {pkg.components?.length>0&&<p className="shop-package__description">Gồm: {pkg.components.map(c=>`${c.productName} – ${c.packageName}${c.quantity>1?` × ${c.quantity}`:''}`).join('; ')}</p>}
               <div className="shop-package__foot"><strong className="shop-package__price">{money(pkg.price)}</strong></div>
             </article>;
           })}
@@ -179,23 +183,7 @@ export default function HomePage() {
           </div>
           <div className={`shop-detail-card ${detailExpanded ? 'is-expanded' : ''}`}>
             <h3>{activeDetail.name}</h3>
-            {activeDetail.shortDescription && <p>{activeDetail.shortDescription}</p>}
-            {activeDetail.description && activeDetail.description !== activeDetail.shortDescription && <p>{activeDetail.description}</p>}
-            {Array.isArray(activeDetail.features) && activeDetail.features.length > 0 && (
-              <ul>
-                {activeDetail.features.map((feat) => <li key={feat}>{feat}</li>)}
-              </ul>
-            )}
-            {activeDetail.usageInstructions && (
-              <div className="shop-detail-card__note">
-                <strong>Hướng dẫn sử dụng:</strong> {activeDetail.usageInstructions}
-              </div>
-            )}
-            {(activeDetail.warrantyDescription || activeDetail.warranty) && (
-              <div className="shop-detail-card__note">
-                <strong>Bảo hành:</strong> {activeDetail.warrantyDescription || activeDetail.warranty}
-              </div>
-            )}
+            {detailPackage?.description?.trim() && <div className="shop-detail-card__note"><strong>{detailPackage.name || detailPackage.label}:</strong><DescriptionText value={detailPackage.description}/></div>}
           </div>
         </div>
       )}

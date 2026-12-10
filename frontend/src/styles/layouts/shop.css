@@ -365,6 +365,7 @@
     box-shadow 0.16s,
     transform 0.16s;
 }
+.shop-package__description { margin: 6px 0 12px; font-size: 12px; line-height: 1.5; color: var(--hp-muted,#64748b); overflow-wrap:anywhere; white-space:pre-line; text-align:left; }
 .shop-package:hover,
 .shop-package:focus-visible {
   border-color: #8fa9f1;

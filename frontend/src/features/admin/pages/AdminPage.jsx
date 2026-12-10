@@ -23,14 +23,14 @@ import {
 } from "lucide-react";
 import Brand from "../../../shared/components/Brand";
 
-import { Dashboard } from "../components/Dashboard";
-import { OrdersAdminCrud } from "../components/Orders";
-import { ProductsAdminCrud } from "../components/Products";
-import { PackagesAdminCrud } from "../components/Packages";
-import { UsersAdminCrud } from "../components/Users";
-import { CouponsAdmin } from "../components/Coupons";
-import { SupportAdmin } from "../components/Support";
-import { SettingsAdmin } from "../components/Settings";
+import { Dashboard } from "../dashboard/Dashboard";
+import { OrdersAdminCrud } from "../orders/Orders";
+import { ProductsAdminCrud } from "../products/Products";
+import { PackagesAdminCrud } from "../packages/Packages";
+import { UsersAdminCrud } from "../users/Users";
+import { CouponsAdmin } from "../coupons/Coupons";
+import { SupportAdmin } from "../support/Support";
+import { SettingsAdmin } from "../settings/Settings";
 
 const adminNavGroups = [
   {
@@ -103,7 +103,7 @@ export default function AdminPage() {
       <aside className={`admin-sidebar ${sidebarOpen ? "is-open" : ""}`}>
         <div className="admin-sidebar__brand">
           <Brand compact />
-          <span className="admin-console-badge">CONSOLE</span>
+          <span className="admin-console-badge">ADMIN</span>
           <button
             type="button"
             className="admin-sidebar__close"

@@ -113,7 +113,7 @@ export default function OrderReceipt({ settings, navigate, displayedOrder, copie
 
               <div className="co-code-banner">
                 <div className="co-code-banner__top">
-                  <small>Mã đơn hàng của bạn</small>
+                  <small>{displayedOrder.renewalOrderCode ? "Mã đơn gia hạn" : "Mã đơn hàng của bạn"}</small>
                   <button
                     type="button"
                     className={`hp-copy-btn pressable ${copiedCode ? "is-copied" : ""}`}
@@ -131,6 +131,7 @@ export default function OrderReceipt({ settings, navigate, displayedOrder, copie
                   </button>
                 </div>
                 <strong className="co-code-banner__code">{displayedOrder.orderCode}</strong>
+                {displayedOrder.renewalOrderCode && <small>Gia hạn từ đơn {displayedOrder.renewalOrderCode}</small>}
               </div>
 
               <div className="co-ticket__items">

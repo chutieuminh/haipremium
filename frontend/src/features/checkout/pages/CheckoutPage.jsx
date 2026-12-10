@@ -1,6 +1,16 @@
-import OrderReceipt from './OrderReceipt.jsx';
+import OrderReceipt from "./OrderReceipt.jsx";
 import { Link } from "react-router-dom";
-import { ArrowLeft, ArrowRight, Check, Mail, Phone, ShieldCheck, Tag, UserRound, X } from "lucide-react";
+import {
+  ArrowLeft,
+  ArrowRight,
+  Check,
+  Mail,
+  Phone,
+  ShieldCheck,
+  Tag,
+  UserRound,
+  X,
+} from "lucide-react";
 
 import { assetUrl } from "../../../services/api/client";
 import { formatCurrency } from "../../catalog/productData";
@@ -21,9 +31,46 @@ const QUICK_NOTES = [
   },
 ];
 
-import { useCheckout } from './useCheckout.js';
+import { useCheckout } from "./useCheckout.js";
 export default function CheckoutPage() {
-  const { cart, cartTotal, syncing, syncError, refreshRemoteState, user, settings, navigate, couponInput, setCouponInput, appliedCode, discount, validCoupon, couponError, couponLoading, orderCode, displayedOrder, orderError, submitting, recovering, recoveryMessage, setRecoveryMessage, recoveryNotFound, savePending, recover, copiedCode, form, setForm, rollingFinalTotal, copyOrderCode, toggleQuickNote, applyInlineCoupon, clearCoupon, submit } = useCheckout();
+  const {
+    cart,
+    cartTotal,
+    syncing,
+    syncError,
+    refreshRemoteState,
+    user,
+    settings,
+    navigate,
+    couponInput,
+    setCouponInput,
+    appliedCode,
+    discount,
+    validCoupon,
+    couponError,
+    couponLoading,
+    orderCode,
+    displayedOrder,
+    orderError,
+    submitting,
+    recovering,
+    recoveryMessage,
+    setRecoveryMessage,
+    recoveryNotFound,
+    savePending,
+    recover,
+    copiedCode,
+    form,
+    setForm,
+    rollingFinalTotal,
+    copyOrderCode,
+    toggleQuickNote,
+    applyInlineCoupon,
+    clearCoupon,
+    submit,
+    renewal,
+    renewalMismatch,
+  } = useCheckout();
   if (orderCode && !displayedOrder) {
     return (
       <div className="page section">
@@ -35,7 +82,16 @@ export default function CheckoutPage() {
     );
   }
 
-  if (displayedOrder) return <OrderReceipt settings={settings} navigate={navigate} displayedOrder={displayedOrder} copiedCode={copiedCode} copyOrderCode={copyOrderCode} />;
+  if (displayedOrder)
+    return (
+      <OrderReceipt
+        settings={settings}
+        navigate={navigate}
+        displayedOrder={displayedOrder}
+        copiedCode={copiedCode}
+        copyOrderCode={copyOrderCode}
+      />
+    );
 
   if (syncError)
     return (
@@ -48,8 +104,11 @@ export default function CheckoutPage() {
       <div className="page section">
         <div className="container empty-state">
           <h1>Chưa chọn sản phẩm</h1>
-          <Link to="/" className="button button--primary">
-            Về cửa hàng
+          <Link
+            to={renewal ? "/renew" : "/"}
+            className="button button--primary"
+          >
+            {renewal ? "Chọn lại gói gia hạn" : "Về cửa hàng"}
           </Link>
         </div>
       </div>
@@ -62,13 +121,15 @@ export default function CheckoutPage() {
     syncing ||
     couponLoading ||
     cart.length !== 1 ||
+    renewalMismatch ||
     Boolean(appliedCode && !validCoupon);
 
   return (
     <div className="page page--muted co-page co-v2">
       <div className="co-v2-topbar">
-        <Link className="co-v2-back pressable" to="/">
-          <ArrowLeft size={15} /> Quay lại cửa hàng
+        <Link className="co-v2-back pressable" to={renewal ? "/renew" : "/"}>
+          <ArrowLeft size={15} />{" "}
+          {renewal ? "Quay lại gia hạn" : "Quay lại cửa hàng"}
         </Link>
 
         <ol className="co-v2-stepper" aria-label="Tiến trình đặt hàng">
@@ -93,6 +154,20 @@ export default function CheckoutPage() {
 
       <form className="section co-section" onSubmit={submit}>
         <div className="container">
+          {renewal && (
+            <p
+              className="co-status-note"
+              role={renewalMismatch ? "alert" : undefined}
+            >
+              {renewalMismatch ? (
+                "Gói trong giỏ đã thay đổi. Vui lòng chọn lại gói từ trang Gia hạn."
+              ) : (
+                <>
+                  Gia hạn cho đơn <strong>{renewal.orderCode}</strong>
+                </>
+              )}
+            </p>
+          )}
           {recovering && (
             <p className="co-status-note" role="status">
               Đang kiểm tra trạng thái yêu cầu trước...
@@ -144,17 +219,27 @@ export default function CheckoutPage() {
                       <img src={assetUrl(item.logo)} alt={item.name} />
                     </div>
                     <div className="co-hero-item__body">
-                      <strong className="co-hero-item__name">{item.name}</strong>
+                      <strong className="co-hero-item__name">
+                        {item.name}
+                      </strong>
                       <span className="co-hero-item__pkg">
                         {item.packageLabel}
                       </span>
                       <div className="co-hero-item__meta">
                         Đơn giá: <b>{formatCurrency(item.price)}</b>
-                        {item.quantity > 1 && <span> · SL {item.quantity}</span>}
+                        {item.quantity > 1 && (
+                          <span> · SL {item.quantity}</span>
+                        )}
                       </div>
                       {item.components?.length > 0 && (
                         <small className="co-hero-item__combo">
-                          Combo: {item.components.map((component) => `${component.productName} — ${component.packageName}${component.quantity > 1 ? ` × ${component.quantity}` : ''}`).join('; ')}
+                          Combo:{" "}
+                          {item.components
+                            .map(
+                              (component) =>
+                                `${component.productName} — ${component.packageName}${component.quantity > 1 ? ` × ${component.quantity}` : ""}`,
+                            )
+                            .join("; ")}
                         </small>
                       )}
                       <div className="co-hero-item__status">
@@ -259,7 +344,8 @@ export default function CheckoutPage() {
                   )}
                 </button>
                 <p className="co-receipt__secure">
-                  <ShieldCheck size={15} /> Bảo mật thông tin · Xác nhận xong mới thanh toán
+                  <ShieldCheck size={15} /> Bảo mật thông tin · Xác nhận xong
+                  mới thanh toán
                 </p>
               </div>
             </aside>
@@ -366,8 +452,8 @@ export default function CheckoutPage() {
                   >
                     {submitting ? (
                       <>
-                        <span className="auth-spinner" aria-hidden="true" /> Đang
-                        gửi yêu cầu...
+                        <span className="auth-spinner" aria-hidden="true" />{" "}
+                        Đang gửi yêu cầu...
                       </>
                     ) : (
                       <>
@@ -376,7 +462,8 @@ export default function CheckoutPage() {
                     )}
                   </button>
                   <p className="co-receipt__secure">
-                    <ShieldCheck size={14} /> Không thu phí trước · Bảo hành 1 đổi 1
+                    <ShieldCheck size={14} /> Không thu phí trước · Bảo hành 1
+                    đổi 1
                   </p>
                   <Link className="co-mobile-back" to="/">
                     <ArrowLeft size={14} /> Quay lại chọn gói khác

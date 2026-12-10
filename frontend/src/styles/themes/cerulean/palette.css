@@ -1,0 +1,71 @@
+/* ==========================================================================
+   HẢI PREMIUM — USER STOREFRONT: CERULEAN LIGHT & FROST PORCELAIN
+   100% Solid Flat Color System (0% Gradients) — Strictly scoped to user pages.
+   White Sidebar + Frost Blue Canvas + Radiant Cerulean (#0284C7 / #0EA5E9).
+   Admin Console (/admin) uses html.hp-admin-theme and remains completely untouched.
+   ========================================================================== */
+
+html.hp-user-theme {
+  /* Core Base Tokens */
+  --primary: #0284c7;
+  --primary-dark: #0369a1;
+  --primary-soft: #e8f5fe;
+  --ink: #0f172a;
+  --muted: #64748b;
+  --line: #dce8f5;
+  --surface: #ffffff;
+  --surface-alt: #f5f9ff;
+  --success: #059669;
+  --danger: #dc2626;
+  --warning: #d97706;
+
+  /* Shop & Tactile 3D Tokens */
+  --shop-blue: #0284c7;
+  --shop-accent: #0ea5e9;
+  --hp-bg: #f5f9ff;
+  --hp-bg-subtle: #eaf3fc;
+  --hp-surface: #ffffff;
+  --hp-surface-active: #eff8ff;
+  --hp-border: #dce8f5;
+  --hp-border-strong: #b6d4ee;
+  --hp-ink: #0f172a;
+  --hp-ink-2: #334155;
+  --hp-muted: #64748b;
+  --hp-brand: #0284c7;
+  --hp-brand-deep: #0369a1;
+  --hp-brand-hover: #0369a1;
+  --hp-brand-soft: #e8f5fe;
+  --hp-sky: #0ea5e9;
+  --hp-sky-soft: #e0f2fe;
+  --hp-sky-border: #bae6fd;
+  --hp-hairline: rgba(14, 165, 233, 0.3);
+  --hp-success: #059669;
+  --hp-success-soft: #ecfdf5;
+  --hp-warning: #d97706;
+
+  /* Clean Airy Shadows */
+  --hp-shadow-card:
+    0 1px 2px rgba(2, 132, 199, 0.04),
+    0 4px 12px rgba(15, 23, 42, 0.04);
+  --hp-shadow-hover:
+    0 2px 4px rgba(2, 132, 199, 0.05),
+    0 12px 26px -6px rgba(2, 132, 199, 0.14);
+  --hp-shadow-selected:
+    0 0 0 1.5px #0284c7,
+    0 10px 24px -8px rgba(2, 132, 199, 0.2);
+}
+
+html.hp-user-theme body {
+  background: var(--hp-bg);
+  color: var(--hp-ink);
+}
+
+html.hp-user-theme button:focus-visible,
+html.hp-user-theme a:focus-visible,
+html.hp-user-theme input:focus-visible,
+html.hp-user-theme select:focus-visible,
+html.hp-user-theme textarea:focus-visible {
+  outline: 3px solid rgba(14, 165, 233, 0.28);
+  outline-offset: 2px;
+}
+

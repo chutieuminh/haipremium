@@ -1,4 +1,4 @@
-import { asyncHandler } from "../../utils.js";
+import { asyncHandler } from '../../common/http.js';
 
 import { getSettings, putSettings } from "./admin.controller.js";
 

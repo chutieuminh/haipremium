@@ -91,7 +91,7 @@ export default function GuidePage() {
   const [openFaq, setOpenFaq] = useState(0);
 
   if (location.hash === '#support') {
-    return <Navigate to="/support" replace />;
+    return <Navigate to="/faq#contact" replace />;
   }
 
   return (
@@ -109,7 +109,7 @@ export default function GuidePage() {
           <Link className="gd-v2-btn gd-v2-btn--white pressable" to="/">
             <Store size={14} /> Chọn sản phẩm
           </Link>
-          <Link className="gd-v2-btn gd-v2-btn--subtle pressable" to="/support">
+          <Link className="gd-v2-btn gd-v2-btn--subtle pressable" to="/faq#contact">
             <ShieldCheck size={14} /> Bảo hành
           </Link>
         </div>
@@ -216,7 +216,7 @@ export default function GuidePage() {
 
         <footer className="gd-v2-card__foot">
           <span>Gặp sự cố khi đăng nhập hoặc cần bảo hành 1-1?</span>
-          <Link to="/support">
+          <Link to="/faq#contact">
             Hỗ trợ &amp; Bảo hành <ArrowRight size={14} />
           </Link>
         </footer>

@@ -2,6 +2,18 @@
 
 Website bán sản phẩm số: React/Vite, Node.js/Express và MySQL.
 
+## Tìm mã nguồn
+
+| Phần cần sửa | Thư mục |
+| --- | --- |
+| Tuyến trang, quyền truy cập, cuộn trang | `frontend/src/app/` |
+| Cửa hàng, tài khoản, gia hạn, thanh toán và quản trị | `frontend/src/features/` |
+| Kết nối API, phiên đăng nhập và đường dẫn ảnh | `frontend/src/services/api/` |
+| Giao diện màu xanh theo từng màn | `frontend/src/styles/themes/cerulean/` |
+| Tuyến API và nghiệp vụ | `backend/src/modules/` |
+| Middleware HTTP, hàm dùng chung và model | `backend/src/http/`, `backend/src/common/`, `backend/src/models/` |
+| Tạo bảng mới và cập nhật database hiện có | `database/`, `backend/src/scripts/` |
+
 ## Yêu cầu
 
 - Node.js 20+ và npm 10+

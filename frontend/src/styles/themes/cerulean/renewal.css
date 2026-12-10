@@ -1,0 +1,581 @@
+/* ==========================================================================
+   15. RENEW PAGE V2 (/renew) — CLEAN FLAT CERULEAN LIGHT (DESKTOP + MOBILE)
+   ========================================================================== */
+html.hp-user-theme .rnw-v2 {
+  display: grid;
+  gap: 16px;
+  min-width: 0;
+}
+
+/* 1. Compact Banner Header */
+html.hp-user-theme .rnw-v2-banner {
+  background: var(--hp-brand);
+  color: #ffffff;
+  border-radius: 18px;
+  padding: 22px 24px;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px 20px;
+}
+
+html.hp-user-theme .rnw-v2-banner__left {
+  display: grid;
+  gap: 7px;
+  max-width: 580px;
+  min-width: 0;
+}
+
+html.hp-user-theme .rnw-v2-eyebrow {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  width: fit-content;
+  padding: 4px 10px;
+  border-radius: 999px;
+  background: #0369a1;
+  color: #e0f2fe;
+  font-size: 11.5px;
+  font-weight: 700;
+}
+
+html.hp-user-theme .rnw-v2-banner h1 {
+  margin: 0;
+  font-size: clamp(20px, 2.2vw, 24px);
+  font-weight: 800;
+  letter-spacing: -0.45px;
+  line-height: 1.22;
+  color: #ffffff;
+}
+
+html.hp-user-theme .rnw-v2-banner p {
+  margin: 0;
+  font-size: 13px;
+  line-height: 1.5;
+  color: #e0f2fe;
+}
+
+html.hp-user-theme .rnw-v2-banner__actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+  flex: 0 0 auto;
+}
+
+html.hp-user-theme .rnw-v2-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 7px;
+  height: 38px;
+  padding: 0 14px;
+  border-radius: 10px;
+  font-size: 12.5px;
+  font-weight: 750;
+  text-decoration: none;
+  white-space: nowrap;
+}
+
+html.hp-user-theme .rnw-v2-btn img {
+  width: 18px;
+  height: 18px;
+  border-radius: 4px;
+}
+
+html.hp-user-theme .rnw-v2-btn--white {
+  background: #ffffff;
+  color: var(--hp-brand-deep);
+}
+
+html.hp-user-theme .rnw-v2-btn--white:hover {
+  background: #eff8ff;
+}
+
+html.hp-user-theme .rnw-v2-btn--subtle {
+  background: #0369a1;
+  color: #ffffff;
+}
+
+html.hp-user-theme .rnw-v2-btn--subtle:hover {
+  background: #075985;
+}
+
+/* 2. 3-Column Summary Stats Strip */
+html.hp-user-theme .rnw-v2-stats {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 12px;
+}
+
+html.hp-user-theme .rnw-v2-stat {
+  padding: 15px 17px;
+  border-radius: 14px;
+  border: 1px solid var(--hp-border);
+  background: var(--hp-surface);
+  box-shadow: var(--hp-shadow-card);
+  text-align: left;
+  font: inherit;
+  display: grid;
+  gap: 4px;
+  min-width: 0;
+  cursor: pointer;
+  transition: border-color 0.16s ease, box-shadow 0.16s ease;
+}
+
+html.hp-user-theme .rnw-v2-stat:hover {
+  border-color: var(--hp-sky);
+}
+
+html.hp-user-theme .rnw-v2-stat.is-selected {
+  border-color: var(--hp-brand);
+  box-shadow: 0 0 0 1px var(--hp-brand), var(--hp-shadow-card);
+}
+
+html.hp-user-theme .rnw-v2-stat__top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+html.hp-user-theme .rnw-v2-stat__top span {
+  font-size: 12px;
+  font-weight: 650;
+  color: var(--hp-muted);
+}
+
+html.hp-user-theme .rnw-v2-stat__ico {
+  width: 28px;
+  height: 28px;
+  flex: 0 0 28px;
+  border-radius: 8px;
+  background: var(--hp-brand-soft);
+  color: var(--hp-brand);
+  display: grid;
+  place-items: center;
+}
+
+html.hp-user-theme .rnw-v2-stat__ico--green {
+  background: var(--hp-success-soft);
+  color: var(--hp-success);
+}
+
+html.hp-user-theme .rnw-v2-stat__ico--amber {
+  background: #fffbeb;
+  color: #d97706;
+}
+
+html.hp-user-theme .rnw-v2-stat strong {
+  font-size: clamp(19px, 2vw, 22px);
+  font-weight: 800;
+  color: var(--hp-ink);
+  font-variant-numeric: tabular-nums;
+  line-height: 1.15;
+}
+
+html.hp-user-theme .rnw-v2-stat small {
+  font-size: 11.5px;
+  color: var(--hp-muted);
+}
+
+/* 3. Filter & Search Toolbar */
+html.hp-user-theme .rnw-v2-toolbar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px 14px;
+  padding: 12px 16px;
+  border-radius: 14px;
+  border: 1px solid var(--hp-border);
+  background: var(--hp-surface);
+  box-shadow: var(--hp-shadow-card);
+}
+
+html.hp-user-theme .rnw-v2-pills {
+  flex-wrap: nowrap;
+  overflow-x: auto;
+  scrollbar-width: none;
+  -webkit-overflow-scrolling: touch;
+}
+
+html.hp-user-theme .rnw-v2-pills::-webkit-scrollbar {
+  display: none;
+}
+
+html.hp-user-theme .rnw-v2-pills button {
+  flex: 0 0 auto;
+  white-space: nowrap;
+}
+
+html.hp-user-theme .rnw-v2-search {
+  width: min(260px, 100%);
+}
+
+/* 4. Upgraded Renewal Cards */
+html.hp-user-theme .rnw-v2-card {
+  padding: 20px;
+  border-radius: 16px;
+  gap: 14px;
+  border-left: 3px solid var(--hp-border);
+}
+
+html.hp-user-theme .rnw-v2-card--active {
+  border-left-color: var(--hp-success);
+}
+
+html.hp-user-theme .rnw-v2-card--expiring {
+  border-left-color: #d97706;
+}
+
+html.hp-user-theme .rnw-v2-card--expired {
+  border-left-color: #dc2626;
+}
+
+html.hp-user-theme .rnw-v2-logo {
+  width: 44px;
+  height: 44px;
+  flex: 0 0 44px;
+}
+
+html.hp-user-theme .rnw-v2-title-row {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  flex-wrap: wrap;
+}
+
+html.hp-user-theme .rnw-v2-focus-tag {
+  padding: 2px 7px;
+  border-radius: 999px;
+  background: var(--hp-brand-soft);
+  border: 1px solid var(--hp-sky-border);
+  color: var(--hp-brand-deep);
+  font-size: 10px;
+  font-weight: 800;
+}
+
+/* Expiry Progress Strip */
+html.hp-user-theme .rnw-v2-expiry {
+  padding: 11px 13px;
+  border-radius: 12px;
+  background: var(--hp-bg);
+  border: 1px solid var(--hp-border);
+  display: grid;
+  gap: 8px;
+}
+
+html.hp-user-theme .rnw-v2-expiry__top {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 4px 10px;
+}
+
+html.hp-user-theme .rnw-v2-expiry__date {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 12px;
+  color: var(--hp-ink-2);
+}
+
+html.hp-user-theme .rnw-v2-expiry__date svg {
+  color: var(--hp-brand);
+  flex: 0 0 auto;
+}
+
+html.hp-user-theme .rnw-v2-expiry__date strong {
+  color: var(--hp-ink);
+}
+
+html.hp-user-theme .rnw-v2-expiry__meta {
+  font-size: 11.5px;
+  font-weight: 650;
+  color: var(--hp-muted);
+  font-variant-numeric: tabular-nums;
+}
+
+/* Radio-Card Tier Picker */
+html.hp-user-theme .rnw-tiers__head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+html.hp-user-theme .rnw-tiers__head small {
+  font-size: 12px;
+  font-weight: 750;
+  color: var(--hp-ink-2);
+}
+
+html.hp-user-theme .rnw-tiers__head span {
+  font-size: 11px;
+  font-weight: 650;
+  color: var(--hp-muted);
+}
+
+html.hp-user-theme .rnw-v2-tier {
+  padding: 10px 12px;
+  border-radius: 11px;
+  text-align: left;
+  align-items: center;
+  cursor: pointer;
+}
+
+html.hp-user-theme .rnw-v2-tier__left {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-width: 0;
+  flex: 1;
+}
+
+html.hp-user-theme .rnw-v2-radio {
+  width: 18px;
+  height: 18px;
+  flex: 0 0 18px;
+  border-radius: 999px;
+  border: 1.5px solid var(--hp-border-strong);
+  background: #ffffff;
+  color: #ffffff;
+  display: grid;
+  place-items: center;
+  transition: background-color 0.15s ease, border-color 0.15s ease;
+}
+
+html.hp-user-theme .rnw-v2-radio.is-checked {
+  background: var(--hp-brand);
+  border-color: var(--hp-brand);
+}
+
+html.hp-user-theme .rnw-v2-tier__copy {
+  min-width: 0;
+  display: grid;
+  gap: 2px;
+}
+
+html.hp-user-theme .rnw-v2-tier__name {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px;
+  font-size: 13px;
+  font-weight: 750;
+  color: var(--hp-ink);
+  line-height: 1.3;
+}
+
+html.hp-user-theme .rnw-v2-tier.is-active .rnw-v2-tier__name {
+  color: var(--hp-brand-deep);
+}
+
+html.hp-user-theme .rnw-v2-tier__copy small {
+  font-size: 11px;
+  color: var(--hp-muted);
+}
+
+html.hp-user-theme .rnw-v2-current-pill {
+  font-style: normal;
+  padding: 1px 6px;
+  border-radius: 999px;
+  background: var(--hp-brand-soft);
+  color: var(--hp-brand-deep);
+  font-size: 10px;
+  font-weight: 750;
+}
+
+html.hp-user-theme .rnw-v2-tier > b {
+  flex: 0 0 auto;
+  font-size: 13.5px;
+  font-weight: 800;
+  white-space: nowrap;
+}
+
+/* Forecast & Pending Callouts */
+html.hp-user-theme .rnw-v2-forecast {
+  display: flex;
+  align-items: flex-start;
+  gap: 8px;
+  padding: 10px 12px;
+  border-radius: 10px;
+  border: 1px solid var(--hp-sky-border);
+  background: var(--hp-brand-soft);
+  color: var(--hp-ink-2);
+  font-size: 12px;
+  line-height: 1.45;
+}
+
+html.hp-user-theme .rnw-v2-forecast svg {
+  flex: 0 0 auto;
+  margin-top: 1px;
+  color: var(--hp-brand);
+}
+
+html.hp-user-theme .rnw-v2-forecast strong {
+  color: var(--hp-brand-deep);
+}
+
+html.hp-user-theme .rnw-v2-pending-box {
+  padding: 12px 14px;
+  border-radius: 11px;
+  border: 1px solid var(--hp-sky-border);
+  background: var(--hp-brand-soft);
+  display: grid;
+  gap: 5px;
+}
+
+html.hp-user-theme .rnw-v2-pending-box__head {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  color: var(--hp-brand-deep);
+  font-size: 13px;
+}
+
+html.hp-user-theme .rnw-v2-pending-box p {
+  margin: 0;
+  font-size: 12px;
+  line-height: 1.5;
+  color: var(--hp-ink-2);
+}
+
+html.hp-user-theme .rnw-v2-pending-box code {
+  font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+  font-weight: 750;
+  color: var(--hp-brand-deep);
+}
+
+html.hp-user-theme .rnw-v2-count-pill {
+  padding: 3px 10px;
+  border-radius: 999px;
+  background: var(--hp-brand-soft);
+  border: 1px solid var(--hp-sky-border);
+  color: var(--hp-brand-deep);
+  font-size: 11.5px;
+  font-weight: 800;
+  font-variant-numeric: tabular-nums;
+}
+
+html.hp-user-theme .rnw-v2-empty-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  margin-top: 4px;
+}
+
+/* Mobile Responsive Polish for Renew Page V2 */
+@media (max-width: 640px) {
+  html.hp-user-theme .rnw-v2 {
+    gap: 12px;
+  }
+
+  html.hp-user-theme .rnw-v2-banner {
+    padding: 16px 15px;
+    border-radius: 15px;
+    gap: 13px;
+  }
+
+  html.hp-user-theme .rnw-v2-banner h1 {
+    font-size: 18.5px;
+  }
+
+  html.hp-user-theme .rnw-v2-banner p {
+    font-size: 12.5px;
+  }
+
+  html.hp-user-theme .rnw-v2-banner__actions {
+    width: 100%;
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 8px;
+  }
+
+  html.hp-user-theme .rnw-v2-btn {
+    width: 100%;
+    height: 38px;
+    padding: 0 10px;
+    font-size: 12px;
+  }
+
+  html.hp-user-theme .rnw-v2-stats {
+    gap: 8px;
+  }
+
+  html.hp-user-theme .rnw-v2-stat {
+    padding: 11px 10px;
+    border-radius: 12px;
+    gap: 3px;
+  }
+
+  html.hp-user-theme .rnw-v2-stat__top span {
+    font-size: 11px;
+    line-height: 1.2;
+  }
+
+  html.hp-user-theme .rnw-v2-stat__ico {
+    width: 24px;
+    height: 24px;
+    flex: 0 0 24px;
+    border-radius: 7px;
+  }
+
+  html.hp-user-theme .rnw-v2-stat__ico svg {
+    width: 13px;
+    height: 13px;
+  }
+
+  html.hp-user-theme .rnw-v2-stat strong {
+    font-size: 18px;
+  }
+
+  html.hp-user-theme .rnw-v2-stat small {
+    font-size: 10.5px;
+    line-height: 1.25;
+  }
+
+  html.hp-user-theme .rnw-v2-toolbar {
+    padding: 12px 13px;
+    gap: 10px;
+  }
+
+  html.hp-user-theme .rnw-v2-search {
+    width: 100%;
+  }
+
+  html.hp-user-theme .rnw-v2-card {
+    padding: 15px 14px;
+    border-radius: 14px;
+    gap: 12px;
+  }
+
+  html.hp-user-theme .rnw-v2-tier {
+    padding: 10px;
+  }
+
+  html.hp-user-theme .rnw-v2-tier__name {
+    font-size: 12.5px;
+  }
+
+  html.hp-user-theme .rnw-v2-empty-actions {
+    width: 100%;
+    flex-direction: column;
+  }
+
+  html.hp-user-theme .rnw-v2-empty-actions > * {
+    width: 100%;
+    justify-content: center;
+  }
+}
+
+@media (max-width: 400px) {
+  html.hp-user-theme .rnw-v2-stats {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}

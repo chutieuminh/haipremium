@@ -1,4 +1,4 @@
-import { useLayoutEffect } from 'react';
+import { Suspense, useLayoutEffect } from 'react';
 import { Outlet, useLocation } from 'react-router-dom';
 import ShopFrame from './ShopFrame';
 
@@ -16,5 +16,5 @@ export default function Layout() {
   }, [isAdmin]);
 
   if (isAdmin) return <Outlet />;
-  return <ShopFrame><Outlet /></ShopFrame>;
+  return <ShopFrame><Suspense fallback={<div className="loading-panel" role="status">Đang tải trang...</div>}><Outlet /></Suspense></ShopFrame>;
 }

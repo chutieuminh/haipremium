@@ -1,9 +1,11 @@
-import { createContext, useCallback, useContext, useEffect, useRef, useState } from "react";
+import { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState } from "react";
 import { api } from "../../services/api/client";
 import { useAuth } from "../auth/AuthContext";
 import { useCatalog } from "../catalog/CatalogContext";
 
 const StoreContext = createContext(null);
+const NotifyContext = createContext(null);
+const ToastContext = createContext(null);
 const readGuest = () => {
   try {
     const data = JSON.parse(localStorage.getItem('hp_guest_selection_v2') || '[]');
@@ -48,6 +50,21 @@ function StoreSession({ children, user, authLoading }) {
     try { await action(); return true; }
     catch (err) { notify(err.message || 'Không thể cập nhật đơn hàng.', 'error'); return false; }
     finally { busy.current = false; if (mounted.current) setSyncing(false); }
+  };
+  // Show the selection immediately while keeping checkout locked until the server confirms it.
+  const optimistic = async (next, action) => {
+    const previous = cart;
+    setCart(next);
+    try { store((await action()).data); if(mounted.current)setSyncError(''); }
+    catch (error) {
+      if (mounted.current) {
+        setCart(previous);
+        // A timed-out mutation may have committed; reconcile before enabling checkout.
+        try { const actual = await api.get('/cart',{auth:true}); store(actual.data); if(mounted.current)setSyncError(''); }
+        catch { if(mounted.current)setSyncError(error.message); }
+      }
+      throw error;
+    }
   };
   const refreshRemoteState = () => user && run(async () => {
     setSyncError('');
@@ -98,12 +115,12 @@ function StoreSession({ children, user, authLoading }) {
     return run(async () => {
       if (user) {
         const existing = cart.find(item => String(item.packageId) === String(pkg.id));
-        const payload = existing
-          ? await api.put('/cart/items/' + existing.id, { quantity }, { auth: true })
-          : await api.post('/cart/items', { packageId: pkg.id, quantity }, { auth: true });
-        store(payload.data);
+        const preview = existing ? {...existing, quantity} : {key:`pending-${pkg.id}`,productId:product.id,slug:product.slug,name:product.name,logo:product.logo,packageId:pkg.id,packageLabel:pkg.name || pkg.label,accountType:pkg.accountType,components:pkg.components || [],price:pkg.price ?? pkg.salePrice,quantity};
+        await optimistic([preview], () => existing
+          ? api.put('/cart/items/' + existing.id, { quantity }, { auth: true })
+          : api.post('/cart/items', { packageId: pkg.id, quantity }, { auth: true }));
       } else {
-        store([{ key: `guest-${pkg.id}`, productId: product.id, slug: product.slug, name: product.name, logo: product.logo, packageId: pkg.id, packageLabel: pkg.label || pkg.name, accountType: pkg.accountType, components: pkg.components || [], price: pkg.price ?? pkg.salePrice, quantity }]);
+        store([{ key: `guest-${pkg.id}`, productId: product.id, slug: product.slug, name: product.name, logo: product.logo, packageId: pkg.id, packageLabel: pkg.name || pkg.label, accountType: pkg.accountType, components: pkg.components || [], price: pkg.price ?? pkg.salePrice, quantity }]);
       }
     });
   };
@@ -111,26 +128,29 @@ function StoreSession({ children, user, authLoading }) {
     const item = cart.find(e => e.key === key);
     if (!item || !Number.isInteger(quantity) || quantity < 1 || quantity > 99) return Promise.resolve(false);
     return run(async () => {
-      if (user) store((await api.put('/cart/items/' + item.id, { quantity }, { auth: true })).data);
+      if (user) await optimistic(cart.map(e=>e.key === key ? {...e,quantity} : e), () => api.put('/cart/items/' + item.id, { quantity }, { auth: true }));
       else store(cart.map(e => e.key === key ? { ...e, quantity } : e));
     });
   };
   const clearCart = () => run(async () => {
-    if (user) store((await api.delete('/cart', { auth: true })).data);
+    if (user) await optimistic([], () => api.delete('/cart', { auth: true }));
     else store([]);
   });
   const removeFromCart = (key) => {
     const item = cart.find(e => e.key === key);
     if (!item) return Promise.resolve(false);
     return run(async () => {
-      if (user) store((await api.delete('/cart/items/' + item.id, { auth: true })).data);
+      if (user) await optimistic([], () => api.delete('/cart/items/' + item.id, { auth: true }));
       else store([]);
     });
   };
   const cartCount = cart.reduce((sum, item) => sum + Number(item.quantity), 0);
   const cartTotal = cart.reduce((sum, item) => sum + Number(item.price) * Number(item.quantity), 0);
-  return <StoreContext.Provider value={{ cart, toast, syncing, syncError, setCart: store, addToCart, updateQuantity, removeFromCart, clearCart, cartCount, cartTotal, notify, refreshRemoteState }}>{children}</StoreContext.Provider>;
+  const value = useMemo(() => ({cart,syncing,syncError,setCart:store,addToCart,updateQuantity,removeFromCart,clearCart,cartCount,cartTotal,notify,refreshRemoteState}),[cart,syncing,syncError,catalogError,catalogLoading,user,authLoading,notify]);
+  return <NotifyContext.Provider value={notify}><ToastContext.Provider value={toast}><StoreContext.Provider value={value}>{children}</StoreContext.Provider></ToastContext.Provider></NotifyContext.Provider>;
 }
+export const useNotify = () => useContext(NotifyContext);
+export const useToast = () => useContext(ToastContext);
 export const useStore = () => {
   const context = useContext(StoreContext);
   if (!context) throw new Error('useStore requires StoreProvider');

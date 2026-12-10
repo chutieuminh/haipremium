@@ -11,12 +11,18 @@ export const safeUser = (user) => ({
 
 export const numberValue = (value) => Number(value || 0);
 
-export const serializePackage = (item) => ({
+export function packageDisplayLabel(item) {
+  return String(item.name ?? '');
+}
+export function packageWarrantyMode(item) {
+  if(item.warrantyMode) return item.warrantyMode;
+  if(!Number(item.warrantyDays)) return 'none';
+  return /bảo hành\s+trọn\s+(gói|thời hạn)/i.test(item.name || '')?'full':'days';
+}
+export const serializePackage = (item, productName='') => ({
   id: item.id,
   name: item.name,
-  label: item.name.includes("—")
-    ? item.name.split("—").pop().trim()
-    : item.name,
+  label: packageDisplayLabel(item,productName),
   duration: item.duration,
   accountType:
     Array.isArray(item.components) && item.components.length
@@ -28,6 +34,9 @@ export const serializePackage = (item) => ({
   salePrice: numberValue(item.salePrice),
   originalPrice: numberValue(item.originalPrice),
   warrantyDays: item.warrantyDays,
+  warrantyMode: packageWarrantyMode(item),
+  sharedUsers: item.sharedUsers || '',
+  sortOrder: Number(item.sortOrder || 0),
   isActive: item.isActive,
 });
 
@@ -35,7 +44,8 @@ export const serializeProduct = (product, { includeReviews = false } = {}) => {
   const plain = product.get ? product.get({ plain: true }) : product;
   const packages = (plain.packages || [])
     .filter((item) => item.isActive !== false)
-    .map(serializePackage);
+    .map(item=>serializePackage(item,plain.name))
+    .sort((a,b)=>a.sortOrder-b.sortOrder || a.id-b.id);
   const minimumPackagePrice = packages.length
     ? Math.min(...packages.map((item) => item.price))
     : numberValue(plain.basePrice);
@@ -49,6 +59,7 @@ export const serializeProduct = (product, { includeReviews = false } = {}) => {
   const result = {
     id: plain.id,
     name: plain.name,
+    sortOrder: Number(plain.sortOrder || 0),
     slug: plain.slug,
     categoryDbId: plain.categoryId,
     categoryId: category?.code || plain.categoryId,

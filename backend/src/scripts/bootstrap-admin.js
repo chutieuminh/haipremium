@@ -1,7 +1,7 @@
 import bcrypt from 'bcryptjs';
 import { sequelize } from '../config.js';
 import { User } from '../models.js';
-import { AppError } from '../utils.js';
+import { AppError } from '../common/http.js';
 try {
   const email=String(process.env.SEED_ADMIN_EMAIL||'').trim().toLowerCase();
   const password=process.env.SEED_ADMIN_PASSWORD||'';

@@ -21,11 +21,9 @@ import {
   validateCouponFields,
 } from "../src/services/coupons.js";
 import { pageParams, validatePackage } from "../src/services/validation.js";
-import {
-  serializeOrder,
-  signAccessToken,
-  calculateCoupon,
-} from "../src/utils.js";
+import { serializeOrder } from "../src/common/serializers.js";
+import { signAccessToken } from "../src/common/tokens.js";
+import { calculateCoupon } from "../src/common/pricing.js";
 import { authenticate } from "../src/middleware.js";
 
 const tx = { LOCK: { UPDATE: "UPDATE" } };

@@ -11,7 +11,7 @@ import {
   X,
 } from 'lucide-react';
 import { useAuth } from "../AuthContext";
-import { useStore } from "../../checkout/StoreContext";
+import { useNotify } from "../../checkout/StoreContext";
 import { useCatalog } from "../../catalog/CatalogContext";
 
 const prefersReducedMotion = () =>
@@ -21,7 +21,7 @@ const prefersReducedMotion = () =>
 
 export default function AuthModal() {
   const { authModal, closeAuthModal, login, register, loading } = useAuth();
-  const { notify } = useStore();
+  const notify = useNotify();
   const { settings } = useCatalog();
   const siteName = settings.site_name?.trim() || 'Hải Premium';
   const navigate = useNavigate();
@@ -229,7 +229,7 @@ export default function AuthModal() {
 
                   <div className="auth-options">
                     <Link
-                      to="/support"
+                      to="/faq#contact"
                       tabIndex={isRegister ? -1 : 0}
                       onClick={() => closeAuthModal()}
                     >

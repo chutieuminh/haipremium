@@ -5,10 +5,12 @@ import './models.js';
 import { startMaintenance } from './services/maintenance.js';
 import { ensureSupportAttachmentTable } from './services/supportAttachments.js';
 import { ensureNotificationTable } from './services/notifications.js';
+import { ensureCatalogColumns } from './services/catalogSchema.js';
 
 const start = async () => {
   try {
     await sequelize.authenticate();
+    await ensureCatalogColumns();
     await ensureNotificationTable();
     await ensureSupportAttachmentTable();
     console.log('Da ket noi MySQL');

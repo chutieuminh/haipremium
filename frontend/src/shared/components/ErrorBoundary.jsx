@@ -3,7 +3,6 @@ import {
   AlertTriangle,
   ArrowLeft,
   Check,
-  ChevronDown,
   Copy,
   Home,
   MessageCircle,
@@ -24,24 +23,18 @@ export default class ErrorBoundary extends Component {
     super(props);
     this.state = {
       failed: false,
-      errorMessage: "",
       errorCode: "",
-      occurredAt: "",
-      showDetails: false,
       copied: false,
       logoFailed: false,
     };
     this.copyTimer = null;
   }
 
-  static getDerivedStateFromError(error) {
+  static getDerivedStateFromError() {
     return {
       failed: true,
-      errorMessage: error?.message
-        ? String(error.message)
-        : "Đã xảy ra lỗi hiển thị ngoài dự kiến.",
       errorCode: buildErrorCode(),
-      occurredAt: new Date().toLocaleString("vi-VN"),
+      copied: false,
     };
   }
 
@@ -78,34 +71,23 @@ export default class ErrorBoundary extends Component {
   handleRetryRender = () => {
     this.setState({
       failed: false,
-      errorMessage: "",
       errorCode: "",
-      occurredAt: "",
-      showDetails: false,
       copied: false,
     });
   };
 
-  handleCopyReport = () => {
-    const { errorCode, errorMessage, occurredAt } = this.state;
-    const path = `${window.location.pathname}${window.location.search}`;
-    const report = [
-      `Mã sự cố: ${errorCode}`,
-      `Thời gian: ${occurredAt}`,
-      `Đường dẫn: ${path}`,
-      `Chi tiết: ${errorMessage}`,
-    ].join("\n");
-
+  handleCopyCode = () => {
+    const { errorCode } = this.state;
     const clipboard = window.navigator?.clipboard;
-    if (clipboard && typeof clipboard.writeText === "function") {
+    if (errorCode && clipboard && typeof clipboard.writeText === "function") {
       clipboard
-        .writeText(report)
+        .writeText(errorCode)
         .then(() => {
           this.setState({ copied: true });
           if (this.copyTimer) window.clearTimeout(this.copyTimer);
           this.copyTimer = window.setTimeout(
             () => this.setState({ copied: false }),
-            2200,
+            2000,
           );
         })
         .catch(() => {});
@@ -115,21 +97,13 @@ export default class ErrorBoundary extends Component {
   render() {
     if (!this.state.failed) return this.props.children;
 
-    const {
-      errorMessage,
-      errorCode,
-      occurredAt,
-      showDetails,
-      copied,
-      logoFailed,
-    } = this.state;
-    const currentPath = `${window.location.pathname}${window.location.search}`;
+    const { errorCode, copied, logoFailed } = this.state;
 
     return (
       <div className="eb-shell" role="alert" aria-live="assertive">
         <div className="eb-container">
           <div className="eb-card">
-            <div className="eb-topbar">
+            <header className="eb-topbar">
               <a className="eb-brand" href="/">
                 {!logoFailed ? (
                   <img
@@ -144,20 +118,27 @@ export default class ErrorBoundary extends Component {
                 )}
                 <strong>Hải Premium</strong>
               </a>
-              <span className="eb-code-pill">{errorCode}</span>
-            </div>
+              <button
+                type="button"
+                className={`eb-code-pill ${copied ? "is-copied" : ""}`}
+                onClick={this.handleCopyCode}
+                title="Sao chép mã sự cố"
+                aria-label={`Sao chép mã sự cố ${errorCode}`}
+              >
+                <span>{copied ? "Đã sao chép" : errorCode}</span>
+                {copied ? <Check size={12} /> : <Copy size={12} />}
+              </button>
+            </header>
 
             <div className="eb-body">
-              <div className="eb-emblem-wrap" aria-hidden="true">
-                <div className="eb-emblem">
-                  <AlertTriangle size={44} strokeWidth={1.9} />
-                </div>
+              <div className="eb-emblem" aria-hidden="true">
+                <AlertTriangle size={28} strokeWidth={2.1} />
               </div>
 
               <span className="eb-eyebrow">Sự cố hiển thị tạm thời</span>
               <h1>Không thể hiển thị trang này</h1>
               <p className="eb-lead">
-                Trang Web vừa gặp lỗi ngoài dự kiến trong lúc tải giao diện. Tài
+                Trang web vừa gặp lỗi ngoài dự kiến trong lúc tải giao diện. Tài
                 khoản và đơn hàng của bạn vẫn hoàn toàn an toàn.
               </p>
 
@@ -167,14 +148,16 @@ export default class ErrorBoundary extends Component {
                   className="eb-btn eb-btn--primary"
                   onClick={this.handleReload}
                 >
-                  <RefreshCw size={15} /> Tải lại trang
+                  <RefreshCw size={15} />
+                  <span>Tải lại trang</span>
                 </button>
                 <button
                   type="button"
                   className="eb-btn eb-btn--secondary"
                   onClick={this.handleGoHome}
                 >
-                  <Home size={15} /> Về trang chủ
+                  <Home size={15} />
+                  <span>Về trang chủ</span>
                 </button>
               </div>
 
@@ -184,7 +167,8 @@ export default class ErrorBoundary extends Component {
                   className="eb-link-btn"
                   onClick={this.handleRetryRender}
                 >
-                  <RotateCcw size={14} /> Thử khôi phục nhanh
+                  <RotateCcw size={13.5} />
+                  <span>Thử khôi phục nhanh</span>
                 </button>
                 <span className="eb-sep" aria-hidden="true">
                   ·
@@ -194,55 +178,9 @@ export default class ErrorBoundary extends Component {
                   className="eb-link-btn"
                   onClick={this.handleGoBack}
                 >
-                  <ArrowLeft size={14} /> Quay lại trang trước
+                  <ArrowLeft size={13.5} />
+                  <span>Quay lại trang trước</span>
                 </button>
-              </div>
-
-              <div className="eb-details">
-                <button
-                  type="button"
-                  className={`eb-details__toggle ${showDetails ? "is-open" : ""}`}
-                  aria-expanded={showDetails}
-                  onClick={() =>
-                    this.setState((prev) => ({
-                      showDetails: !prev.showDetails,
-                    }))
-                  }
-                >
-                  <span>Chi tiết kỹ thuật</span>
-                  <ChevronDown size={15} />
-                </button>
-
-                {showDetails && (
-                  <div className="eb-details__panel">
-                    <div className="eb-details__meta">
-                      <div>
-                        <small>Đường dẫn</small>
-                        <code>{currentPath}</code>
-                      </div>
-                      <div>
-                        <small>Thời gian</small>
-                        <code>{occurredAt}</code>
-                      </div>
-                    </div>
-                    <div className="eb-details__msg">
-                      <small>Thông báo lỗi</small>
-                      <pre>{errorMessage}</pre>
-                    </div>
-                    <div className="eb-details__foot">
-                      <button
-                        type="button"
-                        className="eb-copy-btn"
-                        onClick={this.handleCopyReport}
-                      >
-                        {copied ? <Check size={14} /> : <Copy size={14} />}
-                        <span>
-                          {copied ? "Đã sao chép báo lỗi" : "Sao chép báo lỗi"}
-                        </span>
-                      </button>
-                    </div>
-                  </div>
-                )}
               </div>
             </div>
 
@@ -259,7 +197,8 @@ export default class ErrorBoundary extends Component {
                 target="_blank"
                 rel="noreferrer"
               >
-                <MessageCircle size={14} /> Liên hệ Zalo
+                <MessageCircle size={14} />
+                <span>Liên hệ Zalo</span>
               </a>
             </footer>
           </div>

@@ -3,13 +3,13 @@ import { useLocation, useNavigate } from 'react-router-dom';
 import { Bell, BellOff, CheckCheck, ChevronLeft, ChevronRight, Package, MessageCircle, RefreshCw, X } from 'lucide-react';
 import { api } from "../../../services/api/client";
 import { displayDate } from "../../orders/orderHistory";
-import { useStore } from "../../checkout/StoreContext";
+import { useNotify } from "../../checkout/StoreContext";
 const PAGE_SIZE=10;
 const safeLink=link=>typeof link==='string' && (/^\/(?:account|orders)(?:\?|$)/.test(link)||/^\/checkout\?order=/.test(link))?link:null;
 export default function NotificationCenter() {
   const [open,setOpen]=useState(false),[items,setItems]=useState([]),[unread,setUnread]=useState(0),[page,setPage]=useState(1),[totalPages,setTotalPages]=useState(1),[loading,setLoading]=useState(true),[error,setError]=useState(''),[busy,setBusy]=useState(false),[onlyUnread,setOnlyUnread]=useState(false);
   const root=useRef(null),trigger=useRef(null),serial=useRef(0),alive=useRef(true),action=useRef(false);
-  const {notify}=useStore();const navigate=useNavigate();const location=useLocation();
+  const notify=useNotify();const navigate=useNavigate();const location=useLocation();
   const load=useCallback(async({quiet=false}={})=>{
     const id=++serial.current;if(!quiet)setLoading(true);
     try{const response=await api.get(`/notifications?page=${page}&limit=${PAGE_SIZE}${onlyUnread?'&unread=true':''}`,{auth:true});if(!alive.current||id!==serial.current)return;const max=response.pagination?.totalPages||1;if(page>max){setPage(max);return;}setItems(response.data||[]);setUnread(Number(response.pagination?.unread)||0);setTotalPages(max);setError('');}

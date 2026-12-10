@@ -1,0 +1,143 @@
+/* ==========================================================================
+   9. ACCOUNT PAGE, WARRANTY CARD, ORDER HISTORY & NOTIFICATIONS
+   ========================================================================== */
+html.hp-user-theme .acc-hero {
+  background: var(--hp-surface) !important;
+  background-image: none !important;
+  border: 1px solid var(--hp-border) !important;
+  border-top: 3px solid var(--hp-sky) !important;
+}
+
+html.hp-user-theme .acc-verified-pill {
+  background: var(--hp-sky-soft) !important;
+  color: var(--hp-brand-deep) !important;
+  border: 1px solid var(--hp-sky-border);
+}
+
+html.hp-user-theme .acc-quick-btn--primary,
+html.hp-user-theme .acc-nav-strip button.is-active {
+  background: var(--hp-brand) !important;
+  background-image: none !important;
+  color: #ffffff !important;
+  box-shadow: 0 6px 14px -4px rgba(2, 132, 199, 0.34) !important;
+}
+
+html.hp-user-theme .acc-quick-btn--primary:hover {
+  background: var(--hp-brand-hover) !important;
+}
+
+html.hp-user-theme .acc-nav-strip {
+  background: var(--hp-bg) !important;
+  border-color: var(--hp-border) !important;
+}
+
+html.hp-user-theme .acc-completion__bar > div {
+  background: var(--hp-sky) !important;
+  background-image: none !important;
+}
+
+html.hp-user-theme .warranty-card-3d {
+  background: var(--hp-surface) !important;
+  background-image: none !important;
+  border: 1px solid var(--hp-sky-border) !important;
+  border-left: 4px solid var(--hp-sky) !important;
+}
+
+html.hp-user-theme .warranty-card-3d__pill {
+  background: var(--hp-sky-soft) !important;
+  color: var(--hp-brand-deep) !important;
+}
+
+html.hp-user-theme .warranty-card-3d__icon {
+  color: var(--hp-sky) !important;
+}
+
+/* Order History */
+html.hp-user-theme .oh-summary > div {
+  background: var(--hp-bg) !important;
+  border-color: var(--hp-border) !important;
+}
+
+html.hp-user-theme .oh-tabs {
+  border-bottom-color: var(--hp-border) !important;
+}
+
+html.hp-user-theme .oh-tabs button {
+  border-color: var(--hp-border) !important;
+  background: var(--hp-surface) !important;
+  color: var(--hp-ink-2) !important;
+}
+
+html.hp-user-theme .oh-tabs button.is-active {
+  border-color: var(--hp-sky) !important;
+  background: var(--hp-brand-soft) !important;
+  color: var(--hp-brand-deep) !important;
+}
+
+html.hp-user-theme .oh-tabs button span {
+  background: var(--hp-bg-subtle) !important;
+}
+
+html.hp-user-theme .oh-tabs button.is-active span {
+  background: #cde8fb !important;
+  color: var(--hp-brand-deep) !important;
+}
+
+html.hp-user-theme .oh-search,
+html.hp-user-theme .oh-filters select,
+html.hp-user-theme .oh-button {
+  border-color: var(--hp-border) !important;
+}
+
+html.hp-user-theme .oh-button:hover:not(:disabled) {
+  background: var(--hp-brand-soft) !important;
+  border-color: var(--hp-sky) !important;
+  color: var(--hp-brand) !important;
+}
+
+html.hp-user-theme .oh-button--blue {
+  background: var(--hp-brand) !important;
+  border-color: var(--hp-brand) !important;
+  color: #ffffff !important;
+}
+
+html.hp-user-theme .oh-button--blue:hover:not(:disabled) {
+  background: var(--hp-brand-hover) !important;
+  border-color: var(--hp-brand-hover) !important;
+}
+
+/* Notifications Panel */
+html.hp-user-theme .hp-notifications__panel {
+  border-color: var(--hp-border) !important;
+  color: var(--hp-ink) !important;
+}
+
+html.hp-user-theme .hp-notifications__header,
+html.hp-user-theme .hp-notifications__toolbar,
+html.hp-user-theme .hp-notifications__item {
+  border-bottom-color: var(--hp-border) !important;
+}
+
+html.hp-user-theme .hp-notifications__toolbar button {
+  background: var(--hp-bg) !important;
+  color: var(--hp-ink-2) !important;
+}
+
+html.hp-user-theme .hp-notifications__toolbar button[aria-pressed="true"] {
+  background: var(--hp-brand-soft) !important;
+  color: var(--hp-brand) !important;
+}
+
+html.hp-user-theme .hp-notifications__toolbar > button {
+  background: transparent !important;
+  color: var(--hp-brand) !important;
+}
+
+html.hp-user-theme .hp-notifications__item.is-unread {
+  background: var(--hp-surface-active) !important;
+}
+
+html.hp-user-theme .hp-notifications__item:hover:not(:disabled) {
+  background: var(--hp-brand-soft) !important;
+}
+

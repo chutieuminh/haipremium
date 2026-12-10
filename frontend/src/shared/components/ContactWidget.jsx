@@ -2,11 +2,10 @@ import { useEffect, useRef, useState } from 'react';
 import { useLocation } from 'react-router-dom';
 import { ArrowUpRight, Headset, X } from 'lucide-react';
 import { useCatalog } from "../../features/catalog/CatalogContext";
-import { FACEBOOK_CONTACT_URL, ZALO_CONTACT_URL, ZALO_GROUP_URL, safeContact } from '../constants/contact';
+import { ZALO_GROUP_URL, getSupportLinks } from '../constants/contact';
 import { createMicroTiltHandlers } from '../utils/tactile3d';
 
 const cardTilt = createMicroTiltHandlers(4.5);
-const orbTilt = createMicroTiltHandlers(10);
 
 export default function ContactWidget() {
   const { pathname } = useLocation();
@@ -38,8 +37,7 @@ export default function ContactWidget() {
     };
   }, [open]);
 
-  const zaloHref = safeContact(settings.zalo_url, ZALO_CONTACT_URL);
-  const facebookHref = safeContact(settings.facebook_url, FACEBOOK_CONTACT_URL);
+  const { zalo: zaloHref, telegram: telegramHref } = getSupportLinks(settings);
 
   if (pathname === '/admin' || pathname.startsWith('/admin/')) return null;
 
@@ -75,16 +73,16 @@ export default function ContactWidget() {
 
           <a
             className="cw-menu__item"
-            href={facebookHref}
+            href={telegramHref}
             target="_blank"
             rel="noreferrer"
             onMouseEnter={() => setHoverIdx(1)}
             onFocus={() => setHoverIdx(1)}
           >
-            <span className="cw-menu__icon cw-menu__icon--facebook">
-              <img src="/assets/facebook_icon.svg" alt="" />
+            <span className="cw-menu__icon cw-menu__icon--telegram">
+              <img src="/assets/telegram_icon.svg" alt="" />
             </span>
-            <span className="cw-menu__label">Hỗ trợ Facebook</span>
+            <span className="cw-menu__label">Liên hệ Telegram</span>
             <ArrowUpRight size={15} className="cw-menu__arrow" />
           </a>
 
@@ -112,7 +110,6 @@ export default function ContactWidget() {
         aria-expanded={open}
         aria-label={open ? 'Đóng hỗ trợ' : 'Mở hỗ trợ'}
         onClick={() => setOpen((value) => !value)}
-        {...orbTilt}
       >
         <span className="cw-launcher__pulse" aria-hidden="true" />
         <span className="cw-launcher__pulse cw-launcher__pulse--delay" aria-hidden="true" />

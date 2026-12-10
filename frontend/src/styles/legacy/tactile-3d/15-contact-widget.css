@@ -30,16 +30,6 @@
   }
 }
 
-@keyframes cwOrbFloat {
-  0%,
-  100% {
-    transform: translateY(0);
-  }
-  50% {
-    transform: translateY(-4px);
-  }
-}
-
 @keyframes cwLauncherPulse {
   0% {
     opacity: 0.5;
@@ -190,8 +180,8 @@
   background: #eaf4ff;
 }
 
-.cw-menu__icon--facebook {
-  background: #edf2ff;
+.cw-menu__icon--telegram {
+  background: #e8f6ff;
 }
 
 .cw-menu__icon--support {
@@ -253,14 +243,12 @@
     0 16px 34px -8px rgba(24, 47, 130, 0.55),
     0 3px 8px rgba(15, 23, 42, 0.14),
     inset 0 1.5px 1.5px rgba(255, 255, 255, 0.42);
-  animation: cwOrbFloat 3.4s ease-in-out 2;
   transition:
     box-shadow 0.24s ease,
     background 0.28s ease;
 }
 
 .cw-launcher:hover {
-  animation-play-state: paused;
   box-shadow:
     0 22px 44px -8px rgba(24, 47, 130, 0.66),
     0 4px 12px rgba(15, 23, 42, 0.18),
@@ -324,14 +312,8 @@
 
 .cw-launcher__icon-stage {
   position: relative;
-  width: 26px;
-  height: 26px;
-  transform-style: preserve-3d;
-  transition: transform 0.42s cubic-bezier(0.22, 1, 0.36, 1);
-}
-
-.cw-launcher.is-open .cw-launcher__icon-stage {
-  transform: rotateY(180deg) rotateZ(90deg);
+  width: 28px;
+  height: 28px;
 }
 
 .cw-launcher__face {
@@ -339,12 +321,24 @@
   inset: 0;
   display: grid;
   place-items: center;
-  backface-visibility: hidden;
-  -webkit-backface-visibility: hidden;
+  transition:
+    opacity 0.2s ease,
+    transform 0.28s cubic-bezier(0.22, 1, 0.36, 1);
 }
 
 .cw-launcher__face--back {
-  transform: rotateY(180deg);
+  opacity: 0;
+  transform: rotate(-90deg) scale(0.78);
+}
+
+.cw-launcher.is-open .cw-launcher__face--front {
+  opacity: 0;
+  transform: rotate(90deg) scale(0.78);
+}
+
+.cw-launcher.is-open .cw-launcher__face--back {
+  opacity: 1;
+  transform: rotate(0) scale(1);
 }
 
 @media (max-width: 520px) {

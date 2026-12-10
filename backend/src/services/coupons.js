@@ -1,6 +1,6 @@
 import { Op } from 'sequelize';
 import { Coupon, CouponUsage } from '../models.js';
-import { AppError } from '../utils.js';
+import { AppError } from '../common/http.js';
 
 export function validateCouponFields(data) {
   for (const key of ['startDate','endDate']) {

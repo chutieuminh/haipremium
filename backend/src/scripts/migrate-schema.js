@@ -59,5 +59,26 @@ try {
     else if(!apply){console.log(`Preflight passed. ${plan.length} operations pending; no changes applied.`);}
     else {for(const [sql,args] of plan)await rows(sql,args);await rows('CREATE TABLE IF NOT EXISTS schema_migrations (version varchar(100) NOT NULL PRIMARY KEY, appliedAt datetime NOT NULL DEFAULT CURRENT_TIMESTAMP) ENGINE=InnoDB');await rows('INSERT INTO schema_migrations (version) VALUES (?)',[version]);console.log('Migration applied: '+version);}
   }
+  if (!process.exitCode) {
+    const orderColumns = await rows(
+      "SELECT COLUMN_NAME AS name FROM information_schema.COLUMNS WHERE TABLE_SCHEMA=? AND TABLE_NAME='orders'",
+      [db],
+    );
+    const names = new Set(orderColumns.map(({ name }) => name));
+    const [renewalIndex] = await rows(
+      "SELECT 1 FROM information_schema.STATISTICS WHERE TABLE_SCHEMA=? AND TABLE_NAME='orders' AND INDEX_NAME='hp_orders_renewal' LIMIT 1",
+      [db],
+    );
+    const changes = [];
+    if (!names.has('renewalItemId')) changes.push('ADD COLUMN renewalItemId int unsigned NULL');
+    if (!names.has('renewalOrderCode')) changes.push('ADD COLUMN renewalOrderCode varchar(40) NULL');
+    if (!renewalIndex) changes.push('ADD INDEX hp_orders_renewal (userId, renewalItemId, orderStatus)');
+    if (changes.length && apply) {
+      await rows('ALTER TABLE orders ' + changes.join(', '));
+      console.log('Renewal order schema applied.');
+    } else if (changes.length) {
+      console.log(`${changes.length} renewal schema changes pending; no changes applied.`);
+    }
+  }
 }catch(e){console.error('Migration failed:',e.code||e.message);process.exitCode=1;}
 finally{if(conn){if(locked)await conn.query('SELECT RELEASE_LOCK(?)',['hp_schema_'+db.slice(0,48)]).catch(()=>{});await conn.end();}await sequelize.close();}

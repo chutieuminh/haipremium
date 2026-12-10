@@ -1,4 +1,4 @@
-import { asyncHandler } from "../../utils.js";
+import { asyncHandler } from '../../common/http.js';
 
 import { getSupportRequests, putSupportRequestsById } from "./admin.controller.js";
 

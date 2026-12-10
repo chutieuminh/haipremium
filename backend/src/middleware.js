@@ -7,7 +7,7 @@ import { v4 as uuidv4 } from 'uuid';
 import { env } from './config.js';
 import { User, RefreshToken } from './models.js';
 import { validateImageBuffer } from './services/imageValidation.js';
-import { AppError } from './utils.js';
+import { AppError } from './common/http.js';
 
 export const validate = (req, _res, next) => {
   const result = validationResult(req);

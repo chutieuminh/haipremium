@@ -417,6 +417,15 @@
 .oh-detail-actions {
   justify-content: flex-end;
 }
+.oh-button--zalo {
+  text-decoration: none;
+}
+.oh-button--zalo img {
+  flex: 0 0 16px;
+  width: 16px;
+  height: 16px;
+  object-fit: contain;
+}
 .oh-pagination {
   justify-content: space-between;
   color: #64748b;
