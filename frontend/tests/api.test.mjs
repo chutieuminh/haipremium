@@ -34,6 +34,15 @@ test('pagination loads every page', async () => {
   const result = await getAllPages('/products?limit=100');
   assert.deepEqual(result.data, [1, 2, 3]);
 });
+test('simultaneous public catalog reads share a request but later reads stay fresh', async () => {
+  let calls = 0;
+  globalThis.fetch = async () => { calls++; return json({data:[calls]}); };
+  const [first, second] = await Promise.all([api.get('/products?limit=100'), api.get('/products?limit=100')]);
+  assert.deepEqual(first, second);
+  assert.equal(calls, 1);
+  await api.get('/products?limit=100');
+  assert.equal(calls, 2);
+});
 test('asset URL uses relative upload paths in development and production proxy', () => {
   assert.equal(assetUrl('/uploads/products/logo.jpg'), '/uploads/products/logo.jpg');
   assert.equal(assetUrl('/assets/logos/chatgpt.png'), '/logo/chatgpt-logo.jpg');

@@ -53,6 +53,7 @@ function getStatusClass(status) {
 
 export function Dashboard({ data, onOpen }) {
   const [rangeDays, setRangeDays] = useState(7);
+  const [selectedDayKey, setSelectedDayKey] = useState(null);
 
   const stats = data?.stats || {};
   const recentOrders = data?.recentOrders || [];
@@ -64,6 +65,8 @@ export function Dashboard({ data, onOpen }) {
   );
 
   if (!data) return null;
+
+  const selectedPoint = series.find((item) => item.key === selectedDayKey) || null;
 
   const rangeTotal = series.reduce((sum, item) => sum + item.revenue, 0);
   const maxRevenue = Math.max(...series.map((item) => item.revenue), 1);
@@ -178,7 +181,10 @@ export function Dashboard({ data, onOpen }) {
                   role="tab"
                   aria-selected={rangeDays === days}
                   className={rangeDays === days ? 'is-active' : ''}
-                  onClick={() => setRangeDays(days)}
+                  onClick={() => {
+                    setRangeDays(days);
+                    setSelectedDayKey(null);
+                  }}
                 >
                   {days} ngày
                 </button>
@@ -186,28 +192,41 @@ export function Dashboard({ data, onOpen }) {
             </div>
           </div>
 
-          <div className={`ad-chart ${rangeDays >= 30 ? 'is-dense' : ''}`}>
-            {series.map((point, index) => {
-              const heightPct = point.revenue > 0
-                ? Math.max(8, Math.round((point.revenue / maxRevenue) * 100))
-                : 3;
-              const showLabel = index === series.length - 1 || index % showEveryNthLabel === 0;
-              return (
-                <div
-                  key={point.key}
-                  className={`ad-chart__col ${point.revenue > 0 ? 'has-value' : ''}`}
-                  title={`${point.label}: ${formatCurrency(point.revenue)}`}
-                >
-                  <div className="ad-chart__bar-wrap">
-                    {point.revenue > 0 && (
-                      <span className="ad-chart__tip">{formatCurrency(point.revenue)}</span>
-                    )}
-                    <span className="ad-chart__bar" style={{ height: `${heightPct}%` }} />
-                  </div>
-                  <small className={showLabel ? '' : 'is-hidden'}>{point.label}</small>
-                </div>
-              );
-            })}
+          {selectedPoint && (
+            <div className="ad-chart-selected" role="status">
+              <span>Ngày <strong>{selectedPoint.label}</strong></span>
+              <strong>{formatCurrency(selectedPoint.revenue)}</strong>
+            </div>
+          )}
+
+          <div className="ad-chart-scroll">
+            <div className={`ad-chart ${rangeDays >= 30 ? 'is-dense' : rangeDays >= 14 ? 'is-medium' : ''}`}>
+              {series.map((point, index) => {
+                const heightPct = point.revenue > 0
+                  ? Math.max(8, Math.round((point.revenue / maxRevenue) * 100))
+                  : 3;
+                const showLabel = index === series.length - 1 || index % showEveryNthLabel === 0;
+                const isSelected = selectedDayKey === point.key;
+                return (
+                  <button
+                    key={point.key}
+                    type="button"
+                    className={`ad-chart__col ${point.revenue > 0 ? 'has-value' : ''} ${isSelected ? 'is-selected' : ''}`}
+                    title={`${point.label}: ${formatCurrency(point.revenue)}`}
+                    aria-pressed={isSelected}
+                    onClick={() => setSelectedDayKey((prev) => (prev === point.key ? null : point.key))}
+                  >
+                    <span className="ad-chart__bar-wrap">
+                      {point.revenue > 0 && (
+                        <span className="ad-chart__tip">{formatCurrency(point.revenue)}</span>
+                      )}
+                      <span className="ad-chart__bar" style={{ height: `${heightPct}%` }} />
+                    </span>
+                    <small className={showLabel ? '' : 'is-hidden'}>{point.label}</small>
+                  </button>
+                );
+              })}
+            </div>
           </div>
         </section>
 

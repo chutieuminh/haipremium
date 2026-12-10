@@ -13,6 +13,7 @@ import { createMicroTiltHandlers, useRollingNumber } from "../../../shared/utils
 const money = (value) => formatCurrency(Number(value || 0));
 const productTilt = createMicroTiltHandlers(2.8);
 const packageTilt = createMicroTiltHandlers(3.2);
+function RollingTotal({ value }) { return <strong>{money(useRollingNumber(value, 220))}</strong>; }
 
 export default function HomePage() {
   const { products, loading, error, reload, totalProducts } = useCatalog();
@@ -24,9 +25,7 @@ export default function HomePage() {
   const [selectedFromSearch,setSelectedFromSearch] = useState(null);
   const [searchResults,setSearchResults] = useState(null);
   const [detailExpanded, setDetailExpanded] = useState(false);
-  const [detailBySlug, setDetailBySlug] = useState({});
-  useEffect(()=>{ let active=true; if(!query.trim()){setSearchResults(null);return;} const timer=setTimeout(()=>{api.get('/products?limit=100&q='+encodeURIComponent(query.trim())).then(p=>{if(active)setSearchResults(p.data)}).catch(()=>{if(active)setSearchResults(null)})},200);return()=>{active=false;clearTimeout(timer)};},[query]);
-  const rollingTotal = useRollingNumber(cartTotal, 220);
+  useEffect(()=>{ let active=true; setSearchResults(null); if(!query.trim() || totalProducts <= products.length)return; const controller=new AbortController(); const timer=setTimeout(()=>{api.get('/products?limit=100&q='+encodeURIComponent(query.trim()),{signal:controller.signal}).then(p=>{if(active)setSearchResults(p.data)}).catch(()=>{if(active)setSearchResults(null)})},200);return()=>{active=false;clearTimeout(timer);controller.abort()};},[query,totalProducts,products.length]);
 
   const visibleProducts = useMemo(() => (searchResults ?? products).filter((item) =>
     item.name.toLocaleLowerCase('vi').includes(query.trim().toLocaleLowerCase('vi')),
@@ -37,21 +36,10 @@ export default function HomePage() {
     || products[0];
 
   useEffect(() => {
-    const slug = selectedProduct?.slug;
     setDetailExpanded(false);
-    if (!slug || detailBySlug[slug]) return undefined;
-    let active = true;
-    api.get('/products/' + encodeURIComponent(slug))
-      .then((payload) => {
-        if (active && payload?.data) {
-          setDetailBySlug((prev) => ({ ...prev, [slug]: payload.data }));
-        }
-      })
-      .catch(() => {});
-    return () => { active = false; };
   }, [selectedProduct?.slug]);
 
-  const activeDetail = (selectedProduct?.slug && detailBySlug[selectedProduct.slug]) || selectedProduct;
+  const activeDetail = selectedProduct;
 
   const isPackageInCart = (productId, pkgId) => cart.some((item) =>
     Number(item.productId) === Number(productId) && String(item.packageId) === String(pkgId),
@@ -155,7 +143,7 @@ export default function HomePage() {
         )}
         <div className="shop-order-total">
           <span>Giá trị đơn hàng</span>
-          <strong>{money(rollingTotal)}</strong>
+          <RollingTotal value={cartTotal} />
         </div>
         <Link
           className={`shop-checkout ${(!cart.length || syncing) ? 'is-disabled' : ''}`}

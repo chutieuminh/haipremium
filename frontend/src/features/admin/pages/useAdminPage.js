@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useRef, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { useNavigate } from "react-router-dom";
 
 
@@ -39,13 +39,11 @@ export function useAdminPage() {
   const [dashboard, setDashboard] = useState(null);
   const [data, setData] = useState([]);
   const [loading, setLoading] = useState(false);
-  const [query, setQuery] = useState("");
   const [products, setProducts] = useState([]);
   const [packages, setPackages] = useState([]);
   const [page, setPage] = useState(1);
   const [pageCount, setPageCount] = useState(1);
   const [total, setTotal] = useState(0);
-  const [debouncedQuery, setDebouncedQuery] = useState("");
   const [pill, setPill] = useState({ top: 0, height: 0, ready: false });
 
   const navRef = useRef(null);
@@ -75,6 +73,27 @@ export function useAdminPage() {
       });
     }
   };
+
+  useEffect(() => {
+    if (!sidebarOpen) return undefined;
+    const prevOverflow = document.body.style.overflow;
+    if (window.innerWidth <= 960) {
+      document.body.style.overflow = "hidden";
+    }
+    const onKeyDown = (event) => {
+      if (event.key === "Escape") setSidebarOpen(false);
+    };
+    const onResize = () => {
+      if (window.innerWidth > 960) setSidebarOpen(false);
+    };
+    document.addEventListener("keydown", onKeyDown);
+    window.addEventListener("resize", onResize);
+    return () => {
+      document.body.style.overflow = prevOverflow;
+      document.removeEventListener("keydown", onKeyDown);
+      window.removeEventListener("resize", onResize);
+    };
+  }, [sidebarOpen]);
 
   useEffect(() => {
     const measure = () => {
@@ -137,11 +156,7 @@ export function useAdminPage() {
           setDashboard(payload.data);
       } else {
         const paging = paginatedTabs.has(active);
-        const suffix = paging
-          ? "?limit=30&page=" +
-            page +
-            (debouncedQuery ? "&q=" + encodeURIComponent(debouncedQuery) : "")
-          : "";
+        const suffix = paging ? "?limit=30&page=" + page : "";
         const payload = await api.get(endpointMap[active] + suffix, {
           auth: true,
         });
@@ -165,45 +180,8 @@ export function useAdminPage() {
     loadBase();
   }, [active]);
   useEffect(() => {
-    const timer = setTimeout(() => {
-      setDebouncedQuery(query.trim());
-      setPage(1);
-    }, 250);
-    return () => clearTimeout(timer);
-  }, [query]);
-  useEffect(() => {
     load();
-  }, [active, page, debouncedQuery]);
-
-  const filtered = useMemo(() => {
-    if (paginatedTabs.has(active) || !Array.isArray(data) || !query.trim())
-      return data;
-    const text = query.toLowerCase();
-    return data.filter((item) =>
-      [
-        item.name,
-        item.title,
-        item.fullName,
-        item.email,
-        item.phone,
-        item.orderCode,
-        item.customerName,
-        item.customerEmail,
-        item.customerPhone,
-        item.code,
-        item.subject,
-        item.description,
-        item.product?.name,
-        item.status,
-        item.orderStatus,
-        item.id,
-      ].some((value) =>
-        String(value ?? "")
-          .toLowerCase()
-          .includes(text),
-      ),
-    );
-  }, [data, query, active]);
+  }, [active, page]);
 
   const signOut = async () => {
     try {
@@ -215,17 +193,15 @@ export function useAdminPage() {
   };
 
   const choose = (label) => {
+    setSidebarOpen(false);
     if (label === active) return;
     ++requestId.current;
     setLoading(true);
     setData([]);
     setActive(label);
-    setSidebarOpen(false);
     setPage(1);
-    setDebouncedQuery("");
-    setQuery("");
   };
 
   
-  return { active, sidebarOpen, setSidebarOpen, sidebarCollapsed, dashboard, loading, query, setQuery, products, packages, page, setPage, pageCount, total, pill, navRef, user, notify, reloadCatalog, reloadContent, loadError, toggleMenu, loadBase, load, filtered, signOut, choose };
+  return { active, sidebarOpen, setSidebarOpen, sidebarCollapsed, dashboard, loading, data, products, packages, page, setPage, pageCount, total, pill, navRef, user, notify, reloadCatalog, reloadContent, loadError, toggleMenu, loadBase, load, signOut, choose };
 }

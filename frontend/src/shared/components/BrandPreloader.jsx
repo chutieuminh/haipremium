@@ -95,11 +95,14 @@ export function InitialPreloader() {
   const readyToDismiss = (minElapsed && !authLoading && !catalogLoading) || maxElapsed;
 
   useEffect(() => {
-    if (!readyToDismiss || exiting || done) return undefined;
-    setExiting(true);
+    if (readyToDismiss) setExiting(true);
+  }, [readyToDismiss]);
+
+  useEffect(() => {
+    if (!exiting) return undefined;
     const unmountTimer = window.setTimeout(() => setDone(true), 680);
     return () => window.clearTimeout(unmountTimer);
-  }, [readyToDismiss, exiting, done]);
+  }, [exiting]);
 
   if (done) return null;
   return <BrandPreloader exiting={exiting} label="HẢI PREMIUM" />;

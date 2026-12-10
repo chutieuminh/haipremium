@@ -16,7 +16,7 @@ import { useAuth } from "../features/auth/AuthContext";
 import AuthModal from "../features/auth/components/AuthModal";
 import ContactWidget from "../shared/components/ContactWidget";
 import Toast from "../shared/components/Toast";
-import BrandPreloader, { InitialPreloader } from "../shared/components/BrandPreloader";
+import BrandPreloader from "../shared/components/BrandPreloader";
 
 function ScrollToTop() {
   const { pathname, hash } = useLocation();
@@ -82,7 +82,6 @@ function AccountRoute() {
 export default function App() {
   return (
     <>
-      <InitialPreloader />
       <ScrollToTop />
       <Suspense fallback={<BrandPreloader compact label="Đang tải trang..." />}><Routes>
         <Route element={<Layout />}>

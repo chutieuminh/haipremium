@@ -9,7 +9,6 @@
 @import "./styles/legacy/integration.css";
 @import "./styles/legacy/overrides.css";
 @import "./styles/legacy/tactile-3d.css";
-@import "./styles/legacy/admin-3d.css";
 
 @import "./features/orders/styles/order-history.css";
 @import "./features/notifications/styles/notifications.css";
@@ -17,4 +16,3 @@
 @import "./shared/styles/error-boundary.css";
 @import "./shared/styles/preloader.css";
 @import "./styles/themes/user-cerulean-light.css";
-@import "./styles/themes/admin-shopify-slate.css";

@@ -10,27 +10,38 @@ const prefersReducedMotion = () =>
  * Skips touch pointers and respects prefers-reduced-motion.
  */
 export function createMicroTiltHandlers(maxDeg = 3.2) {
+  const pending = new Map();
   return {
     onPointerMove(event) {
       if (event.pointerType === 'touch' || prefersReducedMotion()) return;
       const el = event.currentTarget;
       if (!el || el.getAttribute('aria-disabled') === 'true' || el.disabled) return;
-      const rect = el.getBoundingClientRect();
-      if (!rect.width || !rect.height) return;
+      const existing = pending.get(el);
+      if (existing) { existing.x = event.clientX; existing.y = event.clientY; return; }
+      const next = { x: event.clientX, y: event.clientY, frame: 0 };
+      pending.set(el, next);
+      next.frame = window.requestAnimationFrame(() => {
+        pending.delete(el);
+        if (!el.isConnected || el.disabled || el.getAttribute('aria-disabled') === 'true') return;
+        const rect = el.getBoundingClientRect();
+        if (!rect.width || !rect.height) return;
 
-      const px = (event.clientX - rect.left) / rect.width;
-      const py = (event.clientY - rect.top) / rect.height;
-      const rx = (0.5 - py) * maxDeg * 2;
-      const ry = (px - 0.5) * maxDeg * 2;
+        const px = Math.max(0, Math.min(1, (next.x - rect.left) / rect.width));
+        const py = Math.max(0, Math.min(1, (next.y - rect.top) / rect.height));
+        const rx = (0.5 - py) * maxDeg * 2;
+        const ry = (px - 0.5) * maxDeg * 2;
 
-      el.classList.remove('is-resting');
-      el.style.setProperty('--mx', `${(px * 100).toFixed(1)}%`);
-      el.style.setProperty('--my', `${(py * 100).toFixed(1)}%`);
-      el.style.transform = `perspective(1000px) rotateX(${rx.toFixed(2)}deg) rotateY(${ry.toFixed(2)}deg) translateY(-2px)`;
+        el.classList.remove('is-resting');
+        el.style.setProperty('--mx', `${(px * 100).toFixed(1)}%`);
+        el.style.setProperty('--my', `${(py * 100).toFixed(1)}%`);
+        el.style.transform = `perspective(1000px) rotateX(${rx.toFixed(2)}deg) rotateY(${ry.toFixed(2)}deg) translateY(-2px)`;
+      });
     },
     onPointerLeave(event) {
       const el = event.currentTarget;
       if (!el) return;
+      const next = pending.get(el);
+      if (next) { window.cancelAnimationFrame(next.frame); pending.delete(el); }
       el.classList.add('is-resting');
       el.style.transform = '';
     },

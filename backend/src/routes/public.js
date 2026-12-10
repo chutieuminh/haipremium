@@ -41,8 +41,13 @@ router.get('/products', asyncHandler(async (req, res) => {
     featured: [['isFeatured', 'DESC'], [completedSales, 'DESC']],
   };
   const order = [...(Object.hasOwn(orderMap, req.query.sort) ? orderMap[req.query.sort] : orderMap.featured), ['id','ASC']];
-  const { rows, count } = await Product.findAndCountAll({ where, attributes: actualSalesAttributes, include: productInclude, distinct: true, order, limit, offset });
-  const maxCatalogPrice = req.query.facets === 'true' ? Math.max(Number(await ProductPackage.max('salePrice', {where:{isActive:true}}) || 0), Number(await Product.max('basePrice', {where:{status:'active'}}) || 0)) : undefined;
+  const [{ rows, count }, maxCatalogPrice] = await Promise.all([
+    Product.findAndCountAll({ where, attributes: actualSalesAttributes, include: productInclude, distinct: true, order, limit, offset }),
+    req.query.facets === 'true' ? Promise.all([
+      ProductPackage.max('salePrice', {where:{isActive:true}}),
+      Product.max('basePrice', {where:{status:'active'}}),
+    ]).then(values => Math.max(...values.map(value => Number(value || 0)))) : undefined,
+  ]);
   return success(res, rows.map(serializeProduct), 'Lấy danh sách sản phẩm thành công.', 200, {
     maxCatalogPrice,
     page,

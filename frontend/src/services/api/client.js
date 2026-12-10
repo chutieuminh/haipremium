@@ -127,6 +127,7 @@ const request = async (path, options = {}) => {
     body,
     headers = {},
     responseType,
+    signal,
     ...rest
   } = options;
   const version = sessionVersion;
@@ -148,7 +149,7 @@ const request = async (path, options = {}) => {
 
   try {
     const response = await fetch(`${API_URL}${path}`, {
-      signal: AbortSignal.timeout(15000),
+      signal: signal ? (AbortSignal.any ? AbortSignal.any([signal, AbortSignal.timeout(15000)]) : signal) : AbortSignal.timeout(15000),
       credentials: "include",
       headers: requestHeaders,
       body: requestBody,
@@ -189,8 +190,18 @@ const request = async (path, options = {}) => {
   }
 };
 
+const pendingPublicGets = new Map();
+function get(path, options = {}) {
+  if (Object.keys(options).length || !/^\/(products(?:\?|\/|$)|settings\/public$)/.test(path)) {
+    return request(path, { ...options, method: "GET" });
+  }
+  if (pendingPublicGets.has(path)) return pendingPublicGets.get(path);
+  const promise = request(path, { method: 'GET' }).finally(() => pendingPublicGets.delete(path));
+  pendingPublicGets.set(path, promise);
+  return promise;
+}
 export const api = {
-  get: (path, options = {}) => request(path, { ...options, method: "GET" }),
+  get,
   post: (path, body, options = {}) =>
     request(path, { ...options, method: "POST", body }),
   put: (path, body, options = {}) =>

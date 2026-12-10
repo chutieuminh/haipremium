@@ -508,3 +508,115 @@ html.hp-admin-theme .ao-quick-btn--view:hover {
   border-color: var(--adm-accent) !important;
   color: var(--adm-accent) !important;
 }
+
+/* ==========================================================================
+   6. MOBILE ADMIN CONSOLE POLISH (SHOPIFY NEUTRAL SLATE)
+   ========================================================================== */
+html.hp-admin-theme .admin-sidebar__close {
+  background: #ffffff !important;
+  border-color: var(--adm-border-strong) !important;
+  color: var(--adm-ink) !important;
+}
+
+html.hp-admin-theme .admin-sidebar__user-card {
+  background: #ffffff !important;
+  border-color: var(--adm-sidebar-border) !important;
+  color: var(--adm-ink) !important;
+}
+
+html.hp-admin-theme .admin-sidebar__user-card small {
+  color: var(--adm-muted) !important;
+  opacity: 1;
+}
+
+html.hp-admin-theme .admin-mobile-nav {
+  background: #ffffff !important;
+  border-top-color: var(--adm-border) !important;
+}
+
+html.hp-admin-theme .admin-mobile-nav__item {
+  color: var(--adm-muted) !important;
+}
+
+html.hp-admin-theme .admin-mobile-nav__item.is-active {
+  background: var(--adm-accent-tint) !important;
+  color: var(--adm-ink) !important;
+}
+
+html.hp-admin-theme .ad-chart-selected {
+  background: var(--adm-subtle) !important;
+  border-color: var(--adm-border) !important;
+  color: var(--adm-ink-2) !important;
+}
+
+html.hp-admin-theme .scroll-top-button {
+  background: var(--adm-accent) !important;
+  color: #ffffff !important;
+  border: 1px solid var(--adm-accent) !important;
+}
+
+@media (max-width: 768px) {
+  html.hp-admin-theme .scroll-top-button {
+    bottom: calc(74px + env(safe-area-inset-bottom, 0px)) !important;
+    right: 12px !important;
+    width: 40px !important;
+    height: 40px !important;
+    border-radius: 12px !important;
+  }
+
+  html.hp-admin-theme .ao-table-wrap,
+  html.hp-admin-theme .ap-table-wrap--standalone,
+  html.hp-admin-theme .ad-recent-table {
+    background: transparent !important;
+    border-color: transparent !important;
+  }
+
+  html.hp-admin-theme .ap-group .ap-table-wrap {
+    background: var(--adm-canvas) !important;
+  }
+
+  html.hp-admin-theme .ao-row,
+  html.hp-admin-theme .ap-row,
+  html.hp-admin-theme .ad-recent-row {
+    background: #ffffff !important;
+    border-color: var(--adm-border) !important;
+    box-shadow: 0 1px 2px rgba(24, 26, 31, 0.04);
+  }
+
+  html.hp-admin-theme .ao-row.ao-row--pending,
+  html.hp-admin-theme .ap-row.ao-row--pending {
+    border-left-color: #d97706 !important;
+  }
+
+  html.hp-admin-theme .ao-row.ao-row--processing {
+    border-left-color: var(--adm-accent) !important;
+  }
+
+  html.hp-admin-theme .ao-cell-customer {
+    background: var(--adm-subtle) !important;
+    border-color: var(--adm-border) !important;
+  }
+
+  html.hp-admin-theme .ao-kpi-card__icon {
+    background: var(--adm-accent-tint) !important;
+    color: var(--adm-accent) !important;
+  }
+
+  html.hp-admin-theme .ao-kpi-card--amber .ao-kpi-card__icon {
+    background: var(--adm-warn-bg) !important;
+    color: var(--adm-warn-text) !important;
+  }
+
+  html.hp-admin-theme .ao-kpi-card--emerald .ao-kpi-card__icon {
+    background: var(--adm-ok-bg) !important;
+    color: var(--adm-ok-text) !important;
+  }
+
+  html.hp-admin-theme .ao-cell-actions:not(:has(.ao-quick-btn))::before {
+    content: "Chạm để xem chi tiết";
+    margin-right: auto;
+    font-size: 11.5px;
+    font-weight: 600;
+    color: var(--adm-muted);
+  }
+}

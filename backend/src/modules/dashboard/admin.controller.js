@@ -23,7 +23,7 @@ export const getDashboard = async (_req, res) => {
     Order.findAll({ include: orderInclude, order: [['createdAt', 'DESC']], limit: 8 }),
   ]);
 
-  const topProductSales = await OrderItem.findAll({
+  const [topProductSales, revenueRows] = await Promise.all([OrderItem.findAll({
     attributes: ['productId', [fn('SUM', col('quantity')), 'soldCount']],
     include: [
       { model: Order, as: 'order', attributes: [], where: { orderStatus: 'completed' }, required: true },
@@ -33,7 +33,13 @@ export const getDashboard = async (_req, res) => {
     order: [[fn('SUM', col('quantity')), 'DESC']],
     limit: 5,
     raw: true,
-  });
+  }), Order.findAll({
+    attributes: [[fn('DATE', col('completedAt')), 'date'], [fn('SUM', col('total')), 'revenue']],
+    where: { orderStatus: 'completed', completedAt: { [Op.gte]: new Date(now.getTime() - 30 * 86400000) } },
+    group: [fn('DATE', col('completedAt'))],
+    order: [[fn('DATE', col('completedAt')), 'ASC']],
+    raw: true,
+  })]);
   const soldCounts = new Map(topProductSales.map((row) => [Number(row.productId), Number(row.soldCount)]));
   const topProductRows = soldCounts.size
     ? await Product.findAll({ where: { id: { [Op.in]: [...soldCounts.keys()] } }, include: productInclude })
@@ -41,14 +47,6 @@ export const getDashboard = async (_req, res) => {
   const topProducts = topProductRows
     .sort((a, b) => (soldCounts.get(Number(b.id)) || 0) - (soldCounts.get(Number(a.id)) || 0))
     .map((product) => ({ ...serializeProduct(product), soldCount: soldCounts.get(Number(product.id)) || 0 }));
-
-  const revenueRows = await Order.findAll({
-    attributes: [[fn('DATE', col('completedAt')), 'date'], [fn('SUM', col('total')), 'revenue']],
-    where: { orderStatus: 'completed', completedAt: { [Op.gte]: new Date(now.getTime() - 30 * 86400000) } },
-    group: [fn('DATE', col('completedAt'))],
-    order: [[fn('DATE', col('completedAt')), 'ASC']],
-    raw: true,
-  });
 
   return success(res, {
     stats: {

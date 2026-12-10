@@ -253,7 +253,7 @@
     0 16px 34px -8px rgba(24, 47, 130, 0.55),
     0 3px 8px rgba(15, 23, 42, 0.14),
     inset 0 1.5px 1.5px rgba(255, 255, 255, 0.42);
-  animation: cwOrbFloat 3.4s ease-in-out infinite;
+  animation: cwOrbFloat 3.4s ease-in-out 2;
   transition:
     box-shadow 0.24s ease,
     background 0.28s ease;
@@ -286,7 +286,7 @@
   border-radius: 50%;
   border: 2px solid rgba(59, 108, 255, 0.52);
   pointer-events: none;
-  animation: cwLauncherPulse 2.8s cubic-bezier(0.22, 1, 0.36, 1) infinite;
+  animation: cwLauncherPulse 2.8s cubic-bezier(0.22, 1, 0.36, 1) 2;
 }
 
 .cw-launcher__pulse--delay {
@@ -319,7 +319,7 @@
     rgba(255, 255, 255, 0.42),
     transparent
   );
-  animation: cwOrbShine 4.5s ease-in-out infinite;
+  animation: cwOrbShine 4.5s ease-in-out 2;
 }
 
 .cw-launcher__icon-stage {

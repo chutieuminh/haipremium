@@ -6,6 +6,7 @@ import ErrorBoundary from "./shared/components/ErrorBoundary";
 import { AuthProvider } from "./features/auth/AuthContext";
 import { CatalogProvider } from "./features/catalog/CatalogContext";
 import { StoreProvider } from "./features/checkout/StoreContext";
+import { InitialPreloader } from './shared/components/BrandPreloader';
 import './styles.css';
 
 ReactDOM.createRoot(document.getElementById('root')).render(
@@ -13,6 +14,7 @@ ReactDOM.createRoot(document.getElementById('root')).render(
     <BrowserRouter>
       <AuthProvider>
         <CatalogProvider>
+          <InitialPreloader />
           <StoreProvider>
             <ErrorBoundary><App /></ErrorBoundary>
           </StoreProvider>

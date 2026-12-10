@@ -1,4 +1,6 @@
 import { Fragment } from "react";
+import '../../../styles/legacy/admin-3d.css';
+import '../../../styles/themes/admin-shopify-slate.css';
 import { Link } from "react-router-dom";
 import {
   AlertCircle,
@@ -12,7 +14,6 @@ import {
   MessageSquareText,
   Package,
   RefreshCcw,
-  Search,
   Settings,
   Shield,
   ShoppingBag,
@@ -82,9 +83,19 @@ const paginatedTabs = new Set([
   "Yêu cầu hỗ trợ",
 ]);
 
+const mobileQuickTabs = [
+  { key: "Tổng quan", shortLabel: "Tổng quan", Icon: LayoutDashboard },
+  { key: "Đơn hàng", shortLabel: "Đơn hàng", Icon: ShoppingBag },
+  { key: "Sản phẩm", shortLabel: "Sản phẩm", Icon: Package },
+  { key: "Yêu cầu hỗ trợ", shortLabel: "Hỗ trợ", Icon: MessageSquareText },
+];
+
+const mobileQuickKeys = new Set(mobileQuickTabs.map((item) => item.key));
+
 import { useAdminPage } from './useAdminPage.js';
 export default function AdminPage() {
-  const { active, sidebarOpen, setSidebarOpen, sidebarCollapsed, dashboard, loading, query, setQuery, products, packages, page, setPage, pageCount, total, pill, navRef, user, notify, reloadCatalog, reloadContent, loadError, toggleMenu, loadBase, load, filtered, signOut, choose } = useAdminPage();
+  const { active, sidebarOpen, setSidebarOpen, sidebarCollapsed, dashboard, loading, products, packages, page, setPage, pageCount, total, pill, navRef, user, notify, reloadCatalog, reloadContent, loadError, toggleMenu, loadBase, load, data, signOut, choose } = useAdminPage();
+  const pendingOrdersCount = dashboard?.stats?.pendingOrders || 0;
   return (
     <div
       className={`admin-shell admin-console ${sidebarCollapsed ? "is-collapsed" : ""}`}
@@ -93,6 +104,14 @@ export default function AdminPage() {
         <div className="admin-sidebar__brand">
           <Brand compact />
           <span className="admin-console-badge">CONSOLE</span>
+          <button
+            type="button"
+            className="admin-sidebar__close"
+            aria-label="Đóng menu quản trị"
+            onClick={() => setSidebarOpen(false)}
+          >
+            <X size={18} />
+          </button>
         </div>
 
         <nav ref={navRef} className={pill.ready ? "has-pill" : ""}>
@@ -136,7 +155,14 @@ export default function AdminPage() {
         </nav>
 
         <div className="admin-sidebar__foot">
-          <Link to="/" title="Mở trang cửa hàng">
+          <div className="admin-sidebar__user-card">
+            <span className="admin-role-dot" aria-hidden="true" />
+            <div>
+              <strong>{user?.fullName || "Quản trị viên"}</strong>
+              <small>{user?.email || "Admin Console"}</small>
+            </div>
+          </div>
+          <Link to="/" title="Mở trang cửa hàng" onClick={() => setSidebarOpen(false)}>
             <Globe size={16} />
             <span>Trang cửa hàng</span>
           </Link>
@@ -175,6 +201,11 @@ export default function AdminPage() {
               <Menu size={18} />
             </button>
 
+            <div className="admin-mobile-title" aria-hidden="true">
+              <span>Admin</span>
+              <strong>{active}</strong>
+            </div>
+
             <div className="admin-breadcrumb" aria-label="Vị trí hiện tại">
               <span className="admin-breadcrumb__root">
                 <Shield size={13} /> Admin
@@ -182,26 +213,6 @@ export default function AdminPage() {
               <ChevronRight size={13} />
               <strong>{active}</strong>
             </div>
-          </div>
-
-          <div className="admin-search">
-            <Search size={15} />
-            <input
-              value={query}
-              onChange={(event) => setQuery(event.target.value)}
-              placeholder={`Tìm kiếm trong ${active.toLowerCase()}...`}
-              aria-label="Tìm kiếm quản trị"
-            />
-            {query && (
-              <button
-                type="button"
-                className="admin-search__clear"
-                onClick={() => setQuery("")}
-                aria-label="Xóa tìm kiếm"
-              >
-                <X size={14} />
-              </button>
-            )}
           </div>
 
           <div className="admin-header__actions">
@@ -284,7 +295,7 @@ export default function AdminPage() {
           ) : (
             <AdminSection
               active={active}
-              data={filtered}
+              data={data}
               reload={async () => {
                 await load();
                 await Promise.all([reloadCatalog(), reloadContent()]);
@@ -324,6 +335,42 @@ export default function AdminPage() {
             )}
         </div>
       </main>
+
+      <nav className="admin-mobile-nav" aria-label="Điều hướng nhanh quản trị">
+        {mobileQuickTabs.map(({ key, shortLabel, Icon }) => {
+          const isActive = active === key;
+          return (
+            <button
+              key={key}
+              type="button"
+              className={`admin-mobile-nav__item ${isActive ? "is-active" : ""}`}
+              aria-current={isActive ? "page" : undefined}
+              onClick={() => choose(key)}
+            >
+              <span className="admin-mobile-nav__icon">
+                <Icon size={19} />
+                {key === "Đơn hàng" && pendingOrdersCount > 0 && (
+                  <b className="admin-mobile-nav__badge">
+                    {pendingOrdersCount > 99 ? "99+" : pendingOrdersCount}
+                  </b>
+                )}
+              </span>
+              <span>{shortLabel}</span>
+            </button>
+          );
+        })}
+        <button
+          type="button"
+          className={`admin-mobile-nav__item ${!mobileQuickKeys.has(active) || sidebarOpen ? "is-active" : ""}`}
+          aria-expanded={sidebarOpen}
+          onClick={() => setSidebarOpen((open) => !open)}
+        >
+          <span className="admin-mobile-nav__icon">
+            <Menu size={19} />
+          </span>
+          <span>Danh mục</span>
+        </button>
+      </nav>
     </div>
   );
 }

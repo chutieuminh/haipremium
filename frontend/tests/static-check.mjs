@@ -4,7 +4,7 @@ import { fileURLToPath } from 'node:url';
 import { parse } from '@babel/parser';
 import traverseModule from '@babel/traverse';
 const traverse = traverseModule.default || traverseModule;
-const globals = new Set('window document navigator localStorage sessionStorage console setTimeout clearTimeout setInterval clearInterval fetch AbortSignal FormData URL URLSearchParams Intl Number Math Object Array Boolean String Date Error Map Set Promise JSON Event CustomEvent Blob File RegExp encodeURIComponent decodeURIComponent undefined Infinity NaN confirm prompt requestAnimationFrame'.split(' '));
+const globals = new Set('window document navigator localStorage sessionStorage console setTimeout clearTimeout setInterval clearInterval fetch AbortSignal AbortController FormData URL URLSearchParams Intl Number Math Object Array Boolean String Date Error Map Set Promise JSON Event CustomEvent Blob File RegExp encodeURIComponent decodeURIComponent undefined Infinity NaN confirm prompt requestAnimationFrame'.split(' '));
 let errors = 0;
 function walk(dir) {
   for (const entry of fs.readdirSync(dir, { withFileTypes: true })) {
