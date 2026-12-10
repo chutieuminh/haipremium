@@ -1,0 +1,23 @@
+import { AppError } from '../utils.js';
+
+export function pageParams(query, defaultLimit = 20) {
+  const page = Number(query.page ?? 1);
+  const limit = Number(query.limit ?? defaultLimit);
+  if (!Number.isSafeInteger(page) || page < 1 || page > 100000 || !Number.isSafeInteger(limit) || limit < 1 || limit > 100)
+    throw new AppError('Thông số phân trang không hợp lệ.', 422);
+  return { page, limit, offset: (page - 1) * limit };
+}
+export function validateMoney(value, name) {
+  if (value === null || value === '' || !Number.isFinite(Number(value)) || Number(value) < 0 || Number(value) > 9999999999.99 || Math.abs(Number(value) - Math.round(Number(value) * 100) / 100) > 0.000001)
+    throw new AppError('Giá trị không hợp lệ: ' + name, 422);
+}
+export function validatePackage(data) {
+  for (const key of ['originalPrice', 'salePrice']) if (data[key] !== undefined) validateMoney(data[key], key);
+  for (const key of ['stock','warrantyDays']) if (data[key] !== undefined && (data[key] === null || data[key] === '' || !Number.isSafeInteger(Number(data[key])) || Number(data[key]) < 0 || Number(data[key]) > 4294967295))
+    throw new AppError('Số lượng không hợp lệ: ' + key, 422);
+  for (const [key,max] of [['name',200],['duration',80]]) if (typeof data[key] !== 'string' || !data[key].trim() || data[key].length > max)
+    throw new AppError('Thông tin gói không hợp lệ: ' + key, 422);
+  if (Number(data.originalPrice || 0) > 0 && Number(data.originalPrice) < Number(data.salePrice || 0))
+    throw new AppError('Giá gốc không được nhỏ hơn giá bán.', 422);
+}
+export const pick = (input, keys) => Object.fromEntries(keys.filter(key => input[key] !== undefined).map(key => [key, input[key]]));

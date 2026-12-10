@@ -1,0 +1,49 @@
+import { useEffect, useMemo, useRef, useState } from 'react';
+import { Link } from 'react-router-dom';
+import { Check, ChevronDown, ChevronLeft, ChevronRight, Copy, LifeBuoy, Package, RefreshCw, Search, ClipboardList, Clock3, CheckCircle2, XCircle } from 'lucide-react';
+import { assetUrl } from "../../../services/api/client";
+import { formatCurrency } from "../../catalog/productData";
+import { ORDER_STATES, orderState, orderLabel, displayDate, filterOrders, summarizeOrders } from "../orderHistory";
+
+const PAGE_SIZE=8;
+const statusIcon={pending:Clock3,processing:RefreshCw,completed:CheckCircle2,cancelled:XCircle,unknown:ClipboardList};
+function Status({order}) {
+  const state=orderState(order.orderStatus), Icon=statusIcon[state];
+  return <span className={`oh-status oh-status--${state}`}><Icon size={14} aria-hidden="true"/>{orderLabel(order)}</span>;
+}
+function Progress({order}) {
+  const state=orderState(order.orderStatus);
+  if(state==='cancelled'||state==='unknown')return <div className="oh-progress-closed"><XCircle size={18}/>{state==='unknown'?'Trạng thái đơn chưa xác định.': 'Đơn hàng đã đóng, không tiếp tục xử lý.'}</div>;
+  const current={pending:0,processing:1,completed:2}[state];
+  return <ol className="oh-progress" aria-label="Tiến độ đơn hàng">{['Đã đặt đơn','Đang xử lý','Hoàn thành'].map((label,i)=><li key={label} className={i<=current?'is-reached':''} aria-current={i===current?'step':undefined}><span>{i<=current?<Check size={14}/>:i+1}</span><small>{label}</small></li>)}</ol>;
+}
+function OrderDetail({order,onSupport,onCopy,detailId}) {
+  return <div className="oh-detail" id={detailId}>
+    <Progress order={order}/>
+    <div className="oh-detail-grid">
+      <div><h4>Thông tin đơn hàng</h4><dl><dt>Mã đơn</dt><dd>{order.orderCode}</dd><dt>Ngày đặt</dt><dd>{displayDate(order.createdAt)}</dd>{order.completedAt&&<><dt>Hoàn thành</dt><dd>{displayDate(order.completedAt)}</dd></>}<dt>Người nhận</dt><dd>{order.customerName||'—'}</dd><dt>Email</dt><dd>{order.customerEmail||'—'}</dd><dt>Điện thoại</dt><dd>{order.customerPhone||'—'}</dd>{order.note&&<><dt>Ghi chú</dt><dd>{order.note}</dd></>}</dl></div>
+      <div><h4>Chi tiết sản phẩm</h4><div className="oh-items">{(order.items||[]).map((item,i)=><div key={item.id??i}><div><strong>{item.productName}</strong><small>{item.packageName} · {item.accountType} · SL {item.quantity}</small>{item.components?.length>0&&<small>Combo gồm: {item.components.map(component=>`${component.productName} — ${component.packageName}${component.quantity>1?` × ${component.quantity}`:''}`).join('; ')}</small>}<small>{formatCurrency(item.unitPrice)} / gói</small></div><strong>{formatCurrency(item.lineTotal)}</strong></div>)}</div><dl className="oh-totals"><dt>Tạm tính</dt><dd>{formatCurrency(order.subtotal||0)}</dd><dt>Giảm giá</dt><dd>−{formatCurrency(order.discountAmount||0)}</dd><dt>Tổng tiền</dt><dd className="oh-total">{formatCurrency(order.total||0)}</dd></dl></div>
+    </div>
+    <div className="oh-detail-actions"><button type="button" className="oh-button" onClick={()=>onCopy(order.orderCode)}><Copy size={15}/> Sao chép mã</button><button type="button" className="oh-button oh-button--blue" onClick={()=>onSupport(order)}><LifeBuoy size={16}/> Yêu cầu hỗ trợ</button></div>
+  </div>;
+}
+export default function OrderHistory({orders,compact=false,onSupport,onRefresh,notify,refreshing=false,initialOrderCode=null}) {
+  const [query,setQuery]=useState(''),[status,setStatus]=useState('all'),[period,setPeriod]=useState('all'),[sort,setSort]=useState('newest'),[page,setPage]=useState(1),[expanded,setExpanded]=useState(null);
+  const openedCode=useRef(null);
+  useEffect(()=>{if(!initialOrderCode){openedCode.current=null;return;}if(openedCode.current===initialOrderCode)return;const order=orders.find(o=>o.orderCode===initialOrderCode);if(order){openedCode.current=initialOrderCode;setQuery(initialOrderCode);setStatus('all');setPeriod('all');setPage(1);setExpanded(order.id);}},[initialOrderCode,orders]);
+  const summary=useMemo(()=>summarizeOrders(orders),[orders]);
+  const filtered=useMemo(()=>filterOrders(orders,{query,status,period,sort}),[orders,query,status,period,sort]);
+  const totalPages=Math.max(1,Math.ceil(filtered.length/PAGE_SIZE)),currentPage=Math.min(page,totalPages);
+  const visible=compact?orders:filtered.slice((currentPage-1)*PAGE_SIZE,currentPage*PAGE_SIZE);
+  const reset=()=>{setQuery('');setStatus('all');setPeriod('all');setSort('newest');setPage(1);};
+  const copy=async code=>{try{await navigator.clipboard.writeText(code);notify('Đã sao chép mã đơn hàng.');}catch{notify('Không thể sao chép tự động. Hãy chọn và sao chép mã đơn.', 'error');}};
+  return <div className="oh-root">
+    {!compact&&<>
+      <div className="oh-summary"><div><span>Tổng đơn hàng</span><strong>{summary.counts.all}</strong></div><div><span>Đang hoạt động</span><strong>{summary.counts.pending+summary.counts.processing}</strong></div><div><span>Hoàn thành</span><strong>{summary.counts.completed}</strong></div><div><span>Tổng chi tiêu</span><strong>{formatCurrency(summary.spent)}</strong></div></div>
+      <div className="oh-tabs" role="group" aria-label="Lọc trạng thái">{ORDER_STATES.map(s=><button type="button" key={s.value} className={status===s.value?'is-active':''} aria-pressed={status===s.value} onClick={()=>{setStatus(s.value);setPage(1);}}>{s.label}<span>{summary.counts[s.value]}</span></button>)}</div>
+      <div className="oh-filters"><label className="oh-search"><Search size={17}/><input aria-label="Tìm kiếm đơn hàng" placeholder="Tìm mã đơn, sản phẩm hoặc gói..." value={query} onChange={e=>{setQuery(e.target.value);setPage(1);}}/></label><select aria-label="Khoảng thời gian" value={period} onChange={e=>{setPeriod(e.target.value);setPage(1);}}><option value="all">Mọi thời gian</option><option value="7">7 ngày qua</option><option value="30">30 ngày qua</option><option value="90">90 ngày qua</option></select><select aria-label="Sắp xếp" value={sort} onChange={e=>{setSort(e.target.value);setPage(1);}}><option value="newest">Mới nhất</option><option value="oldest">Cũ nhất</option><option value="highest">Giá trị cao nhất</option><option value="lowest">Giá trị thấp nhất</option></select><button type="button" className="oh-button" disabled={refreshing} onClick={onRefresh}><RefreshCw size={16} className={refreshing?'oh-spin':undefined}/> {refreshing?'Đang cập nhật':'Làm mới'}</button></div>
+    </>}
+    {!visible.length?<div className="account-placeholder"><Package size={38}/><h3>{orders.length?'Không tìm thấy đơn phù hợp':'Chưa có đơn hàng'}</h3>{orders.length?<button type="button" className="oh-button" onClick={reset}>Xóa bộ lọc</button>:<Link to="/products" className="button button--primary">Xem sản phẩm</Link>}</div>:<div className="oh-list">{visible.map(order=>{const first=order.items?.[0],open=expanded===order.id,detailId=`oh-${compact?'recent':'all'}-${order.id}`;return <article className="oh-order" key={order.id}><div className="oh-order-row"><div className="oh-product"><div className="oh-logo">{first?.product?.logo?<img src={assetUrl(first.product.logo)} alt="" loading="lazy" onError={e=>{e.currentTarget.hidden=true;}}/>:<Package size={23}/>}</div><div><strong>{first?.productName||'Đơn hàng'}</strong><small>{first?.packageName||'Chi tiết đơn hàng'}{(order.items?.length||0)>1?` +${order.items.length-1} sản phẩm`:''}</small><span className="oh-code">{order.orderCode}</span></div></div><div className="oh-date"><small>Ngày đặt</small><span>{displayDate(order.createdAt)}</span></div><div className="oh-price"><small>Tổng tiền</small><strong>{formatCurrency(order.total)}</strong></div><Status order={order}/><button type="button" className="oh-button oh-view" aria-expanded={open} aria-controls={open?detailId:undefined} onClick={()=>setExpanded(open?null:order.id)}>{open?'Thu gọn':'Chi tiết'}<ChevronDown size={16} className={open?'is-open':''}/></button></div>{open&&<OrderDetail order={order} detailId={detailId} onCopy={copy} onSupport={onSupport}/>}</article>})}</div>}
+    {!compact&&filtered.length>0&&<div className="oh-pagination"><span>Hiển thị {(currentPage-1)*PAGE_SIZE+1}–{Math.min(currentPage*PAGE_SIZE,filtered.length)} / {filtered.length} đơn</span><div><button type="button" className="oh-button" aria-label="Trang trước" disabled={currentPage===1} onClick={()=>{setPage(currentPage-1);setExpanded(null)}}><ChevronLeft size={17}/></button><span>Trang {currentPage}/{totalPages}</span><button type="button" className="oh-button" aria-label="Trang sau" disabled={currentPage===totalPages} onClick={()=>{setPage(currentPage+1);setExpanded(null)}}><ChevronRight size={17}/></button></div></div>}
+  </div>;
+}

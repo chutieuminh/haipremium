@@ -1,0 +1,115 @@
+/* Account page: keep every navigation item and summary visible on phones. */
+@media (max-width: 640px) {
+  .account-page {
+    padding: 16px 0 48px;
+  }
+
+  .account-layout {
+    gap: 16px;
+  }
+
+  .account-topline {
+    gap: 12px;
+    margin-bottom: 18px;
+  }
+
+  .account-topline > div {
+    min-width: 0;
+  }
+
+  .account-topline h1 {
+    font-size: 26px;
+  }
+
+  .account-topline p {
+    font-size: 12px;
+    overflow-wrap: anywhere;
+  }
+
+  .account-stat-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 12px;
+  }
+
+  .account-stat-grid article {
+    min-width: 0;
+    min-height: 126px;
+    padding: 13px;
+    gap: 9px;
+  }
+
+  .account-stat-grid article > span {
+    width: 40px;
+    height: 40px;
+    border-radius: 12px;
+  }
+
+  .account-stat-grid small {
+    font-size: 11px;
+  }
+
+  .account-stat-grid strong {
+    font-size: clamp(18px, 5vw, 21px);
+    overflow-wrap: anywhere;
+  }
+
+  .account-stat-grid p {
+    font-size: 10px;
+    overflow-wrap: anywhere;
+  }
+
+  .account-panel {
+    padding: 17px;
+  }
+
+  .account-panel__head {
+    align-items: flex-start;
+    gap: 12px;
+  }
+
+  .account-panel__head button {
+    flex: 0 0 78px;
+    justify-content: flex-end;
+    text-align: right;
+    white-space: normal;
+  }
+}
+
+/* Product detail tabs: show every label instead of clipping horizontal tabs. */
+@media (max-width: 600px) {
+  .product-tabs {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    overflow: visible;
+    border: 1px solid var(--line);
+    border-bottom: 0;
+    border-radius: 14px 14px 0 0;
+  }
+
+  .product-tabs button {
+    min-width: 0;
+    min-height: 52px;
+    padding: 10px 12px;
+    border-bottom: 1px solid var(--line);
+    color: #5f7087;
+    font-size: 13px;
+    line-height: 1.25;
+    text-align: center;
+    white-space: normal;
+  }
+
+  .product-tabs button:nth-child(odd):last-child {
+    grid-column: 1 / -1;
+  }
+
+  .product-tabs button.active {
+    border-bottom: 2px solid var(--primary);
+    background: linear-gradient(180deg, #f3faff 0%, #ffffff 100%);
+  }
+
+  .product-tab-content {
+    min-height: 0;
+    border-radius: 0 0 14px 14px;
+  }
+}
+

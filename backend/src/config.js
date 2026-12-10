@@ -1,10 +1,12 @@
-import 'dotenv/config';
+import dotenv from 'dotenv';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { Sequelize } from 'sequelize';
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const backendRoot = path.resolve(__dirname, '..');
+// Shell/hosting variables have precedence; local credentials override template defaults.
+dotenv.config({ path: [path.join(backendRoot, '.env.local'), path.join(backendRoot, '.env')] });
 
 const isProduction = (process.env.NODE_ENV || 'development') === 'production';
 const unsafeProductionValues = [

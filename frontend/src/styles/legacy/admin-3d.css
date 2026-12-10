@@ -1,0 +1,12 @@
+/* Ordered legacy cascade. Parts retain original rule order and values. */
+@import "./admin-3d/01-shell.css";
+@import "./admin-3d/02-topbar.css";
+@import "./admin-3d/03-content.css";
+@import "./admin-3d/05-tables-and-panels.css";
+@import "./admin-3d/06-orders.css";
+@import "./admin-3d/07-dashboard.css";
+@import "./admin-3d/08-products.css";
+@import "./admin-3d/09-packages.css";
+@import "./admin-3d/10-settings.css";
+@import "./admin-3d/11-support.css";
+@import "./admin-3d/12-responsive.css";

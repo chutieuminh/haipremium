@@ -1,0 +1,100 @@
+@import "./tokens.css";
+
+
+* {
+  box-sizing: border-box;
+}
+html {
+  scroll-behavior: smooth;
+}
+body {
+  margin: 0;
+  min-width: 320px;
+  background: #fff;
+  color: var(--ink);
+}
+body,
+button,
+input,
+textarea,
+select {
+  font: inherit;
+}
+button,
+input,
+textarea,
+select {
+  outline: none;
+}
+button,
+a {
+  -webkit-tap-highlight-color: transparent;
+}
+button {
+  cursor: pointer;
+}
+a {
+  color: inherit;
+  text-decoration: none;
+}
+img {
+  display: block;
+  max-width: 100%;
+}
+p {
+  color: var(--muted);
+  line-height: 1.72;
+}
+h1,
+h2,
+h3,
+h4,
+p {
+  margin-top: 0;
+}
+button:focus-visible,
+a:focus-visible,
+input:focus-visible,
+select:focus-visible,
+textarea:focus-visible {
+  outline: 3px solid rgba(22, 137, 216, 0.25);
+  outline-offset: 2px;
+}
+
+.container {
+  width: min(1180px, calc(100% - 40px));
+  margin-inline: auto;
+}
+.page {
+  min-height: 60vh;
+}
+.page--muted {
+  background: var(--surface-alt);
+}
+.section {
+  padding: 78px 0;
+}
+.section--compact {
+  padding: 34px 0;
+}
+.section--muted {
+  background: var(--surface-alt);
+}
+.section--dark {
+  background: #111a2d;
+  color: #fff;
+}
+.section--dark p {
+  color: #9fb0c9;
+}
+.mobile-only {
+  display: none !important;
+}
+
+/* Keep browser-default code and preformatted text consistent with the site font. */
+code,
+pre,
+kbd,
+samp {
+  font-family: inherit;
+}

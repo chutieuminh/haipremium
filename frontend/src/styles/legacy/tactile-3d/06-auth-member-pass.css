@@ -1,0 +1,671 @@
+/* ==========================================================================
+   LOGIN PAGE — INTERACTIVE 3D MEMBER PASS + 180° 3D FLIP AUTH CARD
+   ========================================================================== */
+.auth-page--3d {
+  min-height: 100vh;
+  background: var(--hp-bg);
+}
+
+.auth-visual--3d {
+  position: relative;
+  background: linear-gradient(155deg, #1f40b0 0%, #1a338c 54%, #112262 100%);
+  overflow: hidden;
+  padding: 34px clamp(28px, 4vw, 52px);
+}
+
+.auth-visual--3d::before {
+  display: none;
+}
+
+.auth-3d-bg {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  overflow: hidden;
+  perspective: 900px;
+}
+
+.auth-3d-orb {
+  position: absolute;
+  border-radius: 999px;
+  filter: blur(68px);
+  opacity: 0.42;
+  animation: hpAuthOrbFloat 12s ease-in-out infinite alternate;
+}
+
+.auth-3d-orb--1 {
+  width: 380px;
+  height: 380px;
+  top: -110px;
+  right: -90px;
+  background: radial-gradient(circle, #60a5fa, transparent 70%);
+}
+
+.auth-3d-orb--2 {
+  width: 320px;
+  height: 320px;
+  bottom: -100px;
+  left: -80px;
+  background: radial-gradient(circle, #38bdf8, transparent 72%);
+  animation-delay: -5s;
+}
+
+@keyframes hpAuthOrbFloat {
+  0% {
+    transform: translate3d(0, 0, 0) scale(1);
+  }
+  100% {
+    transform: translate3d(-24px, 22px, 0) scale(1.1);
+  }
+}
+
+.auth-3d-grid {
+  position: absolute;
+  left: -25%;
+  right: -25%;
+  bottom: -20%;
+  height: 62%;
+  background-image:
+    linear-gradient(to right, rgba(255, 255, 255, 0.09) 1px, transparent 1px),
+    linear-gradient(to bottom, rgba(255, 255, 255, 0.09) 1px, transparent 1px);
+  background-size: 40px 40px;
+  transform: rotateX(64deg);
+  transform-origin: center bottom;
+  mask-image: linear-gradient(to top, rgba(0, 0, 0, 0.65) 0%, transparent 92%);
+  -webkit-mask-image: linear-gradient(
+    to top,
+    rgba(0, 0, 0, 0.65) 0%,
+    transparent 92%
+  );
+}
+
+.auth-visual--3d .auth-visual__top,
+.auth-visual--3d .auth-visual__content,
+.auth-visual--3d .auth-visual__trust {
+  position: relative;
+  z-index: 2;
+}
+
+.auth-visual--3d .auth-visual__content h1 {
+  font-size: clamp(28px, 3vw, 40px);
+  line-height: 1.18;
+  letter-spacing: -1.1px;
+  margin: 14px 0 12px;
+}
+
+.auth-visual--3d .auth-visual__content > p {
+  font-size: 14px;
+  line-height: 1.6;
+  color: rgba(226, 236, 255, 0.86);
+  max-width: 460px;
+  margin-bottom: 24px;
+}
+
+/* Interactive 3D Floating Member Pass */
+.auth-pass-scene {
+  perspective: 1200px;
+  margin: 8px 0 26px;
+  max-width: 400px;
+}
+
+.auth-pass-card {
+  position: relative;
+  border-radius: 20px;
+  padding: 20px 22px 18px;
+  color: #ffffff;
+  background: linear-gradient(
+    135deg,
+    rgba(255, 255, 255, 0.2) 0%,
+    rgba(255, 255, 255, 0.07) 55%,
+    rgba(147, 197, 253, 0.16) 100%
+  );
+  border: 1px solid rgba(255, 255, 255, 0.28);
+  backdrop-filter: blur(18px);
+  -webkit-backdrop-filter: blur(18px);
+  box-shadow:
+    inset 0 1px 1px rgba(255, 255, 255, 0.45),
+    0 26px 54px -16px rgba(6, 14, 46, 0.56);
+  transform-style: preserve-3d;
+  transform: rotateX(6deg) rotateY(-9deg);
+  transition:
+    transform 0.14s ease-out,
+    box-shadow 0.3s ease;
+  display: grid;
+  gap: 18px;
+}
+
+.auth-pass-card.is-resting {
+  transition:
+    transform 0.68s cubic-bezier(0.22, 1, 0.36, 1),
+    box-shadow 0.35s ease;
+  animation: hpPassFloat 6.2s ease-in-out infinite;
+}
+
+@keyframes hpPassFloat {
+  0%,
+  100% {
+    transform: rotateX(5deg) rotateY(-8deg) translateY(0px);
+  }
+  50% {
+    transform: rotateX(8deg) rotateY(-4deg) translateY(-6px);
+  }
+}
+
+.auth-pass-card__foil {
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  background: linear-gradient(
+    122deg,
+    transparent 24%,
+    rgba(255, 255, 255, 0.22) 44%,
+    rgba(186, 230, 253, 0.24) 52%,
+    transparent 74%
+  );
+  background-size: 220% 220%;
+  background-position: var(--gx, 45%) var(--gy, 45%);
+  pointer-events: none;
+}
+
+.auth-pass-card__glare {
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  background: radial-gradient(
+    circle at var(--gx, 50%) var(--gy, 50%),
+    rgba(255, 255, 255, 0.32),
+    transparent 58%
+  );
+  mix-blend-mode: overlay;
+  pointer-events: none;
+}
+
+/* Floating Satellite 3D Glass Pills */
+.auth-pass-pill {
+  position: absolute;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 6px 11px;
+  border-radius: 999px;
+  font-size: 11.5px;
+  font-weight: 700;
+  color: #ffffff;
+  background: rgba(15, 31, 86, 0.72);
+  border: 1px solid rgba(255, 255, 255, 0.26);
+  backdrop-filter: blur(12px);
+  box-shadow: 0 12px 24px rgba(5, 12, 38, 0.32);
+  pointer-events: none;
+  white-space: nowrap;
+}
+
+.auth-pass-pill--top {
+  top: -14px;
+  right: 16px;
+  transform: translateZ(48px);
+  animation: hpPillHover 4.6s ease-in-out infinite;
+}
+
+.auth-pass-pill--bottom {
+  bottom: -14px;
+  right: 22px;
+  transform: translateZ(40px);
+  animation: hpPillHover 5.4s ease-in-out infinite reverse;
+}
+
+@keyframes hpPillHover {
+  0%,
+  100% {
+    translate: 0 0;
+  }
+  50% {
+    translate: 0 -5px;
+  }
+}
+
+.auth-pass-card__top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  transform: translateZ(24px);
+}
+
+.auth-pass-chip {
+  width: 36px;
+  height: 26px;
+  border-radius: 6px;
+  background: linear-gradient(135deg, #f8fafc 0%, #cbd5e1 48%, #e2e8f0 100%);
+  border: 1px solid rgba(255, 255, 255, 0.75);
+  box-shadow: inset 0 1px 2px rgba(15, 23, 42, 0.18);
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 3px;
+  padding: 5px;
+}
+
+.auth-pass-chip span {
+  border: 1px solid rgba(30, 58, 138, 0.24);
+  border-radius: 2px;
+}
+
+.auth-pass-mode {
+  padding: 4px 10px;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.16);
+  border: 1px solid rgba(255, 255, 255, 0.24);
+  font-size: 10.5px;
+  font-weight: 800;
+  letter-spacing: 0.5px;
+}
+
+.auth-pass-card__mid {
+  display: grid;
+  gap: 4px;
+  transform: translateZ(34px);
+}
+
+.auth-pass-card__mid small {
+  font-size: 10px;
+  font-weight: 700;
+  letter-spacing: 1.2px;
+  color: rgba(219, 234, 254, 0.78);
+}
+
+.auth-pass-card__mid strong {
+  font-size: 18px;
+  font-weight: 800;
+  letter-spacing: -0.3px;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.auth-pass-card__mid span {
+  font-size: 12.5px;
+  color: rgba(219, 234, 254, 0.85);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.auth-pass-card__foot {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  padding-top: 12px;
+  border-top: 1px solid rgba(255, 255, 255, 0.16);
+  font-size: 11.5px;
+  color: rgba(226, 236, 255, 0.9);
+  transform: translateZ(26px);
+}
+
+.auth-pass-card__foot span {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  font-weight: 600;
+}
+
+.auth-pass-card__foot b {
+  font-family: var(--font-family);
+  font-size: 11px;
+  color: #bae6fd;
+}
+
+.auth-visual--3d .auth-benefits {
+  margin-top: 0;
+  gap: 10px;
+}
+
+.auth-visual--3d .auth-benefits span {
+  font-size: 13px;
+  font-weight: 600;
+  color: rgba(241, 245, 255, 0.92);
+}
+
+.auth-visual--3d .auth-visual__trust strong {
+  font-size: 13px;
+}
+
+.auth-visual--3d .auth-visual__trust small {
+  font-size: 12px;
+  color: rgba(219, 234, 254, 0.78);
+}
+
+/* Right Side: Architectural Dot Grid + 180° 3D Flip Card */
+.auth-form-wrap--3d {
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 32px clamp(20px, 5vw, 68px);
+  background-color: var(--hp-bg);
+  background-image: radial-gradient(
+    rgba(36, 69, 181, 0.11) 1px,
+    transparent 1px
+  );
+  background-size: 24px 24px;
+}
+
+.auth-form-shell {
+  width: min(490px, 100%);
+  display: grid;
+  gap: 14px;
+}
+
+.auth-form-topbar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.auth-form-topbar .auth-back {
+  margin: 0;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 13px;
+  font-weight: 700;
+  color: var(--hp-ink-2);
+  padding: 6px 10px;
+  border-radius: 9px;
+  transition:
+    background-color 0.2s ease,
+    color 0.2s ease,
+    transform 0.16s ease;
+}
+
+.auth-form-topbar .auth-back:hover {
+  background: #ffffff;
+  color: var(--hp-brand);
+  transform: translateX(-2px);
+}
+
+.auth-secure-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 5px 10px;
+  border-radius: 999px;
+  background: #ffffff;
+  border: 1px solid var(--hp-border);
+  color: var(--hp-success);
+  font-size: 12px;
+  font-weight: 700;
+  box-shadow: var(--hp-shadow-card);
+}
+
+.auth-tabs {
+  position: relative;
+  background: var(--hp-bg-subtle);
+  border: 1px solid var(--hp-border);
+  border-radius: 13px;
+  padding: 4px;
+}
+
+.auth-tabs--elevated {
+  background: rgba(232, 238, 248, 0.88);
+  backdrop-filter: blur(8px);
+  box-shadow: inset 0 1px 2px rgba(15, 23, 42, 0.05);
+}
+
+.auth-tabs__pill {
+  position: absolute;
+  top: 4px;
+  bottom: 4px;
+  left: 4px;
+  width: calc(50% - 4px);
+  border-radius: 9px;
+  background: #ffffff;
+  box-shadow:
+    0 1px 2px rgba(15, 23, 42, 0.06),
+    0 6px 14px -2px rgba(28, 54, 145, 0.14);
+  transition: transform 0.36s cubic-bezier(0.34, 1.32, 0.64, 1);
+  pointer-events: none;
+}
+
+.auth-tabs__pill.is-register {
+  transform: translateX(100%);
+}
+
+.auth-tabs button {
+  position: relative;
+  z-index: 1;
+  height: 44px;
+  background: transparent !important;
+  box-shadow: none !important;
+  transition: color 0.2s ease;
+}
+
+.auth-tabs button.active {
+  color: var(--hp-brand-deep);
+}
+
+/* 3D Flip Scene */
+.auth-flip-scene {
+  position: relative;
+  width: 100%;
+  perspective: 1500px;
+  transition: height 0.52s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.auth-flip-card {
+  position: relative;
+  width: 100%;
+  height: 100%;
+  transform-style: preserve-3d;
+  transition: transform 0.72s cubic-bezier(0.34, 1.24, 0.64, 1);
+}
+
+.auth-flip-card.is-flipped {
+  transform: rotateY(180deg);
+}
+
+.auth-face {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 100%;
+  margin: 0 !important;
+  padding: 28px 30px;
+  border-radius: 20px;
+  border: 1px solid var(--hp-border);
+  background: rgba(255, 255, 255, 0.96);
+  box-shadow:
+    0 2px 4px rgba(15, 23, 42, 0.03),
+    0 20px 48px -12px rgba(15, 23, 42, 0.12),
+    0 6px 16px -4px rgba(36, 69, 181, 0.08);
+  backface-visibility: hidden;
+  -webkit-backface-visibility: hidden;
+  overflow: hidden;
+}
+
+/* Subtle 1px hairline border light on the auth card face */
+.auth-face::before {
+  content: "";
+  position: absolute;
+  inset: -1px;
+  border-radius: inherit;
+  padding: 1px;
+  background: radial-gradient(
+    260px circle at var(--mx, 50%) var(--my, 0%),
+    rgba(36, 69, 181, 0.3),
+    transparent 70%
+  );
+  -webkit-mask:
+    linear-gradient(#fff 0 0) content-box,
+    linear-gradient(#fff 0 0);
+  -webkit-mask-composite: xor;
+  mask-composite: exclude;
+  pointer-events: none;
+}
+
+.auth-face--front {
+  transform: rotateY(0deg);
+}
+
+.auth-face--back {
+  transform: rotateY(180deg);
+}
+
+.auth-flip-card:not(.is-flipped) .auth-face--back {
+  pointer-events: none;
+}
+
+.auth-flip-card.is-flipped .auth-face--front {
+  pointer-events: none;
+}
+
+.auth-face .auth-card__heading {
+  margin: 0 0 20px;
+}
+
+.auth-face .auth-card__heading h2 {
+  font-size: 24px;
+  letter-spacing: -0.6px;
+  margin-bottom: 6px;
+  color: var(--hp-ink);
+}
+
+.auth-face .auth-card__heading p {
+  font-size: 13.5px;
+  line-height: 1.55;
+  color: var(--hp-muted);
+}
+
+.auth-face form {
+  gap: 14px;
+}
+
+.input-with-icon {
+  height: 48px;
+  border-radius: 11px;
+  border: 1px solid var(--hp-border);
+  background: var(--hp-bg);
+  transition:
+    border-color 0.2s ease,
+    background-color 0.2s ease,
+    box-shadow 0.2s ease;
+}
+
+.input-with-icon:focus-within {
+  background: #ffffff;
+  border-color: var(--hp-brand);
+}
+
+.input-with-icon input:focus-visible {
+  outline: none;
+}
+
+.auth-submit-btn {
+  position: relative;
+  overflow: hidden;
+  border-radius: 12px !important;
+  background: linear-gradient(110deg, #2445b5 0%, #1c3691 100%) !important;
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.22),
+    0 10px 22px -6px rgba(36, 69, 181, 0.38);
+}
+
+.auth-submit-btn:hover:not(:disabled) {
+  background: linear-gradient(110deg, #1f3fa8 0%, #162c78 100%) !important;
+  transform: translateY(-1px);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.26),
+    0 14px 26px -6px rgba(36, 69, 181, 0.45);
+}
+
+.auth-submit-btn svg {
+  transition: transform 0.2s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.auth-submit-btn:hover:not(:disabled) svg {
+  transform: translateX(3px);
+}
+
+.auth-submit-btn::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  width: 36%;
+  background: linear-gradient(
+    90deg,
+    transparent,
+    rgba(255, 255, 255, 0.26),
+    transparent
+  );
+  transform: translateX(-160%) skewX(-22deg);
+  transition: transform 0.6s cubic-bezier(0.22, 1, 0.36, 1);
+  pointer-events: none;
+}
+
+.auth-submit-btn:hover:not(:disabled)::after {
+  transform: translateX(360%) skewX(-22deg);
+}
+
+.auth-spinner {
+  width: 15px;
+  height: 15px;
+  border: 2px solid rgba(255, 255, 255, 0.35);
+  border-top-color: #ffffff;
+  border-radius: 50%;
+  display: inline-block;
+  animation: auth-spinner-spin 0.75s linear infinite;
+}
+
+@keyframes auth-spinner-spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+.auth-face-switch {
+  margin-top: 18px;
+  padding-top: 16px;
+  border-top: 1px solid var(--hp-border);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  flex-wrap: wrap;
+  font-size: 13px;
+  color: var(--hp-muted);
+}
+
+.auth-face-switch button {
+  border: 0;
+  padding: 2px 4px;
+  background: transparent;
+  color: var(--hp-brand);
+  font-weight: 700;
+  transition:
+    color 0.18s ease,
+    transform 0.18s ease;
+}
+
+.auth-face-switch button:hover {
+  color: var(--hp-brand-deep);
+  text-decoration: underline;
+}
+
+@media (max-width: 960px) {
+  .auth-pass-scene {
+    max-width: 100%;
+  }
+  .auth-pass-pill--top {
+    right: 12px;
+  }
+  .auth-face {
+    padding: 24px 20px;
+  }
+}
+
+@media (max-width: 520px) {
+  .auth-pass-pill {
+    display: none;
+  }
+}
+

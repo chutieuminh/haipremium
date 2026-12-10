@@ -5,7 +5,8 @@ import multer from 'multer';
 import { validationResult } from 'express-validator';
 import { v4 as uuidv4 } from 'uuid';
 import { env } from './config.js';
-import { User } from './models.js';
+import { User, RefreshToken } from './models.js';
+import { validateImageBuffer } from './services/imageValidation.js';
 import { AppError } from './utils.js';
 
 export const validate = (req, _res, next) => {
@@ -16,32 +17,25 @@ export const validate = (req, _res, next) => {
   next();
 };
 
-export const authenticate = async (req, _res, next) => {
+export const authenticate = async (req, res, next) => {
   try {
     const header = req.headers.authorization || '';
     const [scheme, token] = header.split(' ');
     if (scheme !== 'Bearer' || !token) throw new AppError('Bạn cần đăng nhập để tiếp tục.', 401);
     const payload = jwt.verify(token, env.jwtAccessSecret);
+    if (payload.type !== 'access' || !payload.sid) throw new AppError('Phiên đăng nhập đã hết hạn.', 401);
+    const session = await RefreshToken.findOne({ where: { id: payload.sid, userId: payload.sub, revokedAt: null } });
+    if (!session || session.tokenHash !== payload.ver || session.expiresAt < new Date()) throw new AppError('Phiên đăng nhập đã hết hạn.', 401);
     const user = await User.findByPk(payload.sub);
     if (!user || user.status !== 'active') throw new AppError('Tài khoản không tồn tại hoặc đã bị khóa.', 401);
+    res.set('Cache-Control', 'no-store');
     req.user = user;
     next();
   } catch (error) {
     if (error instanceof AppError) return next(error);
-    return next(new AppError('Phiên đăng nhập đã hết hạn.', 401));
+    if (['JsonWebTokenError','TokenExpiredError','NotBeforeError'].includes(error.name)) return next(new AppError('Phiên đăng nhập đã hết hạn.', 401));
+    return next(error);
   }
-};
-
-export const optionalAuthenticate = async (req, _res, next) => {
-  const header = req.headers.authorization || '';
-  if (!header.startsWith('Bearer ')) return next();
-  try {
-    const payload = jwt.verify(header.slice(7), env.jwtAccessSecret);
-    req.user = await User.findByPk(payload.sub);
-  } catch {
-    req.user = null;
-  }
-  next();
 };
 
 export const requireAdmin = (req, _res, next) => {
@@ -58,7 +52,7 @@ const storageFor = (subfolder) => multer.diskStorage({
     callback(null, target);
   },
   filename: (_req, file, callback) => {
-    const ext = path.extname(file.originalname).toLowerCase();
+    const ext = ({ 'image/jpeg': '.jpg', 'image/png': '.png', 'image/webp': '.webp' })[file.mimetype];
     callback(null, `${uuidv4()}${ext}`);
   },
 });
@@ -73,7 +67,7 @@ export const imageUpload = (subfolder) => multer({
 });
 
 export const errorHandler = (error, _req, res, _next) => {
-  let status = error.statusCode || 500;
+  let status = error.statusCode || error.status || 500;
   let message = error.message || 'Đã xảy ra lỗi máy chủ.';
   let errors = error.errors || [];
 
@@ -92,8 +86,20 @@ export const errorHandler = (error, _req, res, _next) => {
     message = 'Ảnh tải lên không được vượt quá 5 MB.';
   }
 
-  if (env.nodeEnv !== 'production' && status >= 500) console.error(error);
+  if (status >= 500) {
+    if (env.nodeEnv !== 'production') console.error(error.name, error.message);
+    message = 'Máy chủ tạm thời gặp sự cố. Vui lòng thử lại.'; errors = [];
+  }
   return res.status(status).json({ success: false, message, errors });
 };
 
 export const notFound = (req, _res, next) => next(new AppError(`Không tìm thấy API ${req.method} ${req.originalUrl}.`, 404));
+
+export const verifyImage = async (req, _res, next) => {
+  if (!req.file) return next();
+  try {
+    const valid = validateImageBuffer(await fs.promises.readFile(req.file.path), req.file.mimetype);
+    if (!valid) { await fs.promises.unlink(req.file.path); return next(new AppError('Nội dung ảnh không hợp lệ.', 422)); }
+    return next();
+  } catch (err) { return next(err); }
+};

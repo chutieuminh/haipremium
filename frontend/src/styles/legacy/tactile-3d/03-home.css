@@ -1,0 +1,439 @@
+/* ==========================================================================
+   HOME PAGE — TRUST STRIP, MACOS 3D TILES, PACKAGES & RECEIPT ORDER CARD
+   ========================================================================== */
+.shop-search {
+  border-radius: 10px;
+  border: 1px solid var(--hp-border);
+  background: var(--hp-surface);
+  transition:
+    border-color 0.2s ease,
+    box-shadow 0.2s ease;
+}
+
+.shop-search:focus-within {
+  border-color: var(--hp-brand);
+  box-shadow: 0 0 0 3px rgba(36, 69, 181, 0.1);
+}
+
+/* Product Tiles on Home */
+.shop-product {
+  border-radius: 14px;
+  border: 1px solid var(--hp-border);
+  background: var(--hp-surface);
+  box-shadow: var(--hp-shadow-card);
+  padding: 11px 13px;
+}
+
+.shop-product:hover {
+  border-color: var(--hp-border-strong);
+  box-shadow: var(--hp-shadow-hover);
+}
+
+.shop-product.is-selected {
+  border-color: var(--hp-brand);
+  background: var(--hp-surface-active);
+  box-shadow: var(--hp-shadow-selected);
+}
+
+/* macOS 3D Glass App Tile */
+.shop-product__logo,
+.shop-cart-item__logo {
+  position: relative;
+  border-radius: 11px;
+  border: 1px solid rgba(255, 255, 255, 0.72);
+  background: #ffffff;
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.9),
+    0 1px 2px rgba(15, 23, 42, 0.08),
+    0 6px 14px -4px rgba(28, 54, 145, 0.18);
+  transform: translateZ(10px);
+  transition:
+    transform 0.24s cubic-bezier(0.22, 1, 0.36, 1),
+    box-shadow 0.24s ease;
+}
+
+.shop-product:hover .shop-product__logo {
+  transform: translateZ(16px) translateY(-1px);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.95),
+    0 8px 18px -4px rgba(28, 54, 145, 0.26);
+}
+
+.shop-product__logo::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  background: linear-gradient(
+    155deg,
+    rgba(255, 255, 255, 0.34) 0%,
+    rgba(255, 255, 255, 0) 46%
+  );
+  pointer-events: none;
+}
+
+.shop-product__copy {
+  flex: 1;
+}
+
+.shop-product__copy strong {
+  color: var(--hp-ink);
+  font-size: 13px;
+  font-weight: 700;
+}
+
+.shop-product__copy small {
+  color: var(--hp-muted);
+  font-variant-numeric: tabular-nums;
+}
+
+/* Package Cards on Home */
+.shop-package-heading span {
+  padding: 4px 10px;
+  border-radius: 999px;
+  background: var(--hp-brand-soft);
+  color: var(--hp-brand);
+  font-size: 12px;
+  font-weight: 700;
+}
+
+.shop-package {
+  align-items: stretch;
+  text-align: left;
+  min-height: 236px;
+  padding: 16px;
+  border-radius: 15px;
+  border: 1px solid var(--hp-border);
+  background: var(--hp-surface);
+  box-shadow: var(--hp-shadow-card);
+}
+
+.shop-package:hover,
+.shop-package:focus-visible {
+  border-color: var(--hp-border-strong);
+  box-shadow: var(--hp-shadow-hover);
+}
+
+.shop-package.is-selected {
+  border-color: var(--hp-brand);
+  background: var(--hp-surface-active);
+  box-shadow: var(--hp-shadow-selected);
+}
+
+.shop-package__top {
+  display: flex;
+  align-items: flex-start;
+  justify-content: center;
+  gap: 8px;
+}
+
+.shop-package__badge {
+  width: auto;
+  min-height: 0;
+  display: inline-flex;
+  align-items: center;
+  padding: 6px 10px;
+  border-radius: 8px;
+  background: var(--hp-brand-soft);
+  color: var(--hp-brand);
+  box-shadow: none;
+  font-size: 12px;
+  font-weight: 750;
+  line-height: 1.35;
+  transition:
+    background-color 0.2s ease,
+    color 0.2s ease;
+}
+
+.shop-package.is-selected .shop-package__badge {
+  background: var(--hp-brand);
+  color: #ffffff;
+}
+
+.shop-package ul {
+  margin: 14px 0 12px;
+  gap: 8px;
+}
+
+.shop-package li {
+  justify-content: flex-start;
+  font-size: 12px;
+  color: var(--hp-muted);
+}
+
+.shop-package li svg {
+  flex: 0 0 auto;
+  color: var(--hp-brand);
+}
+
+.shop-package li:last-child svg {
+  color: var(--hp-success);
+}
+
+/* Live Stock Bar inside package card */
+.shop-stock-meter {
+  margin-top: 2px;
+  display: grid;
+  gap: 5px;
+}
+
+.shop-stock-meter__row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  font-size: 11.5px;
+  color: var(--hp-muted);
+}
+
+.shop-stock-meter__left {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.shop-stock-meter__status {
+  font-weight: 700;
+  color: var(--hp-success);
+}
+
+.shop-stock-meter__status--low {
+  color: var(--hp-warning);
+}
+
+.shop-stock-meter__status--out {
+  color: #dc2626;
+}
+
+.shop-stock-meter__track {
+  height: 4px;
+  border-radius: 999px;
+  background: var(--hp-bg-subtle);
+  overflow: hidden;
+}
+
+.shop-stock-meter__fill {
+  height: 100%;
+  border-radius: 999px;
+  background: var(--hp-success);
+  transition: width 0.45s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.shop-stock-meter__fill--low {
+  background: #f59e0b;
+}
+
+.shop-stock-meter__fill--out {
+  background: #ef4444;
+}
+
+.shop-package__foot {
+  margin-top: auto;
+  padding-top: 12px;
+  border-top: 1px solid var(--hp-border);
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.shop-package__price {
+  margin: 0;
+  color: var(--hp-ink);
+  font-size: 16px;
+  font-weight: 800;
+  font-variant-numeric: tabular-nums;
+}
+
+.shop-package__cta {
+  font-size: 12px;
+  font-weight: 700;
+  color: var(--hp-brand);
+}
+
+/* Home Product Detail Panel ("Thông tin chi tiết" + "Xem thêm") */
+.shop-detail-section {
+  margin-top: 24px;
+}
+
+.shop-detail-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  margin-bottom: 12px;
+}
+
+.shop-detail-head h2 {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin: 0;
+  font-size: 15px;
+  font-weight: 800;
+  color: var(--hp-ink);
+}
+
+.shop-detail-head h2 svg {
+  width: 17px;
+  height: 17px;
+  color: var(--hp-brand);
+}
+
+.shop-detail-toggle {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 5px 10px;
+  border: 0;
+  border-radius: 8px;
+  background: transparent;
+  color: var(--hp-brand);
+  font-size: 12.5px;
+  font-weight: 700;
+}
+
+.shop-detail-toggle:hover {
+  background: var(--hp-brand-soft);
+}
+
+.shop-detail-card {
+  position: relative;
+  padding: 18px 20px;
+  border-radius: 15px;
+  border: 1px solid var(--hp-border);
+  background: var(--hp-surface);
+  box-shadow: var(--hp-shadow-card);
+  color: var(--hp-ink-2);
+  font-size: 13px;
+  line-height: 1.68;
+  max-height: 190px;
+  overflow: hidden;
+  transition: max-height 0.32s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.shop-detail-card::after {
+  content: "";
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  height: 44px;
+  background: linear-gradient(to top, #ffffff 15%, transparent);
+  pointer-events: none;
+  transition: opacity 0.2s ease;
+}
+
+.shop-detail-card.is-expanded {
+  max-height: 1400px;
+  overflow-y: auto;
+}
+
+.shop-detail-card.is-expanded::after {
+  opacity: 0;
+}
+
+.shop-detail-card h3 {
+  margin: 0 0 8px;
+  font-size: 14px;
+  font-weight: 800;
+  color: var(--hp-ink);
+}
+
+.shop-detail-card p {
+  margin: 0 0 10px;
+  color: var(--hp-ink-2);
+  white-space: pre-line;
+}
+
+.shop-detail-card ul {
+  margin: 8px 0 10px;
+  padding-left: 18px;
+  display: grid;
+  gap: 5px;
+  color: var(--hp-ink-2);
+}
+
+.shop-detail-card__note {
+  margin-top: 10px;
+  padding-top: 10px;
+  border-top: 1px dashed var(--hp-border-strong);
+  font-size: 12.5px;
+  color: var(--hp-muted);
+}
+
+/* Receipt-Style Order Summary Card */
+.shop-order-card {
+  top: 86px;
+  border-radius: 18px;
+  border: 1px solid var(--hp-border);
+  background: var(--hp-surface);
+  box-shadow: var(--hp-shadow-card);
+}
+
+.shop-order-card__head h2 span {
+  background: var(--hp-brand-soft);
+  color: var(--hp-brand);
+  border-radius: 9px;
+}
+
+.shop-cart-item {
+  border-radius: 12px;
+  border: 1px solid var(--hp-border);
+  background: var(--hp-bg);
+  transition:
+    border-color 0.2s ease,
+    background-color 0.2s ease;
+}
+
+.shop-cart-item:hover {
+  border-color: var(--hp-border-strong);
+  background: #ffffff;
+}
+
+.shop-cart-item__info b,
+.shop-order-total strong {
+  font-variant-numeric: tabular-nums;
+}
+
+.shop-order-total strong {
+  color: var(--hp-brand);
+}
+
+.shop-checkout {
+  position: relative;
+  overflow: hidden;
+  border-radius: 11px;
+  background: linear-gradient(110deg, #2445b5 0%, #1d399c 100%);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.22),
+    0 8px 20px -4px rgba(36, 69, 181, 0.34);
+}
+
+.shop-checkout:hover:not(.is-disabled) {
+  background: linear-gradient(110deg, #1f3fa8 0%, #183188 100%);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.25),
+    0 12px 24px -4px rgba(36, 69, 181, 0.42);
+  transform: translateY(-1px);
+}
+
+.shop-checkout::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  width: 38%;
+  background: linear-gradient(
+    90deg,
+    transparent,
+    rgba(255, 255, 255, 0.24),
+    transparent
+  );
+  transform: translateX(-160%) skewX(-22deg);
+  transition: transform 0.6s cubic-bezier(0.22, 1, 0.36, 1);
+  pointer-events: none;
+}
+
+.shop-checkout:hover:not(.is-disabled)::after {
+  transform: translateX(340%) skewX(-22deg);
+}
+

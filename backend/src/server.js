@@ -2,10 +2,15 @@ import { createServer } from 'node:http';
 import app from './app.js';
 import { env, sequelize } from './config.js';
 import './models.js';
+import { startMaintenance } from './services/maintenance.js';
+import { ensureSupportAttachmentTable } from './services/supportAttachments.js';
+import { ensureNotificationTable } from './services/notifications.js';
 
 const start = async () => {
   try {
     await sequelize.authenticate();
+    await ensureNotificationTable();
+    await ensureSupportAttachmentTable();
     console.log('Da ket noi MySQL');
     const server = createServer(app);
 
@@ -20,6 +25,8 @@ const start = async () => {
 
     server.listen(env.port, () => {
       console.log(`Hai Premium API: http://localhost:${env.port}/api/v1`);
+      const stop = startMaintenance();
+      server.once('close', stop);
     });
   } catch (error) {
     console.error('Khong the khoi dong backend:', error.message);

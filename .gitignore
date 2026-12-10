@@ -6,3 +6,8 @@ backend/uploads/**/*
 !backend/uploads/.gitkeep
 *.log
 .DS_Store
+database/private/
+backend/.env.local
+backend/.env.*.local
+frontend/.env.local
+frontend/.env.*.local

@@ -1,0 +1,459 @@
+/* ==========================================================================
+   FLOATING 3D SUPPORT POPOVER (.cw-*)
+   ========================================================================== */
+@keyframes cwMenuPop3D {
+  0% {
+    opacity: 0;
+    transform: perspective(900px) rotateX(22deg) rotateY(-8deg) translateY(20px)
+      scale(0.84);
+  }
+  68% {
+    opacity: 1;
+    transform: perspective(900px) rotateX(-2deg) rotateY(1deg) translateY(-2px)
+      scale(1.015);
+  }
+  100% {
+    opacity: 1;
+    transform: perspective(900px) rotateX(0deg) rotateY(0deg) translateY(0)
+      scale(1);
+  }
+}
+
+@keyframes cwRowCascade3D {
+  0% {
+    opacity: 0;
+    transform: perspective(600px) translateX(14px) translateY(6px) rotateY(-10deg);
+  }
+  100% {
+    opacity: 1;
+    transform: perspective(600px) translateX(0) translateY(0) rotateY(0deg);
+  }
+}
+
+@keyframes cwOrbFloat {
+  0%,
+  100% {
+    transform: translateY(0);
+  }
+  50% {
+    transform: translateY(-4px);
+  }
+}
+
+@keyframes cwLauncherPulse {
+  0% {
+    opacity: 0.5;
+    transform: scale(0.95);
+  }
+  75%,
+  100% {
+    opacity: 0;
+    transform: scale(1.62);
+  }
+}
+
+@keyframes cwOrbShine {
+  0%,
+  24% {
+    transform: translateX(-160%) skewX(-24deg);
+    opacity: 0;
+  }
+  40% {
+    opacity: 1;
+  }
+  58%,
+  100% {
+    transform: translateX(220%) skewX(-24deg);
+    opacity: 0;
+  }
+}
+
+.cw-root {
+  position: fixed;
+  right: 22px;
+  bottom: 24px;
+  z-index: 97;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+}
+
+.cw-menu {
+  position: relative;
+  margin-bottom: 14px;
+  width: 248px;
+  padding: 10px;
+  border-radius: 22px;
+  border: 1px solid rgba(226, 232, 242, 0.92);
+  background: rgba(255, 255, 255, 0.94);
+  backdrop-filter: blur(18px) saturate(160%);
+  -webkit-backdrop-filter: blur(18px) saturate(160%);
+  box-shadow:
+    0 24px 56px -12px rgba(15, 23, 42, 0.2),
+    0 4px 14px -4px rgba(28, 54, 145, 0.08),
+    inset 0 1px 0 rgba(255, 255, 255, 0.9);
+  display: grid;
+  gap: 4px;
+  transform-origin: 86% 100%;
+  transform-style: preserve-3d;
+  animation: cwMenuPop3D 0.42s cubic-bezier(0.22, 1, 0.36, 1) backwards;
+}
+
+.cw-menu__pill {
+  position: absolute;
+  top: 10px;
+  left: 10px;
+  right: 10px;
+  height: 56px;
+  border-radius: 15px;
+  background: linear-gradient(135deg, #f4f7ff 0%, #eef3fc 100%);
+  border: 1px solid rgba(36, 69, 181, 0.1);
+  box-shadow: 0 6px 16px -8px rgba(36, 69, 181, 0.18);
+  opacity: 0;
+  pointer-events: none;
+  z-index: 0;
+  transition:
+    transform 0.28s cubic-bezier(0.22, 1, 0.36, 1),
+    opacity 0.18s ease;
+}
+
+.cw-menu__pill.is-visible {
+  opacity: 1;
+}
+
+.cw-menu__item {
+  position: relative;
+  z-index: 1;
+  height: 56px;
+  padding: 0 12px 0 9px;
+  border-radius: 15px;
+  display: flex;
+  align-items: center;
+  gap: 13px;
+  color: var(--hp-ink, #111827);
+  text-decoration: none;
+  transform-style: preserve-3d;
+  animation: cwRowCascade3D 0.34s cubic-bezier(0.22, 1, 0.36, 1) backwards;
+}
+
+.cw-menu__item:nth-of-type(1) {
+  animation-delay: 0.04s;
+}
+
+.cw-menu__item:nth-of-type(2) {
+  animation-delay: 0.1s;
+}
+
+.cw-menu__item:nth-of-type(3) {
+  animation-delay: 0.16s;
+}
+
+.cw-menu__icon {
+  position: relative;
+  width: 40px;
+  height: 40px;
+  flex: 0 0 40px;
+  border-radius: 13px;
+  display: grid;
+  place-items: center;
+  overflow: hidden;
+  transition:
+    transform 0.3s cubic-bezier(0.22, 1, 0.36, 1),
+    box-shadow 0.3s ease;
+}
+
+.cw-menu__icon::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(
+    120deg,
+    transparent 20%,
+    rgba(255, 255, 255, 0.65) 50%,
+    transparent 80%
+  );
+  transform: translateX(-140%);
+  transition: transform 0.5s cubic-bezier(0.22, 1, 0.36, 1);
+  pointer-events: none;
+}
+
+.cw-menu__item:hover .cw-menu__icon {
+  transform: translateZ(16px) translateY(-2px) scale(1.1) rotate(-6deg);
+  box-shadow: 0 10px 20px -6px rgba(28, 54, 145, 0.28);
+}
+
+.cw-menu__item:hover .cw-menu__icon::after {
+  transform: translateX(140%);
+}
+
+.cw-menu__icon--zalo {
+  background: #eaf4ff;
+}
+
+.cw-menu__icon--facebook {
+  background: #edf2ff;
+}
+
+.cw-menu__icon--support {
+  background: #f0edff;
+  color: #4f46e5;
+}
+
+.cw-menu__icon img {
+  width: 24px;
+  height: 24px;
+  object-fit: contain;
+  border-radius: 6px;
+}
+
+.cw-menu__label {
+  font-size: 14px;
+  font-weight: 750;
+  letter-spacing: -0.15px;
+  color: var(--hp-ink, #111827);
+  transition:
+    color 0.18s ease,
+    transform 0.24s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.cw-menu__item:hover .cw-menu__label {
+  color: var(--hp-brand-deep, #1c3691);
+  transform: translateX(2px);
+}
+
+.cw-menu__arrow {
+  margin-left: auto;
+  color: var(--hp-brand, #2445b5);
+  opacity: 0;
+  transform: translate(-6px, 4px) scale(0.82);
+  transition:
+    opacity 0.2s ease,
+    transform 0.26s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.cw-menu__item:hover .cw-menu__arrow {
+  opacity: 1;
+  transform: translate(0, 0) scale(1);
+}
+
+/* 3D Floating Cobalt Orb Launcher */
+.cw-launcher {
+  position: relative;
+  width: 56px;
+  height: 56px;
+  border-radius: 50%;
+  border: 1px solid rgba(255, 255, 255, 0.32);
+  background: linear-gradient(145deg, #2d55d8 0%, #2445b5 52%, #182f82 100%);
+  color: #ffffff;
+  display: grid;
+  place-items: center;
+  cursor: pointer;
+  overflow: visible;
+  box-shadow:
+    0 16px 34px -8px rgba(24, 47, 130, 0.55),
+    0 3px 8px rgba(15, 23, 42, 0.14),
+    inset 0 1.5px 1.5px rgba(255, 255, 255, 0.42);
+  animation: cwOrbFloat 3.4s ease-in-out infinite;
+  transition:
+    box-shadow 0.24s ease,
+    background 0.28s ease;
+}
+
+.cw-launcher:hover {
+  animation-play-state: paused;
+  box-shadow:
+    0 22px 44px -8px rgba(24, 47, 130, 0.66),
+    0 4px 12px rgba(15, 23, 42, 0.18),
+    inset 0 1.5px 2px rgba(255, 255, 255, 0.52);
+}
+
+.cw-launcher.is-open {
+  animation: none;
+  background: linear-gradient(145deg, #1e293b 0%, #0f172a 100%);
+  box-shadow:
+    0 14px 30px -6px rgba(15, 23, 42, 0.46),
+    inset 0 1px 1px rgba(255, 255, 255, 0.22);
+}
+
+.cw-launcher:focus-visible {
+  outline: 3px solid rgba(36, 69, 181, 0.28);
+  outline-offset: 3px;
+}
+
+.cw-launcher__pulse {
+  position: absolute;
+  inset: 0;
+  border-radius: 50%;
+  border: 2px solid rgba(59, 108, 255, 0.52);
+  pointer-events: none;
+  animation: cwLauncherPulse 2.8s cubic-bezier(0.22, 1, 0.36, 1) infinite;
+}
+
+.cw-launcher__pulse--delay {
+  animation-delay: 1.4s;
+}
+
+.cw-launcher.is-open .cw-launcher__pulse,
+.cw-launcher.is-open .cw-launcher__shine {
+  display: none;
+}
+
+.cw-launcher__shine {
+  position: absolute;
+  inset: 0;
+  border-radius: 50%;
+  overflow: hidden;
+  pointer-events: none;
+}
+
+.cw-launcher__shine::before {
+  content: "";
+  position: absolute;
+  top: -10%;
+  left: 0;
+  width: 45%;
+  height: 120%;
+  background: linear-gradient(
+    90deg,
+    transparent,
+    rgba(255, 255, 255, 0.42),
+    transparent
+  );
+  animation: cwOrbShine 4.5s ease-in-out infinite;
+}
+
+.cw-launcher__icon-stage {
+  position: relative;
+  width: 26px;
+  height: 26px;
+  transform-style: preserve-3d;
+  transition: transform 0.42s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.cw-launcher.is-open .cw-launcher__icon-stage {
+  transform: rotateY(180deg) rotateZ(90deg);
+}
+
+.cw-launcher__face {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  backface-visibility: hidden;
+  -webkit-backface-visibility: hidden;
+}
+
+.cw-launcher__face--back {
+  transform: rotateY(180deg);
+}
+
+@media (max-width: 520px) {
+  .cw-root {
+    right: 14px;
+    bottom: 18px;
+  }
+  .cw-menu {
+    width: min(244px, calc(100vw - 28px));
+  }
+}
+
+.shop-topbar__right {
+  gap: 8px !important;
+  align-items: center;
+}
+
+.shop-topbar__right .hp-notifications__bell {
+  width: 38px !important;
+  height: 38px !important;
+  border-radius: 10px !important;
+  border: 1px solid var(--hp-border, #e2e8f2) !important;
+  background: #ffffff !important;
+  color: var(--hp-ink-2, #374151) !important;
+  display: inline-grid !important;
+  place-items: center !important;
+  transition:
+    border-color 0.16s ease,
+    background-color 0.16s ease,
+    color 0.16s ease;
+}
+
+.shop-topbar__right .hp-notifications__bell svg {
+  width: 17px;
+  height: 17px;
+}
+
+.shop-topbar__right .hp-notifications__bell:hover {
+  border-color: var(--hp-border-strong, #c8d5ea) !important;
+  background: var(--hp-surface-active, #f6f9ff) !important;
+  color: var(--hp-brand, #2445b5) !important;
+}
+
+.shop-topbar__right > .shop-admin-pill {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  height: 38px !important;
+  padding: 0 13px !important;
+  border-radius: 10px !important;
+  border: 1px solid rgba(36, 69, 181, 0.22) !important;
+  background: var(--hp-brand-soft, #edf2ff) !important;
+  color: var(--hp-brand-deep, #1c3691) !important;
+  font-size: 13px !important;
+  font-weight: 750 !important;
+  white-space: nowrap;
+  text-decoration: none;
+  transition:
+    background-color 0.16s ease,
+    border-color 0.16s ease,
+    color 0.16s ease;
+}
+
+.shop-topbar__right > .shop-admin-pill svg {
+  flex: 0 0 15px;
+}
+
+.shop-topbar__right > .shop-admin-pill:hover {
+  background: var(--hp-brand, #2445b5) !important;
+  border-color: var(--hp-brand, #2445b5) !important;
+  color: #ffffff !important;
+}
+
+.shop-topbar__right > .shop-account-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  height: 38px !important;
+  max-width: 190px;
+  padding: 0 13px !important;
+  border-radius: 10px !important;
+  border: 1px solid var(--hp-border, #e2e8f2) !important;
+  background: #ffffff !important;
+  color: var(--hp-ink, #111827) !important;
+  font-size: 13px !important;
+  font-weight: 700 !important;
+  white-space: nowrap;
+  text-decoration: none;
+  transition:
+    border-color 0.16s ease,
+    background-color 0.16s ease,
+    color 0.16s ease;
+}
+
+.shop-topbar__right > .shop-account-pill svg {
+  flex: 0 0 15px;
+  color: var(--hp-brand, #2445b5);
+}
+
+.shop-topbar__right > .shop-account-pill span {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.shop-topbar__right > .shop-account-pill:hover {
+  border-color: var(--hp-border-strong, #c8d5ea) !important;
+  background: var(--hp-surface-active, #f6f9ff) !important;
+  color: var(--hp-brand-deep, #1c3691) !important;
+}
+

@@ -1,0 +1,370 @@
+/* ---------- 5F. Executive Admin Settings (.as-*) ---------- */
+.as-workspace {
+  display: grid;
+  gap: 18px;
+}
+
+.as-topbar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 12px 16px;
+  border-radius: 14px;
+  border: 1px solid var(--hp-border, #e2e8f2);
+  background: #ffffff;
+  box-shadow: var(--hp-shadow-card);
+}
+
+.as-topbar__status {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px;
+}
+
+.as-topbar__status small {
+  font-size: 12.5px;
+  color: var(--hp-muted, #64748b);
+}
+
+.as-dirty-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 4px 10px;
+  border-radius: 999px;
+  background: #fffbeb;
+  border: 1px solid #fde68a;
+  color: #b45309;
+  font-size: 12px;
+  font-weight: 750;
+}
+
+.as-synced-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 4px 10px;
+  border-radius: 999px;
+  background: var(--hp-success-soft, #ecfdf5);
+  border: 1px solid #a7f3d0;
+  color: var(--hp-success, #0f9f6e);
+  font-size: 12px;
+  font-weight: 750;
+}
+
+.as-topbar__actions {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.as-topbar__actions .ao-foot-btn:disabled,
+.as-side-save:disabled {
+  opacity: 0.52;
+  cursor: not-allowed;
+  box-shadow: none;
+}
+
+.as-layout {
+  display: grid;
+  grid-template-columns: minmax(0, 1.55fr) minmax(290px, 0.78fr);
+  gap: 18px;
+  align-items: start;
+}
+
+.as-main {
+  display: grid;
+  gap: 16px;
+}
+
+.as-card {
+  display: grid;
+  gap: 16px;
+}
+
+.as-card__head {
+  display: flex;
+  align-items: flex-start;
+  gap: 12px;
+  padding-bottom: 14px;
+  border-bottom: 1px solid var(--hp-border, #e2e8f2);
+}
+
+.as-card__icon {
+  width: 38px;
+  height: 38px;
+  flex: 0 0 38px;
+  border-radius: 11px;
+  display: grid;
+  place-items: center;
+}
+
+.as-card__icon--brand {
+  background: var(--hp-brand-soft, #edf2ff);
+  color: var(--hp-brand, #2445b5);
+}
+
+.as-card__icon--sky {
+  background: #eff6ff;
+  color: #2563eb;
+}
+
+.as-card__icon--emerald {
+  background: var(--hp-success-soft, #ecfdf5);
+  color: var(--hp-success, #0f9f6e);
+}
+
+.as-card__head h2 {
+  margin: 0;
+  font-size: 15.5px;
+  font-weight: 800;
+  color: var(--hp-ink, #111827);
+}
+
+.as-card__head p {
+  margin: 3px 0 0 !important;
+  font-size: 12.5px !important;
+  color: var(--hp-muted, #64748b);
+}
+
+.as-grid-2 {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 14px;
+}
+
+.as-stack {
+  display: grid;
+  gap: 14px;
+}
+
+.as-card .form-field {
+  display: grid;
+  gap: 6px;
+  min-width: 0;
+}
+
+.as-card .form-field > span,
+.as-field-label-row > span {
+  font-size: 12.5px;
+  font-weight: 700;
+  color: var(--hp-ink-2, #374151);
+  margin: 0;
+}
+
+.as-field-label-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.as-field-label-row small {
+  font-size: 11px;
+  color: var(--hp-muted, #64748b);
+  font-variant-numeric: tabular-nums;
+}
+
+.as-test-link {
+  display: inline-flex;
+  align-items: center;
+  gap: 3px;
+  font-size: 11.5px;
+  font-weight: 750;
+  color: var(--hp-brand, #2445b5);
+  text-decoration: none;
+}
+
+.as-test-link:hover {
+  text-decoration: underline;
+}
+
+.as-card input,
+.as-card textarea {
+  width: 100%;
+  min-height: 42px;
+  padding: 0 13px;
+  border-radius: 10px;
+  border: 1px solid var(--hp-border-strong, #c8d5ea);
+  background: #ffffff;
+  color: var(--hp-ink, #111827);
+  font-size: 13.5px;
+  font-weight: 500;
+  transition:
+    border-color 0.16s ease,
+    box-shadow 0.16s ease;
+}
+
+.as-card textarea {
+  min-height: 104px;
+  padding: 11px 13px;
+  line-height: 1.55;
+  resize: vertical;
+}
+
+.as-card input:focus,
+.as-card textarea:focus {
+  outline: none;
+  border-color: var(--hp-brand, #2445b5);
+  box-shadow: 0 0 0 3px rgba(36, 69, 181, 0.12);
+}
+
+/* Sticky Right Preview Sidebar */
+.as-side {
+  position: sticky;
+  top: 90px;
+}
+
+.as-side-card {
+  display: grid;
+  gap: 16px;
+}
+
+.as-meter {
+  padding: 13px 14px;
+  border-radius: 12px;
+  border: 1px solid var(--hp-border, #e2e8f2);
+  background: var(--hp-bg, #f5f7fb);
+  display: grid;
+  gap: 8px;
+}
+
+.as-meter__head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  font-size: 12.5px;
+  color: var(--hp-muted, #64748b);
+}
+
+.as-meter__head strong {
+  color: var(--hp-brand-deep, #1c3691);
+  font-variant-numeric: tabular-nums;
+}
+
+.as-meter__track {
+  height: 7px;
+  border-radius: 999px;
+  background: #e2e8f2;
+  overflow: hidden;
+}
+
+.as-meter__fill {
+  height: 100%;
+  border-radius: 999px;
+  background: linear-gradient(90deg, #2445b5 0%, #0f9f6e 100%);
+  transition: width 0.35s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.as-preview {
+  padding: 14px;
+  border-radius: 13px;
+  border: 1px solid var(--hp-border, #e2e8f2);
+  background: var(--hp-bg, #f5f7fb);
+  display: grid;
+  gap: 12px;
+}
+
+.as-preview__eyebrow {
+  font-size: 10.5px;
+  font-weight: 800;
+  text-transform: uppercase;
+  letter-spacing: 0.45px;
+  color: var(--hp-muted, #64748b);
+}
+
+.as-preview__brand {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.as-preview__brand img {
+  width: 38px;
+  height: 38px;
+  flex: 0 0 38px;
+  border-radius: 10px;
+  padding: 5px;
+  background: #ffffff;
+  border: 1px solid var(--hp-border, #e2e8f2);
+}
+
+.as-preview__brand > div {
+  min-width: 0;
+  display: grid;
+  gap: 2px;
+}
+
+.as-preview__brand strong {
+  font-size: 14px;
+  font-weight: 800;
+  color: var(--hp-ink, #111827);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.as-preview__brand small {
+  font-size: 12px;
+  color: var(--hp-muted, #64748b);
+  line-height: 1.35;
+}
+
+.as-preview__list {
+  margin: 0;
+  padding: 10px 0 0;
+  list-style: none;
+  border-top: 1px dashed var(--hp-border-strong, #c8d5ea);
+  display: grid;
+  gap: 7px;
+}
+
+.as-preview__list li {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 12.5px;
+  color: var(--hp-ink-2, #374151);
+  min-width: 0;
+}
+
+.as-preview__list li svg {
+  flex: 0 0 13px;
+  color: var(--hp-brand, #2445b5);
+}
+
+.as-preview__list li span {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.as-preview__channels {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+.as-preview__channels span {
+  padding: 3px 9px;
+  border-radius: 7px;
+  background: #ffffff;
+  border: 1px solid var(--hp-border, #e2e8f2);
+  color: var(--hp-muted, #64748b);
+  font-size: 11.5px;
+  font-weight: 700;
+}
+
+.as-preview__channels span.is-ready {
+  background: var(--hp-success-soft, #ecfdf5);
+  border-color: #a7f3d0;
+  color: var(--hp-success, #0f9f6e);
+}
+
+.as-side-save {
+  width: 100%;
+}
+

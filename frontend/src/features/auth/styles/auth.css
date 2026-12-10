@@ -1,0 +1,205 @@
+/* Auth */
+.auth-page {
+  min-height: 100vh;
+  display: grid;
+  grid-template-columns: minmax(420px, 0.9fr) minmax(620px, 1.1fr);
+  background: #f6f8fb;
+}
+.auth-visual {
+  background: linear-gradient(145deg, #0d79c2, #084f82);
+  color: #fff;
+  padding: 34px 48px;
+  display: flex;
+  flex-direction: column;
+  position: relative;
+  overflow: hidden;
+}
+.auth-visual::before {
+  content: "";
+  position: absolute;
+  width: 470px;
+  height: 470px;
+  border: 80px solid rgba(255, 255, 255, 0.07);
+  border-radius: 50%;
+  right: -220px;
+  bottom: -160px;
+}
+.auth-visual .brand__copy strong {
+  color: #fff;
+}
+.auth-visual .brand__copy small {
+  color: #c6e6fb;
+}
+.auth-visual .brand__mark-wrap {
+  background: #fff;
+}
+.auth-visual__content {
+  margin: auto 0;
+  max-width: 570px;
+  position: relative;
+  z-index: 1;
+}
+.auth-visual__content h1 {
+  font-size: clamp(34px, 4.3vw, 54px);
+  line-height: 1.13;
+  letter-spacing: -2px;
+  margin: 14px 0 16px;
+}
+.auth-visual__content > p {
+  color: #d2e8f7;
+  font-size: 13px;
+  max-width: 520px;
+}
+.auth-benefits {
+  display: grid;
+  gap: 11px;
+  margin-top: 28px;
+}
+.auth-benefits span {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  font-size: 10px;
+  font-weight: 600;
+}
+.auth-benefits svg {
+  width: 20px;
+  height: 20px;
+  border-radius: 50%;
+  padding: 3px;
+  background: rgba(255, 255, 255, 0.15);
+}
+.auth-visual__trust {
+  position: relative;
+  z-index: 1;
+  border-top: 1px solid rgba(255, 255, 255, 0.15);
+  padding-top: 20px;
+  display: flex;
+  gap: 10px;
+  align-items: center;
+}
+.auth-visual__trust > span {
+  display: flex;
+  flex-direction: column;
+}
+.auth-visual__trust strong {
+  font-size: 10px;
+}
+.auth-visual__trust small {
+  color: #b9d7ea;
+  font-size: 8px;
+  margin-top: 3px;
+}
+.auth-form-wrap {
+  padding: 30px clamp(54px, 7vw, 120px);
+  display: flex;
+  flex-direction: column;
+}
+.auth-back {
+  color: var(--muted);
+  font-size: 14px;
+  font-weight: 600;
+  align-self: flex-start;
+  margin-left: max(0px, calc((100% - 540px) / 2 - 110px));
+  margin-bottom: 8px;
+}
+.auth-card {
+  width: min(540px, 100%);
+  margin: auto;
+  background: #fff;
+  border: 1px solid #e2e7ee;
+  border-radius: 22px;
+  padding: 34px;
+  box-shadow: var(--shadow-md);
+}
+.auth-tabs {
+  background: #f1f4f8;
+  border-radius: 11px;
+  padding: 4px;
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+}
+.auth-tabs button {
+  height: 46px;
+  border: 0;
+  background: transparent;
+  border-radius: 8px;
+  color: var(--muted);
+  font-size: 14px;
+  font-weight: 700;
+}
+.auth-tabs button.active {
+  background: #fff;
+  color: var(--ink);
+  box-shadow: 0 4px 12px rgba(23, 32, 51, 0.08);
+}
+.auth-card__heading {
+  margin: 28px 0 24px;
+}
+.auth-card__heading h2 {
+  font-size: 30px;
+  margin-bottom: 10px;
+}
+.auth-card__heading p {
+  font-size: 14px;
+  line-height: 1.65;
+  margin: 0;
+}
+.auth-card form {
+  display: grid;
+  gap: 17px;
+}
+.input-with-icon {
+  height: 52px;
+  border: 1px solid #dce3eb;
+  border-radius: 10px;
+  display: flex;
+  align-items: center;
+  padding-left: 11px;
+  color: #91a0b2;
+}
+.input-with-icon:focus-within {
+  border-color: #83c6ee;
+}
+.input-with-icon input {
+  border: 0 !important;
+  height: 100% !important;
+  padding: 0 12px !important;
+  font-size: 16px !important;
+  font-weight: 400 !important;
+  box-shadow: none !important;
+}
+.auth-card .form-field input,
+.auth-card .form-field textarea,
+.auth-card .form-field select {
+  font-size: 16px;
+  font-weight: 400;
+}
+.input-with-icon button {
+  border: 0;
+  background: transparent;
+  color: #7c899b;
+  padding: 5px 9px;
+}
+.auth-options {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+}
+.auth-options .check-row,
+.auth-agree {
+  font-size: 13px;
+}
+.auth-options .check-row input,
+.auth-agree input {
+  width: 18px;
+  height: 18px;
+}
+.auth-options > a {
+  color: var(--primary-dark);
+  font-size: 13px;
+  font-weight: 700;
+}
+.auth-agree {
+  line-height: 1.5;
+}

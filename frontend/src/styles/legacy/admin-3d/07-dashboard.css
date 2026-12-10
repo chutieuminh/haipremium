@@ -1,0 +1,607 @@
+/* ---------- 5C. Clean 3-Tier Admin Dashboard (.ad-*) ---------- */
+.ad-dashboard {
+  display: grid;
+  gap: 18px;
+}
+
+.ad-quick-bar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 10px 16px;
+  border-radius: 13px;
+  border: 1px solid var(--hp-border, #e2e8f2);
+  background: #ffffff;
+}
+
+.ad-quick-bar__status {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 12.5px;
+  font-weight: 650;
+  color: var(--hp-ink-2, #374151);
+}
+
+.ad-quick-bar__links {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+}
+
+.ad-quick-bar__links button {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  height: 32px;
+  padding: 0 12px;
+  border-radius: 8px;
+  border: 1px solid var(--hp-border, #e2e8f2);
+  background: var(--hp-bg, #f5f7fb);
+  color: var(--hp-ink-2, #374151);
+  font-size: 12.5px;
+  font-weight: 700;
+  cursor: pointer;
+  transition:
+    background-color 0.16s ease,
+    border-color 0.16s ease,
+    color 0.16s ease;
+}
+
+.ad-quick-bar__links button:hover {
+  background: var(--hp-brand-soft, #edf2ff);
+  border-color: rgba(36, 69, 181, 0.24);
+  color: var(--hp-brand-deep, #1c3691);
+}
+
+.ad-kpi-grid {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 14px;
+}
+
+.ad-kpi-card {
+  padding: 18px 20px;
+  border-radius: 16px;
+  border: 1px solid var(--hp-border, #e2e8f2);
+  background: #ffffff;
+  box-shadow: var(--hp-shadow-card);
+  display: grid;
+  gap: 6px;
+  cursor: pointer;
+  transition:
+    border-color 0.18s ease,
+    box-shadow 0.2s ease,
+    transform 0.18s ease;
+}
+
+.ad-kpi-card:hover {
+  border-color: var(--hp-border-strong, #c8d5ea);
+  box-shadow: var(--hp-shadow-hover);
+  transform: translateY(-2px);
+}
+
+.ad-kpi-card__top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+}
+
+.ad-kpi-card__top > span {
+  font-size: 12.5px;
+  font-weight: 700;
+  color: var(--hp-muted, #64748b);
+}
+
+.ad-kpi-card__icon {
+  width: 34px;
+  height: 34px;
+  border-radius: 10px;
+  display: grid;
+  place-items: center;
+  font-style: normal;
+}
+
+.ad-kpi-card--emerald .ad-kpi-card__icon {
+  background: var(--hp-success-soft, #ecfdf5);
+  color: var(--hp-success, #0f9f6e);
+}
+
+.ad-kpi-card--brand .ad-kpi-card__icon {
+  background: var(--hp-brand-soft, #edf2ff);
+  color: var(--hp-brand, #2445b5);
+}
+
+.ad-kpi-card--amber .ad-kpi-card__icon {
+  background: #fffbeb;
+  color: #d97706;
+}
+
+.ad-kpi-card--slate .ad-kpi-card__icon {
+  background: var(--hp-bg-subtle, #eef2f8);
+  color: var(--hp-ink-2, #374151);
+}
+
+.ad-kpi-card strong {
+  font-size: 24px;
+  font-weight: 850;
+  letter-spacing: -0.6px;
+  line-height: 1.15;
+  color: var(--hp-ink, #111827);
+  font-variant-numeric: tabular-nums;
+}
+
+.ad-kpi-card small {
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--hp-muted, #64748b);
+}
+
+.ad-kpi-card--amber small {
+  color: #b45309;
+}
+
+/* Tier 2: Analytics Row */
+.ad-analytics-grid {
+  display: grid;
+  grid-template-columns: minmax(0, 1.55fr) minmax(320px, 0.95fr);
+  gap: 16px;
+  align-items: stretch;
+}
+
+.ad-panel-head {
+  display: flex !important;
+  flex-wrap: wrap;
+  align-items: center !important;
+  justify-content: space-between !important;
+  gap: 12px;
+}
+
+.ad-panel-head p strong {
+  color: var(--hp-ink, #111827);
+  font-variant-numeric: tabular-nums;
+}
+
+.ad-range-tabs {
+  display: inline-flex;
+  padding: 3px;
+  border-radius: 10px;
+  background: var(--hp-bg, #f5f7fb);
+  border: 1px solid var(--hp-border, #e2e8f2);
+  gap: 2px;
+}
+
+.ad-range-tabs button {
+  height: 30px !important;
+  min-height: 30px !important;
+  padding: 0 11px !important;
+  border: 0 !important;
+  border-radius: 7px !important;
+  background: transparent !important;
+  color: var(--hp-muted, #64748b) !important;
+  font-size: 12px !important;
+  font-weight: 700 !important;
+  cursor: pointer;
+}
+
+.ad-range-tabs button.is-active {
+  background: #ffffff !important;
+  color: var(--hp-brand-deep, #1c3691) !important;
+  box-shadow: 0 2px 6px rgba(15, 23, 42, 0.08);
+}
+
+.ad-chart-panel {
+  display: flex;
+  flex-direction: column;
+}
+
+.ad-chart {
+  flex: 1;
+  min-height: 230px;
+  display: flex;
+  align-items: flex-end;
+  gap: 10px;
+  padding: 26px 8px 6px;
+  border-radius: 12px;
+  background-color: var(--hp-bg, #f5f7fb);
+  background-image: linear-gradient(
+    to bottom,
+    rgba(200, 213, 234, 0.45) 1px,
+    transparent 1px
+  );
+  background-size: 100% 25%;
+}
+
+.ad-chart.is-dense {
+  gap: 4px;
+}
+
+.ad-chart__col {
+  flex: 1;
+  min-width: 0;
+  height: 196px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 8px;
+}
+
+.ad-chart__bar-wrap {
+  position: relative;
+  width: 100%;
+  flex: 1;
+  display: flex;
+  align-items: flex-end;
+  justify-content: center;
+}
+
+.ad-chart__bar {
+  width: min(32px, 78%);
+  border-radius: 6px 6px 2px 2px;
+  background: #dbe4f3;
+  transition:
+    height 0.35s cubic-bezier(0.22, 1, 0.36, 1),
+    background-color 0.16s ease;
+}
+
+.ad-chart__col.has-value .ad-chart__bar {
+  background: linear-gradient(180deg, #345be0 0%, #2445b5 100%);
+  box-shadow: 0 6px 14px -4px rgba(36, 69, 181, 0.35);
+}
+
+.ad-chart__col.has-value:hover .ad-chart__bar {
+  background: linear-gradient(180deg, #2445b5 0%, #172e82 100%);
+}
+
+.ad-chart__tip {
+  position: absolute;
+  bottom: calc(100% + 4px);
+  left: 50%;
+  transform: translateX(-50%) translateY(4px);
+  padding: 3px 7px;
+  border-radius: 6px;
+  background: #0f172a;
+  color: #ffffff;
+  font-size: 10.5px;
+  font-weight: 700;
+  white-space: nowrap;
+  opacity: 0;
+  pointer-events: none;
+  z-index: 5;
+  transition:
+    opacity 0.15s ease,
+    transform 0.15s ease;
+}
+
+.ad-chart__col:hover .ad-chart__tip {
+  opacity: 1;
+  transform: translateX(-50%) translateY(0);
+}
+
+.ad-chart__col small {
+  font-size: 11px;
+  font-weight: 650;
+  color: var(--hp-muted, #64748b);
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+
+.ad-chart__col small.is-hidden {
+  visibility: hidden;
+}
+
+/* Side Panel: Completion + Top Products */
+.ad-side-panel {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+
+.ad-completion-card {
+  padding: 14px 16px;
+  border-radius: 13px;
+  border: 1px solid var(--hp-border, #e2e8f2);
+  background: var(--hp-bg, #f5f7fb);
+  display: grid;
+  gap: 10px;
+}
+
+.ad-completion-card__head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+}
+
+.ad-completion-card__head span {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 13px;
+  font-weight: 800;
+  color: var(--hp-ink, #111827);
+}
+
+.ad-completion-card__head span svg {
+  color: var(--hp-brand, #2445b5);
+}
+
+.ad-completion-card__head small {
+  display: block;
+  margin-top: 2px;
+  font-size: 11.5px;
+  color: var(--hp-muted, #64748b);
+}
+
+.ad-completion-card__head strong {
+  font-family: var(--font-family);
+  font-size: 20px;
+  font-weight: 850;
+  color: var(--hp-brand-deep, #1c3691);
+}
+
+.ad-completion-card__track {
+  height: 7px;
+  border-radius: 999px;
+  background: #e2e8f2;
+  overflow: hidden;
+}
+
+.ad-completion-card__fill {
+  height: 100%;
+  border-radius: 999px;
+  background: linear-gradient(90deg, #2445b5 0%, #0f9f6e 100%);
+  transition: width 0.45s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.ad-top-products {
+  display: grid;
+  gap: 10px;
+}
+
+.ad-top-products__head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.ad-top-products__head h3 {
+  margin: 0;
+  font-size: 14px;
+  font-weight: 800;
+  color: var(--hp-ink, #111827);
+}
+
+.ad-top-products__head button {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  border: 0;
+  background: transparent;
+  color: var(--hp-brand, #2445b5);
+  font-size: 12px;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.ad-top-products__list {
+  display: grid;
+  gap: 6px;
+}
+
+.ad-top-product {
+  width: 100%;
+  display: grid;
+  grid-template-columns: 22px 34px minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 10px;
+  padding: 8px 10px;
+  border-radius: 11px;
+  border: 1px solid transparent;
+  background: var(--hp-bg, #f5f7fb);
+  text-align: left;
+  cursor: pointer;
+  transition:
+    background-color 0.15s ease,
+    border-color 0.15s ease;
+}
+
+.ad-top-product:hover {
+  background: #ffffff;
+  border-color: var(--hp-border-strong, #c8d5ea);
+}
+
+.ad-top-product__rank {
+  width: 22px;
+  height: 22px;
+  border-radius: 6px;
+  background: #e2e8f2;
+  color: var(--hp-ink-2, #374151);
+  font-size: 11px;
+  font-weight: 800;
+  display: grid;
+  place-items: center;
+}
+
+.ad-top-product__rank.is-top {
+  background: var(--hp-brand-soft, #edf2ff);
+  color: var(--hp-brand-deep, #1c3691);
+}
+
+.ad-top-product img {
+  width: 34px;
+  height: 34px;
+  border-radius: 8px;
+  object-fit: cover;
+  border: 1px solid var(--hp-border, #e2e8f2);
+  background: #ffffff;
+}
+
+.ad-top-product__info {
+  min-width: 0;
+  display: grid;
+  gap: 1px;
+}
+
+.ad-top-product__info strong {
+  font-size: 13px;
+  font-weight: 750;
+  color: var(--hp-ink, #111827);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.ad-top-product__info small {
+  font-size: 11.5px;
+  color: var(--hp-muted, #64748b);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.ad-top-product__sold {
+  font-size: 12px;
+  font-weight: 750;
+  color: var(--hp-brand-deep, #1c3691);
+  white-space: nowrap;
+  font-variant-numeric: tabular-nums;
+}
+
+.ad-empty-inline {
+  margin: 0;
+  padding: 18px 12px;
+  text-align: center;
+  font-size: 12.5px;
+  color: var(--hp-muted, #64748b);
+}
+
+/* Tier 3: Full-Width Recent Orders Table */
+.ad-link-btn {
+  display: inline-flex !important;
+  align-items: center !important;
+  gap: 6px;
+  height: 34px !important;
+  padding: 0 13px !important;
+  border-radius: 9px !important;
+  border: 1px solid var(--hp-border, #e2e8f2) !important;
+  background: var(--hp-bg, #f5f7fb) !important;
+  color: var(--hp-brand-deep, #1c3691) !important;
+  font-size: 12.5px !important;
+  font-weight: 700 !important;
+  cursor: pointer;
+}
+
+.ad-link-btn:hover {
+  background: var(--hp-brand-soft, #edf2ff) !important;
+  border-color: rgba(36, 69, 181, 0.25) !important;
+}
+
+.ad-recent-table {
+  border-radius: 13px;
+  border: 1px solid var(--hp-border, #e2e8f2);
+  overflow-x: auto;
+  background: #ffffff;
+}
+
+.ad-recent-table__head,
+.ad-recent-row {
+  display: grid;
+  grid-template-columns:
+    minmax(220px, 1.6fr)
+    minmax(190px, 1.35fr)
+    minmax(115px, 0.85fr)
+    minmax(125px, 0.9fr)
+    minmax(115px, 0.8fr);
+  align-items: center;
+  gap: 14px;
+  min-width: 780px;
+}
+
+.ad-recent-table__head {
+  padding: 11px 16px;
+  background: var(--hp-bg, #f5f7fb);
+  border-bottom: 1px solid var(--hp-border, #e2e8f2);
+  font-size: 11px;
+  font-weight: 800;
+  text-transform: uppercase;
+  letter-spacing: 0.45px;
+  color: var(--hp-muted, #64748b);
+}
+
+.ad-recent-row {
+  padding: 13px 16px;
+  border-bottom: 1px solid var(--hp-border, #e2e8f2);
+  cursor: pointer;
+  transition: background-color 0.15s ease;
+}
+
+.ad-recent-row:last-child {
+  border-bottom: 0;
+}
+
+.ad-recent-row:hover {
+  background: var(--hp-surface-active, #f6f9ff);
+}
+
+.ad-recent-row > * {
+  min-width: 0;
+}
+
+.ad-recent-row__order,
+.ad-recent-row__customer,
+.ad-recent-row__time {
+  display: grid;
+  gap: 2px;
+}
+
+.ad-recent-row__order strong {
+  font-family: var(--font-family);
+  font-size: 12.5px;
+  font-weight: 800;
+  color: var(--hp-brand-deep, #1c3691);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.ad-recent-row__customer strong {
+  font-size: 13px;
+  font-weight: 750;
+  color: var(--hp-ink, #111827);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.ad-recent-row__order small,
+.ad-recent-row__customer small,
+.ad-recent-row__time small {
+  font-size: 11.5px;
+  color: var(--hp-muted, #64748b);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.ad-recent-row__total {
+  font-family: var(--font-family);
+  font-size: 13.5px;
+  font-weight: 800;
+  color: var(--hp-ink, #111827);
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+
+.ad-recent-row__time span {
+  font-size: 12.5px;
+  font-weight: 700;
+  color: var(--hp-ink-2, #374151);
+  font-variant-numeric: tabular-nums;
+}
+

@@ -1,0 +1,253 @@
+/* ==========================================================================
+   SHOP FRAME — OUTER COBALT APP SHELL + FLOATING ROUNDED SHEET + MORPH PILL
+   ========================================================================== */
+.shop-dashboard {
+  background: linear-gradient(165deg, #1f41b5 0%, #1c3898 55%, #162c7c 100%);
+  color: var(--hp-ink);
+  padding: 12px 12px 12px 0;
+}
+
+.shop-sidebar {
+  background: transparent;
+  border-right: 0;
+  box-shadow: none;
+  padding: 18px 14px 18px 14px;
+  transition:
+    width 0.28s cubic-bezier(0.22, 1, 0.36, 1),
+    padding 0.28s cubic-bezier(0.22, 1, 0.36, 1),
+    transform 0.24s ease;
+}
+
+.shop-menu-button {
+  width: 36px;
+  height: 36px;
+  border-radius: 10px;
+  transition:
+    background-color 0.18s ease,
+    color 0.18s ease,
+    transform 0.14s ease;
+}
+
+.shop-menu-button:hover {
+  background: var(--hp-bg);
+  color: var(--hp-brand);
+}
+
+.shop-main {
+  min-height: calc(100vh - 24px);
+  width: calc(100% - 248px);
+  margin-left: 248px;
+  border-radius: 22px;
+  background: var(--hp-bg);
+  box-shadow:
+    0 20px 54px -12px rgba(8, 18, 56, 0.32),
+    0 0 0 1px rgba(255, 255, 255, 0.16);
+  transition:
+    width 0.28s cubic-bezier(0.22, 1, 0.36, 1),
+    margin-left 0.28s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+@media (min-width: 761px) {
+  .shop-dashboard.is-collapsed .shop-sidebar {
+    width: 74px;
+    padding: 18px 11px 18px;
+  }
+  .shop-dashboard.is-collapsed .shop-main {
+    width: calc(100% - 74px);
+    margin-left: 74px;
+  }
+  .shop-dashboard.is-collapsed .shop-brand {
+    justify-content: center;
+    padding: 0;
+  }
+  .shop-dashboard.is-collapsed .shop-brand strong,
+  .shop-dashboard.is-collapsed .shop-nav__label,
+  .shop-dashboard.is-collapsed .shop-nav__text {
+    display: none;
+  }
+  .shop-dashboard.is-collapsed .shop-nav-group + .shop-nav-group {
+    margin-top: 8px;
+    padding-top: 8px;
+    border-top: 1px solid rgba(255, 255, 255, 0.14);
+  }
+  .shop-dashboard.is-collapsed .shop-nav__link {
+    width: 100%;
+    justify-content: center;
+    padding: 0;
+  }
+}
+
+@media (max-width: 760px) {
+  .shop-dashboard {
+    padding: 0;
+    background: var(--hp-bg);
+  }
+  .shop-sidebar {
+    background: linear-gradient(175deg, #1d399c 0%, #1c3691 58%, #162c78 100%);
+    box-shadow: 6px 0 28px rgba(15, 23, 42, 0.22);
+  }
+  .shop-main {
+    width: 100%;
+    min-height: 100vh;
+    margin-left: 0;
+    border-radius: 0;
+    box-shadow: none;
+  }
+  .shop-topbar {
+    border-radius: 0 !important;
+  }
+}
+
+.shop-brand img {
+  border-radius: 9px;
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.45),
+    0 4px 12px rgba(0, 0, 0, 0.18);
+}
+
+.shop-nav {
+  position: relative;
+}
+
+.shop-nav-pill {
+  position: absolute;
+  left: 0;
+  right: 0;
+  border-radius: 12px;
+  background: #ffffff;
+  box-shadow:
+    0 1px 2px rgba(15, 23, 42, 0.08),
+    0 8px 20px -4px rgba(12, 24, 72, 0.28);
+  transition:
+    transform 0.32s cubic-bezier(0.22, 1, 0.36, 1),
+    height 0.25s cubic-bezier(0.22, 1, 0.36, 1),
+    opacity 0.2s ease;
+  pointer-events: none;
+  z-index: 0;
+}
+
+.shop-nav__link {
+  position: relative;
+  z-index: 1;
+  border-radius: 12px;
+  color: rgba(255, 255, 255, 0.78);
+  transition:
+    color 0.2s ease,
+    background-color 0.2s ease;
+}
+
+.shop-nav__link:hover {
+  color: #ffffff;
+  background: rgba(255, 255, 255, 0.1);
+}
+
+.shop-nav__link.is-active {
+  color: var(--hp-brand-deep);
+  background: transparent;
+}
+
+/* Fallback if JS pill hasn't measured yet */
+.shop-nav:not(.has-pill) .shop-nav__link.is-active {
+  background: #ffffff;
+  box-shadow: 0 6px 16px rgba(12, 24, 72, 0.22);
+}
+
+.shop-sidebar__bottom .shop-nav__link:hover {
+  color: #ffffff;
+  background: rgba(255, 255, 255, 0.12);
+}
+
+.shop-topbar {
+  position: sticky;
+  top: 0;
+  border-radius: 22px 22px 0 0;
+  background: rgba(255, 255, 255, 0.9);
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
+  border-bottom: 1px solid var(--hp-border);
+}
+
+.shop-global-search {
+  border-radius: 10px;
+  border: 1px solid var(--hp-border);
+  background: var(--hp-bg);
+  transition:
+    border-color 0.2s ease,
+    background-color 0.2s ease,
+    box-shadow 0.2s ease;
+}
+
+.shop-global-search:focus-within {
+  background: #ffffff;
+  border-color: var(--hp-brand);
+  box-shadow: 0 0 0 3px rgba(36, 69, 181, 0.1);
+}
+
+.shop-avatar {
+  background: var(
+    --avatar-bg,
+    linear-gradient(155deg, #2b52d6 0%, #1c3691 100%)
+  ) !important;
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.38),
+    0 4px 12px var(--avatar-shadow, rgba(28, 54, 145, 0.26));
+  letter-spacing: -0.3px;
+  transition:
+    transform 0.18s cubic-bezier(0.22, 1, 0.36, 1),
+    box-shadow 0.2s ease;
+}
+
+.shop-avatar:hover {
+  transform: translateY(-1px) scale(1.05);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.42),
+    0 7px 18px var(--avatar-shadow, rgba(28, 54, 145, 0.34));
+}
+
+.shop-topbar__right > .shop-auth-btn {
+  height: 36px;
+  padding: 0 14px;
+  border-radius: 10px;
+  font-size: 12.5px;
+  font-weight: 700;
+  gap: 6px;
+  white-space: nowrap;
+}
+
+.shop-topbar__right > .shop-auth-btn--ghost {
+  border: 1px solid var(--hp-border);
+  background: #ffffff;
+  color: var(--hp-ink-2);
+}
+
+.shop-topbar__right > .shop-auth-btn--ghost:hover {
+  border-color: var(--hp-border-strong);
+  color: var(--hp-brand);
+  background: var(--hp-surface-active);
+}
+
+.shop-topbar__right > .shop-auth-btn--primary {
+  border: 0;
+  color: #ffffff;
+  background: linear-gradient(110deg, #2445b5 0%, #1c3691 100%);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.22),
+    0 6px 14px -4px rgba(36, 69, 181, 0.36);
+}
+
+.shop-topbar__right > .shop-auth-btn--primary:hover {
+  background: linear-gradient(110deg, #1f3fa8 0%, #162c78 100%);
+  transform: translateY(-1px);
+  box-shadow: 0 8px 18px -4px rgba(36, 69, 181, 0.44);
+}
+
+@media (max-width: 520px) {
+  .shop-topbar__right > .shop-auth-btn--ghost {
+    display: none;
+  }
+  .shop-topbar__right > .shop-auth-btn--primary {
+    padding: 0 11px;
+    font-size: 12px;
+  }
+}
+

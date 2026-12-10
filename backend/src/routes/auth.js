@@ -2,7 +2,7 @@ import express from 'express';
 import bcrypt from 'bcryptjs';
 import jwt from 'jsonwebtoken';
 import { body } from 'express-validator';
-import { env } from '../config.js';
+import { env, sequelize } from '../config.js';
 import { Cart, RefreshToken, User } from '../models.js';
 import { authenticate, validate } from '../middleware.js';
 import {
@@ -12,42 +12,55 @@ import {
 
 const router = express.Router();
 
-const authResponse = async (res, user, message) => {
-  const accessToken = signAccessToken(user);
-  const refreshToken = signRefreshToken(user);
-  await RefreshToken.create({
-    userId: user.id,
-    tokenHash: hashToken(refreshToken),
-    expiresAt: new Date(Date.now() + decodeDurationMs(env.jwtRefreshExpiresIn)),
-  });
-  setRefreshCookie(res, refreshToken);
-  return success(res, { user: safeUser(user), accessToken }, message);
+const rotateSession = async (user, record, transaction) => {
+  const refreshToken = signRefreshToken(user, record.id);
+  record.tokenHash = hashToken(refreshToken);
+  record.expiresAt = new Date(Date.now() + decodeDurationMs(env.jwtRefreshExpiresIn));
+  await record.save({ transaction });
+  return { user, refreshToken, accessToken: signAccessToken(user, record.id, record.tokenHash) };
 };
-
+const createSession = async (user, transaction) => {
+  const record = await RefreshToken.create({
+    userId: user.id, tokenHash: hashToken(signRefreshToken(user)),
+    expiresAt: new Date(Date.now() + decodeDurationMs(env.jwtRefreshExpiresIn)),
+  }, { transaction });
+  return rotateSession(user, record, transaction);
+};
+const sendSession = (res, session, message) => {
+  res.set('Cache-Control', 'no-store');
+  setRefreshCookie(res, session.refreshToken);
+  return success(res, { user: safeUser(session.user), accessToken: session.accessToken }, message);
+};
 router.post('/register', [
   body('fullName').trim().isLength({ min: 2, max: 120 }).withMessage('Họ tên phải có ít nhất 2 ký tự.'),
   body('email').isEmail().normalizeEmail().withMessage('Email không hợp lệ.'),
   body('phone').optional({ checkFalsy: true }).trim().isLength({ min: 8, max: 30 }).withMessage('Số điện thoại không hợp lệ.'),
-  body('password').isLength({ min: 8, max: 72 }).withMessage('Mật khẩu phải có ít nhất 8 ký tự.'),
+  body('password').isString().isLength({ min: 8, max: 72 }).withMessage('Mật khẩu phải có ít nhất 8 ký tự.'),
 ], validate, asyncHandler(async (req, res) => {
   const { fullName, email, phone, password } = req.body;
+  if (typeof password !== 'string' || Buffer.byteLength(password) > 72) throw new AppError('Mật khẩu vượt quá giới hạn cho phép.', 422);
   const exists = await User.findOne({ where: { email } });
   if (exists) throw new AppError('Email này đã được sử dụng.', 409);
-  const user = await User.create({ fullName, email, phone, passwordHash: await bcrypt.hash(password, 12), role: 'customer' });
-  await Cart.create({ userId: user.id });
-  return authResponse(res, user, 'Đăng ký tài khoản thành công.');
+  const passwordHash = await bcrypt.hash(password, 12);
+  const session = await sequelize.transaction(async transaction => {
+    const user = await User.create({ fullName, email, phone, passwordHash, role: 'customer' }, { transaction });
+    await Cart.create({ userId: user.id }, { transaction });
+    return createSession(user, transaction);
+  });
+  return sendSession(res, session, 'Đăng ký tài khoản thành công.');
 }));
 
 router.post('/login', [
   body('email').isEmail().normalizeEmail().withMessage('Email không hợp lệ.'),
-  body('password').notEmpty().withMessage('Vui lòng nhập mật khẩu.'),
+  body('password').isString().notEmpty().withMessage('Vui lòng nhập mật khẩu.'),
 ], validate, asyncHandler(async (req, res) => {
-  const user = await User.findOne({ where: { email: req.body.email } });
-  if (!user || !(await bcrypt.compare(req.body.password, user.passwordHash))) {
-    throw new AppError('Email hoặc mật khẩu không chính xác.', 401);
-  }
-  if (user.status !== 'active') throw new AppError('Tài khoản đã bị khóa.', 403);
-  return authResponse(res, user, 'Đăng nhập thành công.');
+  const session = await sequelize.transaction(async transaction => {
+    const user = await User.findOne({ where: { email: req.body.email }, transaction, lock: transaction.LOCK.UPDATE });
+    if (!user || !(await bcrypt.compare(req.body.password, user.passwordHash))) throw new AppError('Email hoặc mật khẩu không chính xác.', 401);
+    if (user.status !== 'active') throw new AppError('Tài khoản đã bị khóa.', 403);
+    return createSession(user, transaction);
+  });
+  return sendSession(res, session, 'Đăng nhập thành công.');
 }));
 
 router.post('/refresh', asyncHandler(async (req, res) => {
@@ -60,21 +73,28 @@ router.post('/refresh', asyncHandler(async (req, res) => {
     clearRefreshCookie(res);
     throw new AppError('Phiên đăng nhập đã hết hạn.', 401);
   }
-  const record = await RefreshToken.findOne({ where: { tokenHash: hashToken(token), revokedAt: null } });
-  if (!record || record.expiresAt < new Date()) {
-    clearRefreshCookie(res);
-    throw new AppError('Phiên đăng nhập không còn hiệu lực.', 401);
-  }
-  const user = await User.findByPk(payload.sub);
-  if (!user || user.status !== 'active') throw new AppError('Tài khoản không khả dụng.', 401);
-  record.revokedAt = new Date();
-  await record.save();
-  return authResponse(res, user, 'Làm mới phiên đăng nhập thành công.');
+  if (payload.type !== 'refresh') throw new AppError('Phiên đăng nhập không hợp lệ.', 401);
+  const session = await sequelize.transaction(async transaction => {
+    // Lock the user before the session, consistently with password changes.
+    const user = await User.findByPk(payload.sub, { transaction, lock: transaction.LOCK.UPDATE });
+    if (!user || user.status !== 'active') throw new AppError('Tài khoản không khả dụng.', 401);
+    const record = await RefreshToken.findOne({ where: { tokenHash: hashToken(token), userId: user.id, revokedAt: null }, transaction, lock: transaction.LOCK.UPDATE });
+    if (!record || record.expiresAt < new Date()) throw new AppError('Phiên đăng nhập không còn hiệu lực.', 401);
+    return rotateSession(user, record, transaction);
+  });
+  return sendSession(res, session, 'Làm mới phiên đăng nhập thành công.');
 }));
 
 router.post('/logout', asyncHandler(async (req, res) => {
   const token = req.cookies.hp_refresh;
-  if (token) await RefreshToken.update({ revokedAt: new Date() }, { where: { tokenHash: hashToken(token), revokedAt: null } });
+  if (token) {
+    let payload;
+    try { payload = jwt.verify(token, env.jwtRefreshSecret); } catch { /* invalid cookie */ }
+    if (payload?.type === 'refresh') {
+      const where = payload.sid ? { id: payload.sid, userId: payload.sub, revokedAt: null } : { tokenHash: hashToken(token), revokedAt: null };
+      await RefreshToken.update({ revokedAt: new Date() }, { where });
+    }
+  }
   clearRefreshCookie(res);
   return success(res, null, 'Đã đăng xuất.');
 }));
@@ -92,13 +112,17 @@ router.put('/profile', authenticate, [
 }));
 
 router.put('/change-password', authenticate, [
-  body('currentPassword').notEmpty().withMessage('Vui lòng nhập mật khẩu hiện tại.'),
-  body('newPassword').isLength({ min: 8, max: 72 }).withMessage('Mật khẩu mới phải có ít nhất 8 ký tự.'),
+  body('currentPassword').isString().notEmpty().withMessage('Vui lòng nhập mật khẩu hiện tại.'),
+  body('newPassword').isString().isLength({ min: 8, max: 72 }).withMessage('Mật khẩu mới phải có ít nhất 8 ký tự.'),
 ], validate, asyncHandler(async (req, res) => {
-  if (!(await bcrypt.compare(req.body.currentPassword, req.user.passwordHash))) throw new AppError('Mật khẩu hiện tại không chính xác.', 422);
-  req.user.passwordHash = await bcrypt.hash(req.body.newPassword, 12);
-  await req.user.save();
-  await RefreshToken.update({ revokedAt: new Date() }, { where: { userId: req.user.id, revokedAt: null } });
+  if (typeof req.body.newPassword !== 'string' || Buffer.byteLength(req.body.newPassword) > 72) throw new AppError('Mật khẩu vượt quá giới hạn cho phép.', 422);
+  await sequelize.transaction(async transaction => {
+    const user = await User.findByPk(req.user.id, { transaction, lock: transaction.LOCK.UPDATE });
+    if (!(await bcrypt.compare(req.body.currentPassword, user.passwordHash))) throw new AppError('Mật khẩu hiện tại không chính xác.', 422);
+    user.passwordHash = await bcrypt.hash(req.body.newPassword, 12);
+    await user.save({ transaction });
+    await RefreshToken.update({ revokedAt: new Date() }, { where: { userId: user.id, revokedAt: null }, transaction });
+  });
   clearRefreshCookie(res);
   return success(res, null, 'Đổi mật khẩu thành công. Vui lòng đăng nhập lại.');
 }));

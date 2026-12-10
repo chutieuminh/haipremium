@@ -10,11 +10,12 @@ import authRoutes from './routes/auth.js';
 import publicRoutes from './routes/public.js';
 import userRoutes from './routes/user.js';
 import adminRoutes from './routes/admin.js';
+import notificationRoutes from './routes/notifications.js';
 import { errorHandler, notFound } from './middleware.js';
 import { success } from './utils.js';
 
 const app = express();
-app.set('trust proxy', 1);
+app.set('trust proxy', process.env.TRUST_PROXY === '1' ? 1 : false);
 app.disable('x-powered-by');
 
 const allowedOrigins = env.frontendUrl.split(',').map((item) => item.trim()).filter(Boolean);
@@ -27,7 +28,7 @@ app.use(helmet({ crossOriginResourcePolicy: { policy: 'cross-origin' } }));
 app.use(cors({
   origin(origin, callback) {
     if (!origin || allowedOrigins.includes(origin) || isDevOrigin(origin)) return callback(null, true);
-    return callback(new Error('Nguồn truy cập không được phép bởi CORS.'));
+    const error = new Error('Nguồn truy cập không được phép bởi CORS.'); error.status = 403; return callback(error);
   },
   credentials: true,
 }));
@@ -48,7 +49,7 @@ app.use((req, _res, next) => {
   next();
 });
 
-for (const folder of ['products', 'banners', 'avatars', 'settings']) {
+for (const folder of ['products', 'avatars', 'settings']) {
   const directory = path.join(env.uploadDir, folder);
   fs.mkdirSync(directory, { recursive: true });
   app.use(`/uploads/${folder}`, express.static(directory, { fallthrough: false, maxAge: env.nodeEnv === 'production' ? '7d' : 0 }));
@@ -65,8 +66,9 @@ const authLimiter = rateLimit({
 });
 app.use('/api/v1/auth', authLimiter, authRoutes);
 app.use('/api/v1', publicRoutes);
-app.use('/api/v1', userRoutes);
 app.use('/api/v1/admin', adminRoutes);
+app.use('/api/v1/notifications', notificationRoutes);
+app.use('/api/v1', userRoutes);
 
 app.use(notFound);
 app.use(errorHandler);

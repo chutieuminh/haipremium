@@ -7,7 +7,7 @@
     "dev": "concurrently -n BACKEND,FRONTEND -c blue,green \"npm run dev --prefix backend\" \"npm run dev --prefix frontend\"",
     "build": "npm run build --prefix frontend",
     "start": "npm run start --prefix backend",
-    "verify": "npm run build --prefix frontend"
+    "verify": "npm --prefix backend test && npm --prefix frontend run lint && npm --prefix frontend test && npm run build"
   },
   "devDependencies": {
     "concurrently": "^9.1.2"

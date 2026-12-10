@@ -1,0 +1,177 @@
+/* ==========================================================================
+   Hải Premium — Crisp Light Minimal 3D (Stripe / Apple Precision)
+   Subtle 3D depth, macOS glass app tiles, 1px hairline spotlight, tactile press.
+   ========================================================================== */
+
+:root {
+  --hp-bg: #f5f7fb;
+  --hp-bg-subtle: #eef2f8;
+  --hp-surface: #ffffff;
+  --hp-surface-active: #f6f9ff;
+  --hp-border: #e2e8f2;
+  --hp-border-strong: #c8d5ea;
+  --hp-ink: #111827;
+  --hp-ink-2: #374151;
+  --hp-muted: #64748b;
+  --hp-brand: #2445b5;
+  --hp-brand-deep: #1c3691;
+  --hp-brand-hover: #1d399c;
+  --hp-brand-soft: #edf2ff;
+  --hp-hairline: rgba(36, 69, 181, 0.3);
+  --hp-success: #0f9f6e;
+  --hp-success-soft: #ecfdf5;
+  --hp-warning: #d97706;
+  --hp-shadow-card:
+    0 1px 2px rgba(15, 23, 42, 0.04), 0 4px 12px rgba(15, 23, 42, 0.04);
+  --hp-shadow-hover:
+    0 2px 4px rgba(15, 23, 42, 0.04), 0 12px 28px -6px rgba(15, 23, 42, 0.1),
+    0 4px 10px -2px rgba(36, 69, 181, 0.08);
+  --hp-shadow-selected:
+    0 0 0 1.5px #2445b5, 0 10px 24px -8px rgba(36, 69, 181, 0.18);
+}
+
+/* ---------- Core Tactile 3D Utility ---------- */
+.tactile-3d {
+  position: relative;
+  transform-style: preserve-3d;
+  transition:
+    transform 0.14s ease-out,
+    box-shadow 0.24s ease,
+    border-color 0.2s ease,
+    background-color 0.2s ease;
+}
+
+.tactile-3d.is-resting {
+  transition:
+    transform 0.42s cubic-bezier(0.22, 1, 0.36, 1),
+    box-shadow 0.24s ease,
+    border-color 0.2s ease,
+    background-color 0.2s ease;
+}
+
+/* 1px Hairline Border Spotlight tracking cursor */
+.tactile-3d::before {
+  content: "";
+  position: absolute;
+  inset: -1px;
+  border-radius: inherit;
+  padding: 1px;
+  background: radial-gradient(
+    190px circle at var(--mx, 50%) var(--my, 50%),
+    var(--hp-hairline),
+    transparent 72%
+  );
+  -webkit-mask:
+    linear-gradient(#fff 0 0) content-box,
+    linear-gradient(#fff 0 0);
+  -webkit-mask-composite: xor;
+  mask-composite: exclude;
+  opacity: 0;
+  transition: opacity 0.22s ease;
+  pointer-events: none;
+  z-index: 2;
+}
+
+.tactile-3d:hover::before {
+  opacity: 1;
+}
+
+.tactile-3d:active:not(:disabled):not([aria-disabled="true"]) {
+  transform: perspective(1000px) scale(0.985) !important;
+}
+
+/* Tactile Pressable Buttons */
+.pressable,
+.shop-checkout,
+.shop-quantity button,
+.button {
+  transition:
+    transform 0.14s cubic-bezier(0.22, 1, 0.36, 1),
+    background-color 0.2s ease,
+    border-color 0.2s ease,
+    box-shadow 0.2s ease,
+    color 0.2s ease,
+    opacity 0.2s ease;
+}
+
+.pressable:active:not(:disabled),
+.shop-checkout:active:not(.is-disabled),
+.shop-quantity button:active:not(:disabled),
+.button:active:not(:disabled) {
+  transform: scale(0.97);
+}
+
+/* ---------- Animations ---------- */
+@keyframes hpDepthEnter {
+  0% {
+    opacity: 0;
+    transform: perspective(900px) translateY(8px) scale(0.982);
+    filter: blur(2px);
+  }
+  100% {
+    opacity: 1;
+    transform: none;
+    filter: none;
+  }
+}
+
+.hp-depth-enter {
+  animation: hpDepthEnter 0.24s cubic-bezier(0.22, 1, 0.36, 1) backwards;
+}
+
+@keyframes hpRouteEnter {
+  0% {
+    opacity: 0;
+    transform: translateY(6px) scale(0.992);
+  }
+  100% {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+.hp-route-enter {
+  animation: hpRouteEnter 0.24s cubic-bezier(0.22, 1, 0.36, 1) backwards;
+}
+
+@keyframes hpStockPulse {
+  0%,
+  100% {
+    opacity: 1;
+    transform: scale(1);
+  }
+  50% {
+    opacity: 0.5;
+    transform: scale(0.84);
+  }
+}
+
+.hp-stock-dot {
+  width: 7px;
+  height: 7px;
+  border-radius: 999px;
+  display: inline-block;
+  flex: 0 0 auto;
+  background: var(--hp-success);
+  animation: hpStockPulse 2.4s ease-in-out infinite;
+}
+
+.hp-stock-dot--low {
+  background: var(--hp-warning);
+}
+
+@keyframes hpReceiptSlide {
+  0% {
+    opacity: 0;
+    transform: translateY(-6px) scale(0.985);
+  }
+  100% {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+}
+
+.hp-receipt-enter {
+  animation: hpReceiptSlide 0.22s cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+

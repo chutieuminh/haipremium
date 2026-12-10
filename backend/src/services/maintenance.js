@@ -1,0 +1,39 @@
+import { Op } from 'sequelize';
+import { sequelize } from '../config.js';
+import { Order, RefreshToken } from '../models.js';
+import { transitionOrder } from './orders.js';
+
+export const reservationHours = () => {
+  const hours = Number(process.env.ORDER_RESERVATION_HOURS ?? 24);
+  return Number.isFinite(hours) && hours >= 1 && hours <= 720 ? hours : 24;
+};
+export async function expireReservations(now = new Date()) {
+  const cutoff = new Date(now.getTime() - reservationHours() * 3600000);
+  const candidates = await Order.findAll({ attributes: ['id'], where: {
+    orderStatus: 'pending', orderCode: { [Op.like]: 'HPQ%' }, createdAt: { [Op.lte]: cutoff }
+  }, order: [['createdAt','ASC']], limit: 100 });
+  let expired = 0;
+  for (const { id } of candidates) {
+    await sequelize.transaction(async transaction => {
+      const order = await Order.findByPk(id, { transaction, lock: transaction.LOCK.UPDATE });
+      if (!order || order.orderStatus !== 'pending' || !order.orderCode.startsWith('HPQ') || new Date(order.createdAt) > cutoff) return;
+      await transitionOrder(order, 'cancelled', transaction);
+      expired++;
+    });
+  }
+  return expired;
+}
+export const startMaintenance = () => {
+  let running = false;
+  const run = async () => {
+    if (running) return;
+    running = true;
+    try {
+      await expireReservations();
+      await RefreshToken.destroy({ where: { expiresAt: { [Op.lt]: new Date(Date.now() - 7 * 86400000) } }, limit: 1000 });
+    } catch (error) { console.error('Maintenance failed:', error.name); }
+    finally { running = false; }
+  };
+  const timer = setInterval(run, 60000); timer.unref();
+  return () => clearInterval(timer);
+};

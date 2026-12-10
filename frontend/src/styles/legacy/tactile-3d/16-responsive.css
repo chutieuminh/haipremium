@@ -1,0 +1,59 @@
+/* ==========================================================================
+   RESPONSIVE & REDUCED MOTION
+   ========================================================================== */
+@media (max-width: 760px) {
+  .shop-topbar__right > .shop-admin-pill span,
+  .shop-topbar__right > .shop-account-pill span {
+    display: none;
+  }
+  .shop-topbar__right > .shop-admin-pill,
+  .shop-topbar__right > .shop-account-pill {
+    width: 36px;
+    height: 36px !important;
+    padding: 0 !important;
+    justify-content: center;
+  }
+  .shop-topbar__right .hp-notifications__bell {
+    width: 36px !important;
+    height: 36px !important;
+  }
+  .shop-package {
+    min-height: 204px;
+    padding: 13px 11px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .tactile-3d,
+  .hp-depth-enter,
+  .hp-route-enter,
+  .hp-receipt-enter,
+  .hp-stock-dot,
+  .shop-nav-pill,
+  .auth-tabs__pill,
+  .auth-3d-orb,
+  .auth-pass-card,
+  .auth-pass-pill,
+  .auth-flip-card,
+  .auth-flip-scene,
+  .auth-modal-backdrop,
+  .auth-modal-dialog,
+  .co-check-ring__circle,
+  .co-check-ring__tick,
+  .co-timeline li.is-active .co-timeline__dot,
+  .cw-menu,
+  .cw-menu__pill,
+  .cw-menu__item,
+  .cw-menu__icon,
+  .cw-launcher,
+  .cw-launcher__pulse,
+  .cw-launcher__shine::before,
+  .cw-launcher__icon-stage {
+    animation: none !important;
+    transition: none !important;
+  }
+  .tactile-3d:hover,
+  .tactile-3d:active {
+    transform: none !important;
+  }
+}

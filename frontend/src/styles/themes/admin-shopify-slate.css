@@ -1,0 +1,510 @@
+/* ==========================================================================
+   HẢI PREMIUM — ADMIN CONSOLE: SHOPIFY NEUTRAL SLATE (HIGH-READABILITY FLAT)
+   100% Solid Flat Color System (0% Gradients) — Strictly scoped to /admin.
+   User Storefront uses html.hp-user-theme and remains 100% untouched.
+   ========================================================================== */
+
+html.hp-admin-theme {
+  color-scheme: light;
+
+  /* Core Base & Shared Tokens overridden ONLY on /admin */
+  --primary: #1f2328;
+  --primary-dark: #111317;
+  --primary-soft: #eceef2;
+  --ink: #181a1f;
+  --muted: #6b7280;
+  --line: #dcdfe5;
+  --surface: #ffffff;
+  --surface-alt: #f3f4f6;
+  --success: #117a4b;
+  --danger: #c81e1e;
+  --warning: #b45309;
+
+  --hp-bg: #f3f4f6;
+  --hp-bg-subtle: #eceef2;
+  --hp-surface: #ffffff;
+  --hp-surface-active: #f7f8fa;
+  --hp-border: #dcdfe5;
+  --hp-border-strong: #c2c7d0;
+  --hp-ink: #181a1f;
+  --hp-ink-2: #4b525e;
+  --hp-muted: #6b7280;
+  --hp-brand: #1f2328;
+  --hp-brand-deep: #111317;
+  --hp-brand-hover: #323840;
+  --hp-brand-soft: #eceef2;
+  --hp-hairline: rgba(31, 35, 40, 0.16);
+  --hp-success: #117a4b;
+  --hp-success-soft: #e7f6ee;
+  --hp-warning: #b45309;
+  --hp-shadow-card:
+    0 1px 2px rgba(24, 26, 31, 0.04),
+    0 3px 10px rgba(24, 26, 31, 0.03);
+  --hp-shadow-hover:
+    0 2px 6px rgba(24, 26, 31, 0.06),
+    0 10px 22px -8px rgba(24, 26, 31, 0.1);
+  --hp-shadow-selected:
+    0 0 0 1.5px #1f2328,
+    0 8px 18px -8px rgba(24, 26, 31, 0.16);
+
+  /* Dedicated Shopify Neutral Slate Tokens */
+  --adm-sidebar: #ebecef;
+  --adm-sidebar-border: #d6d9df;
+  --adm-canvas: #f3f4f6;
+  --adm-surface: #ffffff;
+  --adm-subtle: #f7f8fa;
+  --adm-border: #dcdfe5;
+  --adm-border-strong: #c2c7d0;
+  --adm-ink: #181a1f;
+  --adm-ink-2: #4b525e;
+  --adm-muted: #6b7280;
+  --adm-accent: #1f2328;
+  --adm-accent-hover: #323840;
+  --adm-accent-tint: #eceef2;
+  --adm-bar-soft: #d6dbe3;
+  --adm-bar-peak: #1f2328;
+  --adm-ok-bg: #e7f6ee;
+  --adm-ok-text: #117a4b;
+  --adm-warn-bg: #fef5e6;
+  --adm-warn-text: #b45309;
+  --adm-err-bg: #fdecec;
+  --adm-err-text: #c81e1e;
+}
+
+html.hp-admin-theme body {
+  background: var(--adm-canvas);
+  color: var(--adm-ink);
+}
+
+html.hp-admin-theme button:focus-visible,
+html.hp-admin-theme a:focus-visible,
+html.hp-admin-theme input:focus-visible,
+html.hp-admin-theme select:focus-visible,
+html.hp-admin-theme textarea:focus-visible {
+  outline: 2px solid var(--adm-accent);
+  outline-offset: 2px;
+}
+
+/* ==========================================================================
+   1. REMOVE ALL GRADIENTS & OVERLAYS ON ADMIN
+   ========================================================================== */
+html.hp-admin-theme .tactile-3d::before,
+html.hp-admin-theme .admin-dashboard-intro::before {
+  display: none !important;
+  background: none !important;
+  background-image: none !important;
+  mask-image: none !important;
+  -webkit-mask-image: none !important;
+}
+
+/* ==========================================================================
+   2. SHELL, NEUTRAL SLATE SIDEBAR & CRISP TOPBAR
+   ========================================================================== */
+html.hp-admin-theme .admin-shell,
+html.hp-admin-theme .admin-main {
+  background: var(--adm-canvas) !important;
+  color: var(--adm-ink) !important;
+}
+
+html.hp-admin-theme .admin-sidebar {
+  background: var(--adm-sidebar) !important;
+  background-image: none !important;
+  border-right: 1px solid var(--adm-sidebar-border) !important;
+  box-shadow: none !important;
+  color: var(--adm-ink) !important;
+}
+
+html.hp-admin-theme .admin-sidebar__brand {
+  border-bottom-color: var(--adm-sidebar-border) !important;
+}
+
+html.hp-admin-theme .admin-sidebar__brand .brand__mark-wrap {
+  background: #ffffff !important;
+  border: 1px solid var(--adm-sidebar-border) !important;
+  box-shadow: none !important;
+}
+
+html.hp-admin-theme .admin-sidebar__brand .brand__copy strong {
+  color: var(--adm-ink) !important;
+}
+
+html.hp-admin-theme .admin-sidebar__brand > .admin-console-badge,
+html.hp-admin-theme .admin-sidebar__brand > span {
+  background: #ffffff !important;
+  border: 1px solid var(--adm-border-strong) !important;
+  color: var(--adm-ink) !important;
+}
+
+html.hp-admin-theme .admin-sidebar nav > small {
+  color: var(--adm-muted) !important;
+}
+
+html.hp-admin-theme .admin-sidebar nav button {
+  color: #3b4049 !important;
+}
+
+html.hp-admin-theme .admin-sidebar nav button svg {
+  color: #5b6270 !important;
+}
+
+html.hp-admin-theme .admin-sidebar nav button:hover {
+  background: #dfe2e7 !important;
+  color: #111317 !important;
+}
+
+html.hp-admin-theme .admin-sidebar nav button.active {
+  background: transparent !important;
+  background-image: none !important;
+  color: #111317 !important;
+  font-weight: 750;
+}
+
+html.hp-admin-theme .admin-sidebar nav button.active svg {
+  color: #111317 !important;
+}
+
+html.hp-admin-theme .admin-nav-pill,
+html.hp-admin-theme .admin-sidebar nav:not(.has-pill) button.active {
+  background: #ffffff !important;
+  background-image: none !important;
+  border: 1px solid var(--adm-sidebar-border) !important;
+  box-shadow:
+    inset 3px 0 0 var(--adm-accent),
+    0 2px 6px rgba(24, 26, 31, 0.06) !important;
+}
+
+@keyframes adminPendingPop {
+  0% {
+    transform: scale(0.55);
+    opacity: 0;
+  }
+  65% {
+    transform: scale(1.16);
+    opacity: 1;
+  }
+  100% {
+    transform: scale(1);
+    opacity: 1;
+  }
+}
+
+@keyframes adminPendingBreathe {
+  0%,
+  72%,
+  100% {
+    transform: scale(1);
+  }
+  82% {
+    transform: scale(1.1);
+  }
+  90% {
+    transform: scale(0.97);
+  }
+}
+
+@keyframes adminPendingRing {
+  0% {
+    transform: scale(1);
+    opacity: 0.65;
+  }
+  75%,
+  100% {
+    transform: scale(1.85);
+    opacity: 0;
+  }
+}
+
+html.hp-admin-theme .admin-sidebar nav button b,
+html.hp-admin-theme .admin-sidebar nav button b.admin-pending-badge {
+  position: relative;
+  overflow: visible;
+  background: #dc2626 !important;
+  color: #ffffff !important;
+  font-variant-numeric: tabular-nums;
+  box-shadow: 0 2px 6px rgba(220, 38, 38, 0.34);
+  animation:
+    adminPendingPop 0.36s cubic-bezier(0.22, 1, 0.36, 1) both,
+    adminPendingBreathe 2.4s ease-in-out 0.4s infinite;
+  transition:
+    transform 0.2s cubic-bezier(0.22, 1, 0.36, 1),
+    background-color 0.2s ease;
+}
+
+html.hp-admin-theme .admin-sidebar nav button b::after,
+html.hp-admin-theme .admin-sidebar nav button b.admin-pending-badge::after {
+  content: "";
+  position: absolute;
+  inset: -1px;
+  border-radius: 999px;
+  border: 2px solid #dc2626;
+  pointer-events: none;
+  animation: adminPendingRing 2.4s cubic-bezier(0.22, 1, 0.36, 1) infinite;
+}
+
+html.hp-admin-theme .admin-sidebar nav button:hover b.admin-pending-badge {
+  animation: none;
+  transform: scale(1.12);
+  background: #b91c1c !important;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html.hp-admin-theme .admin-sidebar nav button b,
+  html.hp-admin-theme .admin-sidebar nav button b::after {
+    animation: none !important;
+  }
+}
+
+html.hp-admin-theme .admin-sidebar__foot {
+  border-top-color: var(--adm-sidebar-border) !important;
+}
+
+html.hp-admin-theme .admin-sidebar__foot a {
+  color: #3b4049 !important;
+}
+
+html.hp-admin-theme .admin-sidebar__foot a:hover {
+  background: #dfe2e7 !important;
+  color: #111317 !important;
+}
+
+/* Topbar */
+html.hp-admin-theme .admin-header {
+  background: #ffffff !important;
+  border-bottom: 1px solid var(--adm-border) !important;
+  box-shadow: none !important;
+}
+
+html.hp-admin-theme .admin-toggle-btn,
+html.hp-admin-theme .admin-store-link,
+html.hp-admin-theme .admin-refresh-btn,
+html.hp-admin-theme .admin-header__actions > .admin-header__user {
+  background: #ffffff !important;
+  border: 1px solid var(--adm-border-strong) !important;
+  color: var(--adm-ink) !important;
+}
+
+html.hp-admin-theme .admin-toggle-btn:hover,
+html.hp-admin-theme .admin-store-link:hover,
+html.hp-admin-theme .admin-refresh-btn:hover:not(:disabled) {
+  background: var(--adm-subtle) !important;
+  border-color: var(--adm-accent) !important;
+  color: var(--adm-ink) !important;
+}
+
+html.hp-admin-theme .admin-breadcrumb__root,
+html.hp-admin-theme .admin-breadcrumb__root svg {
+  color: var(--adm-muted) !important;
+}
+
+html.hp-admin-theme .admin-breadcrumb strong,
+html.hp-admin-theme .admin-header__user strong,
+html.hp-admin-theme .admin-page-heading h1 {
+  color: var(--adm-ink) !important;
+}
+
+html.hp-admin-theme .admin-count-badge {
+  background: var(--adm-accent-tint) !important;
+  border-color: var(--adm-border-strong) !important;
+  color: var(--adm-ink) !important;
+}
+
+html.hp-admin-theme .admin-skel-line {
+  background: #e5e7eb !important;
+  background-image: none !important;
+}
+
+/* ==========================================================================
+   3. BUTTONS, FILTERS & FORM CONTROLS (CRISP CHARCOAL PRIMARY)
+   ========================================================================== */
+html.hp-admin-theme .button--primary,
+html.hp-admin-theme .admin-panel__head .button--primary,
+html.hp-admin-theme .admin-modal-submit,
+html.hp-admin-theme .admin-crud-modal .admin-modal-submit,
+html.hp-admin-theme .ao-foot-btn--primary,
+html.hp-admin-theme .admin-intro-actions button:first-child {
+  background: var(--adm-accent) !important;
+  background-image: none !important;
+  border: 1px solid var(--adm-accent) !important;
+  color: #ffffff !important;
+  box-shadow: none !important;
+}
+
+html.hp-admin-theme .button--primary:hover:not(:disabled),
+html.hp-admin-theme .admin-panel__head .button--primary:hover,
+html.hp-admin-theme .admin-modal-submit:hover:not(:disabled),
+html.hp-admin-theme .admin-crud-modal .admin-modal-submit:hover:not(:disabled),
+html.hp-admin-theme .ao-foot-btn--primary:hover {
+  background: var(--adm-accent-hover) !important;
+  background-image: none !important;
+  border-color: var(--adm-accent-hover) !important;
+  color: #ffffff !important;
+}
+
+html.hp-admin-theme .ao-foot-btn--deliver {
+  background: #117a4b !important;
+  background-image: none !important;
+  border: 1px solid #117a4b !important;
+  color: #ffffff !important;
+}
+
+html.hp-admin-theme .ao-foot-btn--deliver:hover {
+  background: #0d623c !important;
+  background-image: none !important;
+}
+
+html.hp-admin-theme .ao-foot-btn--danger {
+  background: var(--adm-err-bg) !important;
+  border: 1px solid #f8c9c9 !important;
+  color: var(--adm-err-text) !important;
+}
+
+html.hp-admin-theme .ap-chip-btn.is-active,
+html.hp-admin-theme .ap-toggle-pill.is-active,
+html.hp-admin-theme .admin-console .sp-filter-pills button.is-active {
+  background: var(--adm-accent) !important;
+  border-color: var(--adm-accent) !important;
+  color: #ffffff !important;
+}
+
+html.hp-admin-theme .admin-console .sp-filter-pills button.is-active span {
+  background: rgba(255, 255, 255, 0.2) !important;
+  color: #ffffff !important;
+}
+
+html.hp-admin-theme .admin-search:focus-within,
+html.hp-admin-theme .apk-inline-search:focus-within {
+  border-color: var(--adm-accent) !important;
+  box-shadow: 0 0 0 3px rgba(31, 35, 40, 0.1) !important;
+}
+
+/* ==========================================================================
+   4. DASHBOARD (.ad-*), CHARTS, METERS & CARDS (0% GRADIENT)
+   ========================================================================== */
+html.hp-admin-theme .admin-dashboard-intro {
+  background: var(--adm-accent) !important;
+  background-image: none !important;
+  color: #ffffff !important;
+}
+
+html.hp-admin-theme .ad-quick-bar,
+html.hp-admin-theme .ad-kpi-card,
+html.hp-admin-theme .ad-card,
+html.hp-admin-theme .ad-recent-table,
+html.hp-admin-theme .admin-panel,
+html.hp-admin-theme .ao-table-wrap,
+html.hp-admin-theme .ap-table-wrap,
+html.hp-admin-theme .ap-group,
+html.hp-admin-theme .as-topbar,
+html.hp-admin-theme .as-card,
+html.hp-admin-theme .as-preview {
+  background: #ffffff !important;
+  border-color: var(--adm-border) !important;
+}
+
+html.hp-admin-theme .ad-kpi-card__icon,
+html.hp-admin-theme .ao-kpi-card--sky .ao-kpi-card__icon,
+html.hp-admin-theme .as-card__icon--sky,
+html.hp-admin-theme .admin-stat-grid--overview article:nth-child(4) > span {
+  background: var(--adm-accent-tint) !important;
+  color: var(--adm-accent) !important;
+}
+
+html.hp-admin-theme .ad-kpi-card--amber .ad-kpi-card__icon,
+html.hp-admin-theme .admin-stat-grid--overview article:nth-child(3) > span {
+  background: var(--adm-warn-bg) !important;
+  color: var(--adm-warn-text) !important;
+}
+
+/* Flat Solid Bar Chart */
+html.hp-admin-theme .ad-chart,
+html.hp-admin-theme .bar-chart {
+  background-image: none !important;
+}
+
+html.hp-admin-theme .admin-console .ad-chart__col.has-value .ad-chart__bar,
+html.hp-admin-theme .ad-chart__col.has-value .ad-chart__bar,
+html.hp-admin-theme .bar-chart > div > span {
+  background: var(--adm-bar-peak) !important;
+  background-image: none !important;
+}
+
+html.hp-admin-theme .ad-chart__col.has-value:hover .ad-chart__bar {
+  background: var(--adm-accent-hover) !important;
+  background-image: none !important;
+}
+
+html.hp-admin-theme .ad-completion-card__fill,
+html.hp-admin-theme .admin-completion-meter__fill,
+html.hp-admin-theme .admin-console .as-meter__fill,
+html.hp-admin-theme .as-meter__fill {
+  background: var(--adm-accent) !important;
+  background-image: none !important;
+}
+
+html.hp-admin-theme .admin-product-group__head,
+html.hp-admin-theme .ao-table-head,
+html.hp-admin-theme .ap-table-head,
+html.hp-admin-theme .ad-recent-table thead th {
+  background: var(--adm-subtle) !important;
+  background-image: none !important;
+  border-color: var(--adm-border) !important;
+  color: var(--adm-ink-2) !important;
+}
+
+html.hp-admin-theme .ao-edit-summary {
+  background: var(--adm-subtle) !important;
+  background-image: none !important;
+  border-color: var(--adm-border) !important;
+}
+
+/* ==========================================================================
+   5. CRISP SEMANTIC STATUS BADGES & MISC
+   ========================================================================== */
+html.hp-admin-theme .admin-console .status-badge--completed,
+html.hp-admin-theme .ao-detail-modal .status-badge--completed,
+html.hp-admin-theme .status-badge--completed {
+  background: var(--adm-ok-bg) !important;
+  color: var(--adm-ok-text) !important;
+  border: 1px solid #bfe8d1 !important;
+}
+
+html.hp-admin-theme .admin-console .status-badge--pending,
+html.hp-admin-theme .ao-detail-modal .status-badge--pending,
+html.hp-admin-theme .status-badge--pending {
+  background: var(--adm-warn-bg) !important;
+  color: var(--adm-warn-text) !important;
+  border: 1px solid #f6dca8 !important;
+}
+
+html.hp-admin-theme .admin-console .status-badge--processing,
+html.hp-admin-theme .ao-detail-modal .status-badge--processing,
+html.hp-admin-theme .status-badge--processing {
+  background: var(--adm-accent-tint) !important;
+  color: var(--adm-accent) !important;
+  border: 1px solid var(--adm-border-strong) !important;
+}
+
+html.hp-admin-theme .admin-console .status-badge--cancelled,
+html.hp-admin-theme .ao-detail-modal .status-badge--cancelled,
+html.hp-admin-theme .status-badge--cancelled {
+  background: var(--adm-err-bg) !important;
+  color: var(--adm-err-text) !important;
+  border: 1px solid #f8c9c9 !important;
+}
+
+html.hp-admin-theme .admin-avatar {
+  background: var(--adm-accent) !important;
+  background-image: none !important;
+}
+
+html.hp-admin-theme .sup-preview-card__thumb {
+  background: var(--adm-canvas) !important;
+  background-image: none !important;
+}
+
+html.hp-admin-theme .admin-action-menu__trigger:hover,
+html.hp-admin-theme .ao-quick-btn--view:hover {
+  background: var(--adm-accent-tint) !important;
+  border-color: var(--adm-accent) !important;
+  color: var(--adm-accent) !important;
+}

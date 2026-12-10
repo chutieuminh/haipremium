@@ -1,0 +1,337 @@
+/* Typography normalization */
+body {
+  font-size: 15px;
+  line-height: 1.55;
+}
+p,
+li,
+label,
+input,
+textarea,
+select,
+button {
+  letter-spacing: 0;
+}
+.catalog-search input,
+.admin-search input,
+.form-field input,
+.form-field textarea,
+.form-field select,
+.input-with-icon input {
+  font-size: 14px;
+}
+.button,
+.text-link,
+.link-danger,
+.filter-block label,
+.sort-select,
+.pagination button {
+  font-size: 13px;
+}
+.eyebrow,
+.product-card__badge,
+.product-card__category,
+.rating-row,
+.range-labels,
+.catalog-toolbar p,
+.product-detail-trust span,
+.detail-notes span,
+.contact-widget__head p,
+.contact-widget__item small,
+.contact-widget__note {
+  font-size: 12px;
+}
+.section-heading p,
+.catalog-hero p,
+.product-detail-description,
+.product-tab-content,
+.support-card p,
+.checkout-security,
+.account-panel p,
+.empty-state p {
+  font-size: 14px;
+}
+.product-card__actions .button,
+.product-card__price del,
+.product-card__price > span,
+.admin-panel p,
+.admin-product-list small,
+.admin-top-products small,
+.admin-review-list small,
+.admin-review-list p,
+.admin-review-list blockquote {
+  font-size: 12px;
+}
+.product-card__name,
+.support-card strong,
+.catalog-toolbar h2,
+.filter-block h3,
+.admin-product-list strong,
+.admin-review-list strong {
+  font-size: 15px;
+}
+.product-card__price strong,
+.detail-price strong,
+.checkout-total strong {
+  font-size: 20px;
+}
+.admin-review-list span {
+  font-size: 11px;
+}
+
+/* Product detail readability */
+.product-detail-page .breadcrumb {
+  font-size: 13px;
+}
+.product-detail-page .eyebrow {
+  font-size: 14px;
+}
+.product-detail-page .rating-row,
+.product-detail-page .rating-row span,
+.product-detail-page .rating-row i {
+  font-size: 14px;
+}
+.product-detail-page .package-options button strong {
+  font-size: 14px;
+}
+.product-detail-page .package-options button small,
+.product-detail-page .package-options > button span {
+  font-size: 12px;
+}
+.product-detail-page .package-options button > b,
+.product-detail-page .package-options > button b {
+  font-size: 13px;
+}
+.product-detail-page .button--large {
+  font-size: 17px;
+}
+
+/* Admin readability */
+.admin-shell {
+  grid-template-columns: 280px 1fr;
+}
+.admin-sidebar {
+  width: 280px;
+  padding: 20px 15px;
+}
+.admin-main {
+  grid-column: 2;
+}
+.admin-sidebar .brand__copy strong {
+  font-size: 17px;
+}
+.admin-sidebar__brand > span,
+.admin-sidebar nav > small {
+  font-size: 11px;
+}
+.admin-sidebar nav button,
+.admin-sidebar__foot a,
+.admin-sidebar__foot button {
+  min-height: 48px;
+  border-radius: 12px;
+  padding: 0 14px;
+  gap: 12px;
+  font-size: 14px;
+}
+.admin-sidebar nav button svg {
+  width: 22px;
+  height: 22px;
+}
+.admin-sidebar nav button b {
+  width: 22px;
+  height: 22px;
+  font-size: 12px;
+}
+.admin-header {
+  height: 80px;
+  padding: 0 30px;
+}
+.admin-search {
+  width: min(520px, 42vw);
+  height: 48px;
+  border-radius: 14px;
+  padding-left: 16px;
+}
+.admin-search input {
+  font-size: 16px;
+  padding: 0 12px;
+}
+.admin-header__actions > button {
+  width: 44px;
+  height: 44px;
+  border-radius: 13px;
+}
+.admin-header__actions strong {
+  font-size: 14px;
+}
+.admin-header__actions small {
+  font-size: 12px;
+}
+.admin-content {
+  padding: 34px 30px;
+}
+.admin-page-heading {
+  margin-bottom: 28px;
+}
+.admin-page-heading .eyebrow {
+  font-size: 13px;
+}
+.admin-page-heading h1,
+.admin-page-head h1 {
+  font-size: 36px;
+}
+.admin-page-heading p,
+.admin-page-head p {
+  font-size: 14px;
+}
+.admin-page-heading .button,
+.admin-page-head .button {
+  font-size: 15px;
+  min-height: 48px;
+  padding-inline: 20px;
+}
+.admin-panel {
+  border-radius: 18px;
+  padding: 24px;
+}
+.admin-panel__head {
+  margin-bottom: 22px;
+}
+.admin-panel__head h2,
+.admin-card__head h2 {
+  font-size: 22px;
+}
+.admin-panel__head p,
+.admin-card__head p,
+.admin-panel p {
+  font-size: 14px;
+  line-height: 1.65;
+}
+.admin-panel__head button,
+.admin-card__head button {
+  min-height: 38px;
+  padding: 0 14px;
+  font-size: 13px;
+}
+.admin-stat-grid article strong {
+  font-size: 22px;
+}
+.admin-stat-grid article small,
+.admin-stat-grid article span {
+  font-size: 13px;
+}
+.admin-table-head {
+  min-width: 0;
+  width: 100%;
+  grid-template-columns: minmax(120px, 1fr) minmax(150px, 1.2fr) minmax(
+      96px,
+      0.75fr
+    ) minmax(112px, 0.8fr) minmax(132px, 0.9fr) minmax(58px, 0.45fr);
+  min-height: 58px;
+  font-size: 13px;
+}
+.admin-product-list article,
+.admin-simple-list article,
+.admin-top-products article {
+  min-height: 70px;
+}
+.admin-product-list strong,
+.admin-simple-list strong,
+.admin-top-products strong,
+.admin-review-list strong {
+  font-size: 14px;
+}
+.admin-product-list small,
+.admin-simple-list small,
+.admin-top-products small,
+.admin-review-list small,
+.admin-review-list p,
+.admin-review-list blockquote,
+.support-request-list p,
+.support-request-list blockquote {
+  font-size: 13px;
+  line-height: 1.6;
+}
+.admin-product-list span,
+.admin-simple-list span,
+.admin-simple-list b,
+.admin-review-list span,
+.support-request-list span {
+  font-size: 13px;
+}
+.admin-row-actions button,
+.admin-product-list button,
+.admin-simple-list button,
+.admin-review-list button {
+  min-height: 38px;
+  padding: 0 14px;
+  font-size: 13px;
+  border-radius: 10px;
+}
+.admin-form {
+  gap: 16px;
+}
+.admin-form .form-field span {
+  font-size: 13px;
+  margin-bottom: 8px;
+}
+.admin-form input,
+.admin-form select,
+.admin-form textarea {
+  min-height: 48px;
+  border-radius: 12px;
+  padding: 0 14px;
+  font-size: 15px;
+}
+.admin-form textarea {
+  min-height: 96px;
+  padding-top: 12px;
+}
+.admin-form .check-row {
+  min-height: 36px;
+  font-size: 14px;
+}
+.admin-form .check-row input {
+  width: 18px;
+  height: 18px;
+}
+.admin-product-logo-upload {
+  display: grid;
+  gap: 8px;
+}
+.admin-product-logo-upload img {
+  width: 72px;
+  height: 72px;
+  padding: 6px;
+  border: 1px solid #dce5ef;
+  border-radius: 10px;
+  background: #fff;
+  object-fit: contain;
+}
+.admin-product-logo-upload input[type="file"] {
+  padding: 9px;
+}
+.admin-product-logo-upload small {
+  color: #718096;
+  font-size: 11px;
+}
+.status-badge {
+  font-size: 12px;
+  min-height: 28px;
+  padding: 0 10px;
+}
+@media (max-width: 900px) {
+  .admin-shell {
+    grid-template-columns: 1fr;
+  }
+  .admin-sidebar {
+    width: 280px;
+  }
+  .admin-main {
+    grid-column: 1;
+  }
+  .admin-search {
+    width: auto;
+  }
+}
+
