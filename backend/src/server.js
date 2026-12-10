@@ -25,6 +25,7 @@ const start = async () => {
 
     server.listen(env.port, () => {
       console.log(`Hai Premium API: http://localhost:${env.port}/api/v1`);
+      console.info(`[Telegram] Configuration: token=${process.env.TELEGRAM_BOT_TOKEN?.trim() ? 'set' : 'missing'}, chat ID=${process.env.TELEGRAM_CHAT_ID?.trim() ? 'set' : 'missing'}.`);
       const stop = startMaintenance();
       server.once('close', stop);
     });

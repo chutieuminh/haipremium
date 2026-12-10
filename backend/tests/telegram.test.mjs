@@ -7,8 +7,8 @@ test('Telegram sends plain text to configured admin', async () => {
   assert.match(text, /HPQ123/);
   assert.match(text, /69\.000/);
   assert.doesNotMatch(text, /private@example/);
-  const sent = await sendTelegram(text, { token:'fake-token',chatId:'123',fetcher:async (url, options) => {
-    assert.equal(url, 'https://api.telegram.org/botfake-token/sendMessage');
+  const sent = await sendTelegram(text, { token:'123:fake-token',chatId:'123',fetcher:async (url, options) => {
+    assert.equal(url, 'https://api.telegram.org/bot123:fake-token/sendMessage');
     assert.equal(options.method,'POST');
     assert.deepEqual(JSON.parse(options.body),{chat_id:'123',text});
     return {ok:true,json:async()=>({ok:true})};
@@ -18,8 +18,8 @@ test('Telegram sends plain text to configured admin', async () => {
 test('missing configuration and network failures do not throw', async t => {
   t.mock.method(console,'warn',()=>{});
   assert.equal(await sendTelegram('test',{token:'',chatId:'123',fetcher:()=>{throw Error('unexpected call');}}),false);
-  assert.equal(await sendTelegram('test',{token:'fake',chatId:'123',fetcher:async()=>{throw Error('network');}}),false);
-  assert.equal(await sendTelegram('test',{token:'fake',chatId:'123',fetcher:async()=>({ok:false})}),false);
+  assert.equal(await sendTelegram('test',{token:'123:fake',chatId:'123',fetcher:async()=>{throw Error('network');}}),false);
+  assert.equal(await sendTelegram('test',{token:'123:fake',chatId:'123',fetcher:async()=>({ok:false})}),false);
   assert.match(supportTelegramText({id:42,message:'private'}),/#42/);
   assert.doesNotMatch(supportTelegramText({id:42,message:'private'}),/private/);
 });
