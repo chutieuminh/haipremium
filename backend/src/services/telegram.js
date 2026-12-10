@@ -1,5 +1,5 @@
 // Optional admin alerts. Never log the token, request URL or customer secrets.
-export async function sendTelegram(text, { token = process.env.TELEGRAM_BOT_TOKEN, chatId = process.env.TELEGRAM_CHAT_ID, fetcher = globalThis.fetch } = {}) {
+export async function sendTelegram(text, { token = process.env.TELEGRAM_BOT_TOKEN, chatId = process.env.TELEGRAM_CHAT_ID, fetcher = globalThis.fetch, html = false, adminUrl } = {}) {
   token = token?.trim();
   chatId = chatId?.trim();
   if (!token || !chatId) {
@@ -14,7 +14,11 @@ export async function sendTelegram(text, { token = process.env.TELEGRAM_BOT_TOKE
     const response = await fetcher(`https://api.telegram.org/bot${token}/sendMessage`, {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ chat_id: chatId, text }),
+      body: JSON.stringify({
+        chat_id: chatId, text,
+        ...(html ? { parse_mode: 'HTML' } : {}),
+        ...(adminUrl ? { reply_markup: { inline_keyboard: [[{ text: '📋 Mở trang quản trị', url: adminUrl }]] } } : {}),
+      }),
       signal: AbortSignal.timeout(10000),
     });
     if (response.ok && (await response.json()).ok) {
@@ -31,11 +35,46 @@ export async function sendTelegram(text, { token = process.env.TELEGRAM_BOT_TOKE
   return false;
 }
 
+const safe = (value, limit = 180) => {
+  const plain = String(value ?? '').replace(/\s+/g, ' ').trim() || 'Không có';
+  const chars = Array.from(plain);
+  const short = chars.length > limit ? chars.slice(0, limit).join('') + '…' : plain;
+  return short.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+};
+
+export function telegramAdminUrl(frontendUrl = process.env.FRONTEND_URL) {
+  try {
+    const url = new URL(frontendUrl);
+    if (url.protocol !== 'https:') return undefined;
+    return new URL('/admin', url).href;
+  } catch { return undefined; }
+}
+
 export function orderTelegramText(order) {
-  const items = (order.items || []).map(item => `• ${item.productName} - ${item.packageName} × ${item.quantity}`).join('\n');
-  return [`🛒 HẢI PREMIUM — ĐƠN HÀNG MỚI`, `Mã đơn: ${order.orderCode}`, items,
-    `Tổng tiền: ${Number(order.total).toLocaleString('vi-VN')} đ`,
-    'Trạng thái: Chờ xử lý', 'Vào trang quản trị để xem chi tiết.'].filter(Boolean).join('\n');
+  const items = (order.items || []).slice(0, 5).flatMap(item => [
+    `<b>Sản phẩm:</b> ${safe(item.productName, 120)}`,
+    `<b>Gói:</b> ${safe(item.packageName, 180)}`,
+    `<b>Số lượng:</b> ${safe(item.quantity, 10)}`,
+  ]);
+  if ((order.items || []).length > 5) items.push('… Xem thêm sản phẩm trong trang quản trị.');
+  const date = new Date(order.createdAt || Date.now());
+  const validDate = Number.isNaN(date.getTime()) ? new Date() : date;
+  const time = validDate.toLocaleTimeString('vi-VN', { timeZone: 'Asia/Ho_Chi_Minh', hour: '2-digit', minute: '2-digit', hourCycle: 'h23' });
+  const day = validDate.toLocaleDateString('vi-VN', { timeZone: 'Asia/Ho_Chi_Minh', day: '2-digit', month: '2-digit', year: 'numeric' });
+  return [
+    '<b>🔔 HẢI PREMIUM — ĐƠN HÀNG MỚI</b>',
+    '━━━━━━━━━━━━━━━',
+    `<b>Mã đơn:</b> ${safe(order.orderCode, 40)}`,
+    `<b>Khách hàng:</b> ${safe(order.customerName, 120)}`,
+    `<b>SĐT:</b> ${safe(order.customerPhone, 30)}`,
+    `<b>Email:</b> ${safe(order.customerEmail, 190)}`,
+    '━━━━━━━━━━━━━━━',
+    ...items,
+    `<b>Tổng tiền:</b> ${Number(order.total).toLocaleString('vi-VN')} ₫`,
+    `<b>Ghi chú:</b> ${safe(order.note, 240)}`,
+    '<b>Trạng thái:</b> 🟡 Chờ xử lý',
+    `🕒 ${time} - ${day}`,
+  ].join('\n');
 }
 
 export function supportTelegramText(request) {
