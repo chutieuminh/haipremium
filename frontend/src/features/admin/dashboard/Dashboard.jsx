@@ -12,6 +12,7 @@ import {
 
 import { assetUrl } from "../../../services/api/client";
 import { formatCurrency } from "../../catalog/productData";
+import { getOrderBadgeClass, summarizeItems } from "../orders/orders.helpers.js";
 
 function buildRevenueSeries(rawRows = [], days = 7) {
   const map = new Map();
@@ -33,34 +34,18 @@ function buildRevenueSeries(rawRows = [], days = 7) {
   return list;
 }
 
-function summarizeOrderItems(items) {
-  if (!Array.isArray(items) || items.length === 0) return 'Chưa có chi tiết gói';
-  const first = items[0];
-  const base = [first.productName, first.packageName].filter(Boolean).join(' · ');
-  const qty = Number(first.quantity || 1) > 1 ? ` ×${first.quantity}` : '';
-  const extra = items.length > 1 ? ` (+${items.length - 1} gói)` : '';
-  return `${base || 'Sản phẩm'}${qty}${extra}`;
-}
-
-function getStatusClass(status) {
-  if (status === 'completed') return 'status-badge status-badge--completed';
-  if (status === 'cancelled' || status === 'refunded') return 'status-badge status-badge--cancelled';
-  if (status === 'pending' || status === 'pending_payment' || status === 'payment_review') {
-    return 'status-badge status-badge--pending';
-  }
-  return 'status-badge status-badge--processing';
-}
-
 export function Dashboard({ data, onOpen }) {
   const [rangeDays, setRangeDays] = useState(7);
   const [selectedDayKey, setSelectedDayKey] = useState(null);
 
   const stats = data?.stats || {};
+  const statsAvailable = Boolean(data?.stats);
+  const warnings = data?.warnings || [];
   const recentOrders = data?.recentOrders || [];
   const topProducts = data?.topProducts || [];
 
   const series = useMemo(
-    () => buildRevenueSeries(data?.revenueChart || [], rangeDays),
+    () => data?.revenueChart == null ? [] : buildRevenueSeries(data.revenueChart, rangeDays),
     [data?.revenueChart, rangeDays],
   );
 
@@ -68,7 +53,7 @@ export function Dashboard({ data, onOpen }) {
 
   const selectedPoint = series.find((item) => item.key === selectedDayKey) || null;
 
-  const rangeTotal = series.reduce((sum, item) => sum + item.revenue, 0);
+  const rangeTotal = data?.revenueChart == null ? null : series.reduce((sum, item) => sum + item.revenue, 0);
   const maxRevenue = Math.max(...series.map((item) => item.revenue), 1);
   const completionRate = stats.totalOrders
     ? Math.round(((stats.completedOrders || 0) / stats.totalOrders) * 100)
@@ -77,32 +62,32 @@ export function Dashboard({ data, onOpen }) {
   const kpiCards = [
     {
       label: 'Doanh thu tháng',
-      value: formatCurrency(stats.monthRevenue),
-      sub: `Hôm nay: ${formatCurrency(stats.todayRevenue)}`,
+      value: statsAvailable ? formatCurrency(stats.monthRevenue) : "—",
+      sub: statsAvailable ? `Hôm nay: ${formatCurrency(stats.todayRevenue)}` : "Chưa tải được",
       tone: 'emerald',
       icon: BarChart3,
       target: 'Đơn hàng',
     },
     {
       label: 'Tổng đơn hàng',
-      value: stats.totalOrders || 0,
-      sub: `+${stats.todayOrders || 0} đơn hôm nay`,
+      value: statsAvailable ? stats.totalOrders : "—",
+      sub: statsAvailable ? `+${stats.todayOrders || 0} đơn hôm nay` : "Chưa tải được",
       tone: 'brand',
       icon: ShoppingBag,
       target: 'Đơn hàng',
     },
     {
       label: 'Đơn cần xử lý',
-      value: stats.pendingOrders || 0,
-      sub: (stats.pendingOrders || 0) > 0 ? 'Chờ xác nhận & bàn giao' : 'Đã xử lý hết',
+      value: statsAvailable ? stats.pendingOrders : "—",
+      sub: !statsAvailable ? 'Chưa tải được' : (stats.pendingOrders || 0) > 0 ? 'Chờ xác nhận & bàn giao' : 'Đã xử lý hết',
       tone: (stats.pendingOrders || 0) > 0 ? 'amber' : 'emerald',
       icon: Clock3,
       target: 'Đơn hàng',
     },
     {
       label: 'Khách hàng',
-      value: stats.customers || 0,
-      sub: `+${stats.newCustomers || 0} đăng ký hôm nay`,
+      value: statsAvailable ? stats.customers : "—",
+      sub: statsAvailable ? `+${stats.newCustomers || 0} đăng ký hôm nay` : "Chưa tải được",
       tone: 'slate',
       icon: UsersRound,
       target: 'Khách hàng',
@@ -117,7 +102,7 @@ export function Dashboard({ data, onOpen }) {
       <div className="ad-quick-bar">
         <div className="ad-quick-bar__status">
           <i className="hp-stock-dot" aria-hidden="true" />
-          <span>Hệ thống đang hoạt động bình thường</span>
+          <span>Tổng hợp dữ liệu từ máy chủ</span>
         </div>
         <div className="ad-quick-bar__links">
           <button type="button" onClick={() => onOpen('Đơn hàng')}>
@@ -126,11 +111,29 @@ export function Dashboard({ data, onOpen }) {
           <button type="button" onClick={() => onOpen('Sản phẩm')}>
             <Package size={14} /> Sản phẩm
           </button>
-          <button type="button" onClick={() => onOpen('Yêu cầu hỗ trợ')}>
+          <button type="button" onClick={() => onOpen('Hỗ trợ & bảo hành')}>
             <MessageSquareText size={14} /> Hỗ trợ
           </button>
         </div>
       </div>
+
+      {warnings.length > 0 && (
+        <div className="admin-error-card" role="status">
+          <div>
+            <strong>Một số thống kê chưa tải được</strong>
+            <p>
+              {warnings.map((k) => ({
+                stats: 'Tổng hợp',
+                recentOrders: 'Đơn gần đây',
+                topProducts: 'Sản phẩm bán chạy',
+                revenueChart: 'Biểu đồ doanh thu',
+                operations: 'Dịch vụ & gia hạn',
+                finance: 'Lợi nhuận',
+              }[k] || k)).join(', ')}. Bấm Làm mới để kiểm tra lại.
+            </p>
+          </div>
+        </div>
+      )}
 
       {/* Tier 1: 4 Unified Calm KPI Cards */}
       <div className="ad-kpi-grid">
@@ -163,6 +166,28 @@ export function Dashboard({ data, onOpen }) {
         })}
       </div>
 
+      {/* Operational & Finance Summary Strip */}
+      {data.operations && (
+        <div className="hp-admin-metrics hp-admin-dashboard-ops">
+          {[
+            ['Dịch vụ còn hạn', data.operations.services.active + data.operations.services.expiring, 'Dịch vụ & gia hạn'],
+            ['Sắp hết hạn', data.operations.services.expiring, 'Dịch vụ & gia hạn'],
+            ['Đơn gia hạn chờ', data.operations.renewals, 'Đơn hàng'],
+            ['Hỗ trợ chờ', data.operations.support, 'Hỗ trợ & bảo hành'],
+          ].map(([label, count, target]) => (
+            <button type="button" key={label} onClick={() => onOpen(target)}>
+              {label}
+              <strong>{count}</strong>
+            </button>
+          ))}
+          <button type="button" onClick={() => onOpen('Báo cáo')}>
+            Lợi nhuận tháng đã xác định
+            <strong>{data.finance ? formatCurrency(data.finance.knownProfit) : '—'}</strong>
+            <small>{data.finance ? `${data.finance.missing} đơn chưa có giá vốn` : 'Chưa tải được'}</small>
+          </button>
+        </div>
+      )}
+
       {/* Tier 2: Revenue Chart + Completion Rate & Top Products */}
       <div className="ad-analytics-grid">
         <section className="admin-panel ad-chart-panel">
@@ -170,7 +195,7 @@ export function Dashboard({ data, onOpen }) {
             <div>
               <h2>Doanh thu {rangeDays} ngày gần đây</h2>
               <p>
-                Tổng thực thu: <strong>{formatCurrency(rangeTotal)}</strong> (chỉ tính đơn hoàn thành)
+                Tổng thực thu: <strong>{rangeTotal == null ? "—" : formatCurrency(rangeTotal)}</strong> (chỉ tính đơn hoàn thành)
               </p>
             </div>
             <div className="ad-range-tabs" role="tablist" aria-label="Khoảng thời gian doanh thu">
@@ -236,10 +261,10 @@ export function Dashboard({ data, onOpen }) {
               <div>
                 <span><TrendingUp size={14} /> Tiến độ hoàn thành đơn</span>
                 <small>
-                  {stats.completedOrders || 0}/{stats.totalOrders || 0} đơn đã hoàn tất
+                  {statsAvailable ? `${stats.completedOrders || 0}/${stats.totalOrders || 0} đơn đã hoàn tất` : "Chưa tải được"}
                 </small>
               </div>
-              <strong>{completionRate}%</strong>
+              <strong>{statsAvailable ? `${completionRate}%` : "—"}</strong>
             </div>
             <div className="ad-completion-card__track">
               <div className="ad-completion-card__fill" style={{ width: `${completionRate}%` }} />
@@ -255,7 +280,7 @@ export function Dashboard({ data, onOpen }) {
             </div>
 
             {topProducts.length === 0 ? (
-              <p className="ad-empty-inline">Chưa có dữ liệu sản phẩm bán chạy.</p>
+              <p className="ad-empty-inline">{data.topProducts == null ? "Chưa tải được sản phẩm bán chạy." : "Chưa có dữ liệu sản phẩm bán chạy."}</p>
             ) : (
               <div className="ad-top-products__list">
                 {topProducts.slice(0, 5).map((product, index) => (
@@ -295,7 +320,7 @@ export function Dashboard({ data, onOpen }) {
         </div>
 
         {recentOrders.length === 0 ? (
-          <p className="ad-empty-inline">Chưa có đơn hàng nào.</p>
+          <p className="ad-empty-inline">{data.recentOrders == null ? "Chưa tải được đơn hàng." : "Chưa có đơn hàng nào."}</p>
         ) : (
           <div className="ad-recent-table">
             <div className="ad-recent-table__head">
@@ -310,10 +335,10 @@ export function Dashboard({ data, onOpen }) {
                 const dateObj = new Date(order.createdAt);
                 const dateStr = Number.isNaN(dateObj.getTime())
                   ? '-'
-                  : dateObj.toLocaleDateString('vi-VN', { day: '2-digit', month: '2-digit', year: 'numeric' });
+                  : dateObj.toLocaleDateString('vi-VN', { timeZone: 'Asia/Ho_Chi_Minh', day: '2-digit', month: '2-digit', year: 'numeric' });
                 const timeStr = Number.isNaN(dateObj.getTime())
                   ? ''
-                  : dateObj.toLocaleTimeString('vi-VN', { hour: '2-digit', minute: '2-digit' });
+                  : dateObj.toLocaleTimeString('vi-VN', { timeZone: 'Asia/Ho_Chi_Minh', hour: '2-digit', minute: '2-digit' });
 
                 return (
                   <article
@@ -331,8 +356,8 @@ export function Dashboard({ data, onOpen }) {
                   >
                     <div className="ad-recent-row__order">
                       <strong title={order.orderCode}>{order.orderCode}</strong>
-                      <small title={summarizeOrderItems(order.items)}>
-                        {summarizeOrderItems(order.items)}
+                      <small title={summarizeItems(order.items)}>
+                        {summarizeItems(order.items)}
                       </small>
                     </div>
                     <div className="ad-recent-row__customer">
@@ -341,7 +366,7 @@ export function Dashboard({ data, onOpen }) {
                     </div>
                     <b className="ad-recent-row__total">{formatCurrency(order.total)}</b>
                     <div>
-                      <span className={getStatusClass(order.orderStatus)}>
+                      <span className={getOrderBadgeClass(order.orderStatus)}>
                         {order.statusLabel}
                       </span>
                     </div>

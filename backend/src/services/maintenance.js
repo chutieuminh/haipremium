@@ -2,6 +2,7 @@ import { Op } from 'sequelize';
 import { sequelize } from '../config.js';
 import { Order, RefreshToken } from '../models.js';
 import { transitionOrder } from './orders.js';
+import { flushTelegramOrders } from './telegramOrderQueue.js';
 
 export const reservationHours = () => {
   const hours = Number(process.env.ORDER_RESERVATION_HOURS ?? 24);
@@ -35,5 +36,15 @@ export const startMaintenance = () => {
     finally { running = false; }
   };
   const timer = setInterval(run, 60000); timer.unref();
-  return () => clearInterval(timer);
+  let sending = false;
+  const send = async () => {
+    if (sending) return;
+    sending = true;
+    try { await flushTelegramOrders(); }
+    catch (error) { console.error('Telegram queue failed:', error.name); }
+    finally { sending = false; }
+  };
+  const telegramTimer = setInterval(send, 5000); telegramTimer.unref();
+  void send();
+  return () => { clearInterval(timer); clearInterval(telegramTimer); };
 };

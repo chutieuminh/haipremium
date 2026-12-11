@@ -22,7 +22,7 @@ export default function ProductCard({ product }) {
   const { addToCart, syncing } = useStore();
   const navigate = useNavigate();
   const originalPrice = Number(product.originalPrice || product.price || 0);
-  const price = Number(product.price || product.basePrice || 0);
+  const price = Number(product.price ?? product.basePrice ?? 0);
   const discount = originalPrice > price ? Math.round((1 - price / originalPrice) * 100) : 0;
 
   const badge = getBadge(product);
@@ -45,7 +45,7 @@ export default function ProductCard({ product }) {
       <div className="product-card__body">
         <Link className="product-card__name" to={`/products/${product.slug}`}>{product.name}</Link>
         <div className="product-card__price">
-          <div><strong>{product.packages?.length?formatCurrency(price):'Chưa có gói'}</strong>{product.packages?.length>0&&originalPrice > price && <del>{formatCurrency(originalPrice)}</del>}</div>
+          <div><strong>{product.packages?.length?formatCurrency(price):'Tạm ngừng bán'}</strong>{product.packages?.length>0&&originalPrice > price && <del>{formatCurrency(originalPrice)}</del>}</div>
           {product.packages?.length>0&&discount > 0 && <span>-{discount}%</span>}
         </div>
         <div className="product-card__actions">

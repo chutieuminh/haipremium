@@ -4,12 +4,14 @@ import { useLocation, useNavigate, useSearchParams } from "react-router-dom";
 
 import { useStore } from "../../checkout/StoreContext";
 import { useAuth } from "../../auth/AuthContext";
+import { extractApiError, isValidPhone, normalizePhone, utf8ByteLength } from "../../auth/authValidation";
 import { useCatalog } from "../../catalog/CatalogContext";
 import { api } from "../../../services/api/client";
 import { useCustomerOrders } from "../../orders/useCustomerOrders";
 import { ZALO_CONTACT_URL, safeContact } from "../../../shared/constants/contact";
 
 import { buildUserServices } from "../../services/serviceRecords";
+import { useServiceClock } from "../../services/useServiceClock";
 
 import { TAB_LABELS } from "../accountTabs";
 
@@ -51,7 +53,7 @@ export function useAccount() {
 
   useEffect(() => {
     setProfile({ fullName: user?.fullName || "", phone: user?.phone || "" });
-  }, [user?.id]);
+  }, [user?.id, user?.fullName, user?.phone]);
 
   const completedOrders = useMemo(
     () => orders.filter((order) => order.orderStatus === "completed"),
@@ -61,9 +63,10 @@ export function useAccount() {
     () => completedOrders.reduce((sum, order) => sum + Number(order.total), 0),
     [completedOrders],
   );
+  const now = useServiceClock();
   const services = useMemo(
-    () => buildUserServices(orders, products),
-    [orders, products],
+    () => buildUserServices(orders, products, now),
+    [orders, products, now],
   );
   const activeServicesCount = useMemo(
     () =>
@@ -96,7 +99,7 @@ export function useAccount() {
     if (saving || !profileDirty) return;
     const normalizedProfile = {
       fullName: profile.fullName.trim(),
-      phone: profile.phone.trim(),
+      phone: normalizePhone(profile.phone),
     };
     if (
       normalizedProfile.fullName.length < 2 ||
@@ -105,12 +108,8 @@ export function useAccount() {
       notify("Họ tên cần có từ 2 đến 120 ký tự.", "error");
       return;
     }
-    if (
-      normalizedProfile.phone &&
-      (normalizedProfile.phone.length < 8 ||
-        normalizedProfile.phone.length > 30)
-    ) {
-      notify("Số điện thoại cần có từ 8 đến 30 ký tự.", "error");
+    if (normalizedProfile.phone && !isValidPhone(normalizedProfile.phone)) {
+      notify("Số điện thoại không hợp lệ (cần 8–15 chữ số).", "error");
       return;
     }
     setSaving(true);
@@ -122,7 +121,7 @@ export function useAccount() {
       });
       notify("Cập nhật thông tin cá nhân thành công.");
     } catch (error) {
-      notify(error.message, "error");
+      notify(extractApiError(error), "error");
     } finally {
       setSaving(false);
     }
@@ -130,6 +129,10 @@ export function useAccount() {
 
   const changePassword = async (event) => {
     event.preventDefault();
+    if (passwordForm.newPassword.length < 8) {
+      notify("Mật khẩu mới phải có ít nhất 8 ký tự.", "error");
+      return;
+    }
     if (passwordForm.newPassword !== passwordForm.confirmPassword) {
       notify("Mật khẩu mới nhập lại không khớp.", "error");
       return;
@@ -138,7 +141,7 @@ export function useAccount() {
       notify("Mật khẩu mới phải khác mật khẩu hiện tại.", "error");
       return;
     }
-    if (new window.TextEncoder().encode(passwordForm.newPassword).length > 72) {
+    if (utf8ByteLength(passwordForm.newPassword) > 72) {
       notify("Mật khẩu mới vượt quá giới hạn 72 byte.", "error");
       return;
     }
@@ -150,15 +153,16 @@ export function useAccount() {
         {
           currentPassword: passwordForm.currentPassword,
           newPassword: passwordForm.newPassword,
+          confirmPassword: passwordForm.confirmPassword,
         },
         { auth: true },
       );
       notify("Đổi mật khẩu thành công. Vui lòng đăng nhập lại.");
+      navigate("/", { replace: true });
       await logout({ remote: false });
-      navigate("/");
       openAuthModal({ tab: "login" });
     } catch (error) {
-      notify(error.message, "error");
+      notify(extractApiError(error), "error");
     } finally {
       setSaving(false);
     }

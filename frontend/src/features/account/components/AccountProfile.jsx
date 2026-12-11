@@ -32,6 +32,7 @@ export default function AccountProfile({
               <input
                 required
                 minLength={2}
+                maxLength={120}
                 value={profile.fullName}
                 onChange={(event) =>
                   setProfile({
@@ -64,6 +65,7 @@ export default function AccountProfile({
               <Phone size={16} />
               <input
                 type="tel"
+                maxLength={30}
                 value={profile.phone}
                 onChange={(event) =>
                   setProfile({ ...profile, phone: event.target.value })

@@ -1,38 +1,44 @@
-/**
- * Estimates package duration in days from warrantyDays or package duration/name text.
- */
-export function parseDurationDays(value) {
-  const text = String(value || '').toLocaleLowerCase('vi');
-  const yearMatch = text.match(/(\d+)\s*(năm|nam|y\b)/);
-  if (yearMatch) return Number(yearMatch[1]) * 365;
+const DAY = 86400000;
+const VN_OFFSET = 7 * 3600000;
+const formatter = new Intl.DateTimeFormat('vi-VN', { timeZone: 'Asia/Ho_Chi_Minh' });
 
-  const monthMatch = text.match(/(\d+)\s*(tháng|thang|t\b|m\b)/);
-  if (monthMatch) return Number(monthMatch[1]) * 30;
+export const formatServiceDate = date => date && Number.isFinite(new Date(date).getTime()) ? formatter.format(new Date(date)) : '—';
+export const calendarDaysBetween = (from, to) =>
+  Math.floor((new Date(to).getTime() + VN_OFFSET) / DAY) - Math.floor((new Date(from).getTime() + VN_OFFSET) / DAY);
 
-  const dayMatch = text.match(/(\d+)\s*(ngày|ngay|d\b)/);
-  if (dayMatch) return Number(dayMatch[1]);
+import { addServiceDuration, serviceDuration } from './serviceTerms.js';
+export { addServiceDuration, parseDuration } from './serviceTerms.js';
 
-  return null;
+export function estimateDurationDays(item, catalogPkg, start = new Date()) {
+  const end = addServiceDuration(start, serviceDuration(item, catalogPkg));
+  return end ? calendarDaysBetween(start, end) : null;
 }
 
-export function estimateDurationDays(item, catalogPkg) {
-  const warranty = Number(catalogPkg?.warrantyDays || item?.package?.warrantyDays || 0);
-  return parseDurationDays(catalogPkg?.duration)
-    || parseDurationDays(item?.package?.duration)
-    || parseDurationDays(item?.packageName)
-    || (warranty > 0 ? warranty : 30);
+export function remainingTimeLabel(ms) {
+  if (ms == null || !Number.isFinite(ms)) return 'Chưa xác định hạn';
+  if (ms <= 0) return 'Đã hết hạn';
+  const minutes = Math.floor(ms / 60000);
+  const days = Math.floor(minutes / 1440);
+  const hours = Math.floor((minutes % 1440) / 60);
+  const mins = minutes % 60;
+  if (days) return `Còn ${days} ngày${hours ? ` ${hours} giờ` : ''}${mins ? ` ${mins} phút` : ''}`;
+  if (hours) return `Còn ${hours} giờ${mins ? ` ${mins} phút` : ''}`;
+  if (mins) return `Còn ${mins} phút`;
+  return 'Còn dưới 1 phút';
 }
 
 /**
  * Builds structured customer service records from real orders + live catalog products.
  */
-export function buildUserServices(orders = [], catalogProducts = []) {
-  const now = Date.now();
+export function buildUserServices(orders = [], catalogProducts = [], now = Date.now()) {
+  now = new Date(now).getTime();
   const services = [];
+  const renewed = new Set(orders.filter(o => o.orderStatus === 'completed' && o.renewalItemId).map(o => Number(o.renewalItemId)));
 
   orders.forEach((order) => {
-    if (order.orderStatus === 'cancelled') return;
+    if (['cancelled', 'refunded'].includes(order.orderStatus)) return;
     (order.items || []).forEach((item) => {
+      if (renewed.has(Number(item.id))) return;
       const catalogProduct = catalogProducts.find((p) =>
         Number(p.id) === Number(item.productId || item.product?.id)
         || (item.product?.slug && p.slug === item.product.slug),
@@ -42,28 +48,40 @@ export function buildUserServices(orders = [], catalogProducts = []) {
         String(pkg.id) === String(item.packageId || item.package?.id),
       ) || item.package || null;
 
-      const durationDays = estimateDurationDays(item, catalogPkg);
-      const startDate = new Date(order.completedAt || order.updatedAt || order.createdAt || now);
-      const startMs = startDate.getTime();
-      const endMs = startMs + durationDays * 24 * 60 * 60 * 1000;
-      const daysLeft = Math.ceil((endMs - now) / (24 * 60 * 60 * 1000));
-      const elapsedPct = Math.max(0, Math.min(100, Math.round(((now - startMs) / Math.max(1, endMs - startMs)) * 100)));
+      const completed = order.orderStatus === 'completed';
+      const activation = completed ? (item.activatedAt || order.completedAt) : null;
+      const startDate = activation && Number.isFinite(new Date(activation).getTime()) ? new Date(activation) : null;
+      const officialExpiry = item.expiresAt && new Date(item.expiresAt);
+      const endDate = completed && officialExpiry && Number.isFinite(officialExpiry.getTime()) ? officialExpiry : addServiceDuration(startDate, serviceDuration(item, catalogPkg));
+      const durationDays = endDate && startDate ? calendarDaysBetween(startDate, endDate) : null;
+      const remainingMs = endDate ? Math.max(0, endDate.getTime() - now) : null;
+      const daysLeft = remainingMs == null ? null : Math.floor(remainingMs / DAY);
+      const expired = endDate && now >= endDate.getTime();
+      const remainingPct = endDate ? Math.max(0, Math.min(100, (endDate.getTime() - now) / Math.max(1, endDate.getTime() - (startDate?.getTime() ?? endDate.getTime())) * 100)) : 0;
+
+      const warrantyMode = item.warrantyModeSnapshot ?? item.package?.warrantyMode ?? catalogPkg?.warrantyMode ?? (/bảo hành\s+trọn\s+(gói|thời hạn)/i.test(item.packageName || '') ? 'full' : undefined);
+      const fixedWarranty = item.warrantyDaysSnapshot ?? item.package?.warrantyDays ?? catalogPkg?.warrantyDays;
+      const warrantyDays = warrantyMode === 'none' ? 0 : warrantyMode === 'full' ? durationDays : fixedWarranty == null ? null : Number(fixedWarranty);
+      const officialWarranty = item.warrantyExpiresAt && new Date(item.warrantyExpiresAt);
+      const warrantyEndDate = item.activatedAt ? (officialWarranty && Number.isFinite(officialWarranty.getTime()) ? officialWarranty : null) : warrantyMode === 'full' ? endDate : warrantyDays > 0 ? addServiceDuration(startDate, { amount: warrantyDays, unit: 'day' }) : null;
+      const warrantyRemainingMs = warrantyEndDate ? Math.max(0, warrantyEndDate.getTime() - now) : null;
+      const warrantyDaysLeft = warrantyRemainingMs == null ? null : Math.floor(warrantyRemainingMs / DAY);
+      const warrantyActive = Boolean(warrantyEndDate && now < warrantyEndDate.getTime());
 
       let state = 'pending';
-      let stateLabel = order.statusLabel || 'Chờ kích hoạt';
-      if (order.orderStatus === 'completed') {
-        if (daysLeft <= 0) {
+      let stateLabel = 'Chờ kích hoạt';
+      if (completed) {
+        if (expired) {
           state = 'expired';
           stateLabel = 'Đã hết hạn';
-        } else if (daysLeft <= 7) {
+        } else if (remainingMs != null && remainingMs <= 7 * DAY) {
           state = 'expiring';
-          stateLabel = `Sắp hết hạn (${daysLeft} ngày)`;
+          stateLabel = calendarDaysBetween(now, endDate) === 0 ? 'Hết hạn hôm nay' : 'Sắp hết hạn';
         } else {
           state = 'active';
-          stateLabel = 'Đang hoạt động';
+          stateLabel = endDate ? 'Đang hoạt động' : 'Đã kích hoạt';
         }
       } else if (['confirmed', 'processing', 'paid'].includes(order.orderStatus)) {
-        state = 'pending';
         stateLabel = 'Đang kích hoạt';
       }
 
@@ -84,11 +102,18 @@ export function buildUserServices(orders = [], catalogProducts = []) {
         quantity: Number(item.quantity || 1),
         unitPrice: Number(item.unitPrice || item.lineTotal || 0),
         durationDays,
-        warrantyDays: (catalogPkg?.warrantyMode || item.package?.warrantyMode)==='full'?durationDays:Number(catalogPkg?.warrantyDays ?? item.package?.warrantyDays ?? durationDays),
+        warrantyMode,
+        warrantyDays,
+        warrantyEndDate,
+        warrantyDaysLeft,
+        warrantyRemainingMs,
+        warrantyActive,
         startDate,
-        endDate: new Date(endMs),
+        endDate,
+        expiryEstimated: Boolean(endDate && !officialExpiry),
         daysLeft,
-        remainingPct: state === 'expired' ? 0 : Math.max(4, 100 - elapsedPct),
+        remainingMs,
+        remainingPct,
         state,
         stateLabel,
         catalogProduct,
@@ -101,6 +126,6 @@ export function buildUserServices(orders = [], catalogProducts = []) {
   return services.sort((a, b) => {
     const diff = (priority[a.state] ?? 9) - (priority[b.state] ?? 9);
     if (diff !== 0) return diff;
-    return b.startDate.getTime() - a.startDate.getTime();
+    return (b.startDate?.getTime() ?? new Date(b.order.createdAt || 0).getTime()) - (a.startDate?.getTime() ?? new Date(a.order.createdAt || 0).getTime());
   });
 }

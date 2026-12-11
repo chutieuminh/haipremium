@@ -1,8 +1,9 @@
 import { useRef } from 'react';
 import { createPortal } from 'react-dom';
-import { Eye, FileText, Pencil, Tag, Trash2, X } from 'lucide-react';
+import { Eye, EyeOff, FileText, Pencil, Tag, Trash2, X } from 'lucide-react';
 import { assetUrl } from "../../../services/api/client";
 import { formatCurrency } from "../../catalog/productData";
+import { warrantyLabel } from '../../catalog/packageDisplay';
 import DescriptionText from '../../catalog/DescriptionText';
 
 import { useModalFocus } from '../shared/Shared';
@@ -137,7 +138,7 @@ export default function PackageDetailModal({ item, onClose, onEdit, onToggle, on
           </div>
           <div className="ao-detail-footer__right">
               <button type="button" className="ao-foot-btn ao-foot-btn--ghost pressable" onClick={() => onToggle(item)}>
-                <Eye size={14} /> {isActive?'Ẩn gói':'Bật lại gói'}
+                {isActive ? <EyeOff size={14} /> : <Eye size={14} />} {isActive?'Ẩn gói':'Bật lại gói'}
               </button>
             <button type="button" className="ao-foot-btn ao-foot-btn--primary pressable" onClick={() => onEdit(item)}>
               <Pencil size={14} /> Chỉnh sửa
@@ -149,4 +150,3 @@ export default function PackageDetailModal({ item, onClose, onEdit, onToggle, on
     document.body,
   );
 }
-import { warrantyLabel } from '../../catalog/packageDisplay';

@@ -2,7 +2,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { packageDisplayLabel, packageWarrantyMode, serializeProduct } from '../src/common/serializers.js';
 import { validatePackage } from '../src/services/validation.js';
-import { ensureCatalogColumns } from '../src/services/catalogSchema.js';
+import { ensureCatalogColumns, ensureFinanceColumns } from '../src/services/catalogSchema.js';
 
 test('package labels preserve original names exactly',()=>{
   assert.equal(packageDisplayLabel({name:'Chat GPT Plus - 1 tháng - Dùng chung 2-4 người - Bảo hành trọn gói',duration:'1 tháng'},'ChatGPT Plus'),'Chat GPT Plus - 1 tháng - Dùng chung 2-4 người - Bảo hành trọn gói');
@@ -21,8 +21,16 @@ test('new warranty modes reject inconsistent fields',()=>{
   assert.throws(()=>validatePackage({...base,warrantyMode:'none',warrantyDays:30}));
 });
 test('catalog schema migration adds only missing columns and is repeatable',async()=>{
-  const tables={products:{},product_packages:{}};let adds=0;
-  const query={describeTable:async t=>({...tables[t]}),addColumn:async(t,c,d)=>{adds++;tables[t][c]=d;}};
+  const tables={users:{},products:{},product_packages:{},order_items:{},orders:{}};let adds=0;const indexes=[];
+  const query={describeTable:async t=>({...tables[t]}),addColumn:async(t,c,d)=>{adds++;tables[t][c]=d;},showIndex:async()=>indexes,addIndex:async(t,fields,opts)=>indexes.push(opts)};
   await ensureCatalogColumns(query);await ensureCatalogColumns(query);
-  assert.equal(adds,5);
+  assert.equal(adds,20);assert.equal(indexes.length,4);
+});
+
+
+test('finance schema repairs missing legacy columns without modifying existing cost fields',async()=>{
+ const tables={orders:{extraCost:{}},order_items:{},product_packages:{costPrice:{}}};const added=[];
+ const query={describeTable:async t=>tables[t],addColumn:async(t,c,d)=>{added.push([t,c]);tables[t][c]=d;}};
+ await ensureFinanceColumns(query);await ensureFinanceColumns(query);
+ assert.deepEqual(added,[['order_items','unitCostSnapshot']]);
 });

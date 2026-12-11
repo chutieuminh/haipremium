@@ -1,7 +1,8 @@
 import { randomUUID } from 'node:crypto';
-import { Coupon, CouponUsage, Order, OrderItem, Product } from '../models.js';
+import { Coupon, CouponUsage, Order, OrderItem, Product, ProductPackage } from '../models.js';
 import { AppError } from '../common/http.js';
 import { notifyOrder } from './notifications.js';
+import { activateOrderItems } from './serviceActivation.js';
 
 export const normalizeOrderStatus = status => ({
   pending_payment: 'pending', payment_review: 'pending', paid: 'processing', refunded: 'cancelled',
@@ -30,22 +31,25 @@ export async function releaseCoupon(order, transaction) {
   }
 }
 // Stock represents sellable units. It is reserved at order creation, released only on cancellation.
-export async function transitionOrder(order, target, transaction, { allowCompletion = false } = {}) {
+export async function transitionOrder(order, target, transaction, { allowCompletion = false, activation = {} } = {}) {
   const current = normalizeOrderStatus(order.orderStatus);
   if (!['pending', 'processing', 'completed', 'cancelled'].includes(target) || !canTransition(current, target))
     throw new AppError('Không thể chuyển trạng thái đơn hàng này.', 422);
   if (current === target) return order;
   if (target === 'completed' && !allowCompletion)
     throw new AppError('Hãy xác nhận bàn giao để hoàn thành đơn.', 422);
-  const items = await OrderItem.findAll({ where: { orderId: order.id }, order: [['packageId', 'ASC']], transaction });
+  const items = await OrderItem.findAll({ where: { orderId: order.id }, order: [['packageId', 'ASC']], transaction, ...(target === 'completed' && {include:[{model:ProductPackage,as:'package',paranoid:false}]}) });
   if (target === 'cancelled') {
-    for (const item of items) {
-    }
     await releaseCoupon(order, transaction);
+    order.telegramPending = false;
+    order.telegramNextAttemptAt = null;
   }
   if (target === 'completed') {
+    await activateOrderItems(order, items, transaction, activation);
     for (const item of items) await Product.increment('soldCount', { by: item.quantity, where: { id: item.productId }, transaction, paranoid: false });
     order.completedAt = new Date();
+    order.telegramPending = false;
+    order.telegramNextAttemptAt = null;
   }
   order.orderStatus = target;
   await order.save({ transaction });

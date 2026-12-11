@@ -15,9 +15,10 @@ import {
   X,
 } from 'lucide-react';
 import { assetUrl } from "../../../services/api/client";
+import { warrantyLabel } from '../../catalog/packageDisplay';
 import { formatCurrency } from "../../catalog/productData";
 import { createMicroTiltHandlers } from "../../../shared/utils/tactile3d";
-import { parseDurationDays } from '../serviceRecords';
+import { addServiceDuration, parseDuration, formatServiceDate, remainingTimeLabel } from '../serviceRecords';
 
 const renewTilt = createMicroTiltHandlers(2.1);
 const pendingStatuses = new Set(['pending', 'pending_payment', 'payment_review', 'paid', 'processing']);
@@ -130,7 +131,7 @@ export default function RenewalPanel({
     if (!prod || !pkg || syncing || renewingKey || pendingByItem.has(Number(svc.itemId))) return;
     setRenewingKey(svc.key);
     try {
-      const ok = await addToCart(prod, pkg, 1);
+      const ok = await addToCart(prod, pkg, svc.quantity);
       if (ok) {
         notify(`Đã chọn gia hạn ${prod.name} (${pkg.name || pkg.label}).`);
         navigate('/checkout', {
@@ -139,6 +140,7 @@ export default function RenewalPanel({
               itemId: svc.itemId,
               orderCode: svc.orderCode,
               packageId: pkg.id,
+              quantity: svc.quantity,
             },
           },
         });
@@ -288,8 +290,9 @@ export default function RenewalPanel({
             const chosenPkg = livePackages.find((p) => String(p.id) === String(chosenPkgId))
               || currentPackage
               || livePackages[0];
-            const durationDays = parseDurationDays(chosenPkg?.duration) || parseDurationDays(chosenPkg?.name || chosenPkg?.label);
-            const estimatedEnd = durationDays ? formatRenewalDate.format(Date.now() + durationDays * 86400000) : null;
+            const duration = parseDuration(chosenPkg?.duration,true);
+            const estimatedDate = addServiceDuration(svc.endDate && svc.endDate > new Date() ? svc.endDate : new Date(), duration);
+            const estimatedEnd = estimatedDate ? formatServiceDate(estimatedDate) : null;
             const pendingOrder = pendingByItem.get(Number(svc.itemId));
             const isFocused = focusedKey === svc.key;
 
@@ -324,13 +327,13 @@ export default function RenewalPanel({
                     <span className="rnw-v2-expiry__date">
                       <CalendarClock size={14} />
                       {svc.state === 'expired' ? (
-                        <>Hết hạn từ <strong>{svc.endDate.toLocaleDateString('vi-VN')}</strong></>
+                        <>Hết hạn từ <strong>{formatServiceDate(svc.endDate)}</strong></>
                       ) : (
-                        <>Hạn dự kiến: <strong>{svc.endDate.toLocaleDateString('vi-VN')}</strong></>
+                        <>Hạn dự kiến: <strong>{svc.endDate ? formatServiceDate(svc.endDate) : 'Chưa xác định'}</strong></>
                       )}
                     </span>
                     <small className="rnw-v2-expiry__meta">
-                      {svc.state === 'expired' ? 'Đã hết hạn' : `Còn ${svc.daysLeft} ngày`} · #{svc.orderCode}
+                      {svc.state === 'expired' ? 'Đã hết hạn' : remainingTimeLabel(svc.remainingMs)} · #{svc.orderCode}
                     </small>
                   </div>
                   <div className="svc-progress__track" aria-hidden="true">
@@ -388,7 +391,7 @@ export default function RenewalPanel({
                                   <small>
                                     {[
                                       pkg.duration,
-                                      Number(pkg.warrantyDays) > 0 ? `Bảo hành ${pkg.warrantyDays} ngày` : '',
+                                      warrantyLabel(pkg),
                                     ].filter(Boolean).join(' · ')}
                                   </small>
                                 )}
@@ -413,7 +416,7 @@ export default function RenewalPanel({
                     <span>
                       {estimatedEnd ? (
                         <>
-                          Nếu kích hoạt hôm nay, hạn mới dự kiến đến <strong>{estimatedEnd}</strong>. Shop sẽ xác nhận ngày kích hoạt và thời hạn cộng dồn (nếu có).
+                          Gia hạn cộng dồn thời gian còn lại. Hạn mới dự kiến đến <strong>{estimatedEnd}</strong>.
                         </>
                       ) : (
                         'Shop sẽ xác nhận hạn sử dụng mới khi xử lý yêu cầu gia hạn.'
@@ -430,7 +433,7 @@ export default function RenewalPanel({
                       {pendingOrder
                         ? formatCurrency(pendingOrder.total)
                         : chosenPkg
-                          ? formatCurrency(chosenPkg.price)
+                          ? formatCurrency(Number(chosenPkg.price) * svc.quantity)
                           : '—'}
                     </strong>
                   </div>

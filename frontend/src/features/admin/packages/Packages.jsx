@@ -1,9 +1,11 @@
+import { ServerPagination } from '../shared/ServerPagination.jsx';
 import { useEffect, useMemo, useState } from 'react';
 
 import { CheckCircle2, Eye, EyeOff, Info, Layers, Package, Plus, Search, ShieldCheck, Tag, Tags, X } from 'lucide-react';
 import { api, assetUrl, getAllPages } from "../../../services/api/client";
 import { formatCurrency } from "../../catalog/productData";
 import { warrantyLabel } from '../../catalog/packageDisplay';
+import { extractApiError } from "../../auth/authValidation";
 
 import { confirmAction } from '../shared/confirmAction';
 import { AdminActionMenu, AdminCrudModal, Field } from '../shared/Shared';
@@ -11,7 +13,7 @@ import { kpiTilt, ACCOUNT_TYPES, calcDiscountPercent } from './packages.helpers.
 import PackageDetailModal from './PackageDetailModal.jsx';
 import PackageDescriptionEditor from './PackageDescriptionEditor.jsx';
 
-export function PackagesAdminCrud({ data = [], products = [], reload, notify, refreshBase }) {
+export function PackagesAdminCrud({ serverMeta,serverLoading,setServerPage,setServerQuery,data = [], products = [], reload, notify, refreshBase }) {
   const initial = {
     productId: products[0]?.id || '',
     name: '',
@@ -20,6 +22,7 @@ export function PackagesAdminCrud({ data = [], products = [], reload, notify, re
     description: '',
     originalPrice: '',
     salePrice: '',
+    costPrice: '',
     warrantyDays: 30,
     warrantyMode: 'days',
     sharedUsers: '',
@@ -56,6 +59,7 @@ export function PackagesAdminCrud({ data = [], products = [], reload, notify, re
   }, [products, form.productId]);
 
   const stats = useMemo(() => {
+    if(serverMeta?.summary) return serverMeta.summary;
     let active = 0;
     let inactive = 0;
     let combo = 0;
@@ -65,9 +69,10 @@ export function PackagesAdminCrud({ data = [], products = [], reload, notify, re
       if ((item.components || []).length > 0) combo += 1;
     }
     return { total: data.length, active, inactive, combo };
-  }, [data]);
+  }, [data,serverMeta]);
 
   const productFilters = useMemo(() => {
+    if(serverMeta?.summary?.productCounts) return products.filter(p=>serverMeta.summary.productCounts[p.id]).map(p=>({id:String(p.id),name:p.name,logo:p.logo,count:serverMeta.summary.productCounts[p.id]})).sort((a,b)=>a.name.localeCompare(b.name,'vi'));
     const productMap = new Map();
     data.forEach((item) => {
       const key = String(item.product?.id || item.productId || 'unknown');
@@ -82,38 +87,18 @@ export function PackagesAdminCrud({ data = [], products = [], reload, notify, re
       productMap.get(key).count += 1;
     });
     return Array.from(productMap.values()).sort((a, b) => a.name.localeCompare(b.name, 'vi'));
-  }, [data]);
+  }, [data,serverMeta,products]);
 
-  const visiblePackages = useMemo(() => {
-    const keyword = packageQuery.trim().toLowerCase();
-    const list = data.filter((item) => {
-      if (statusFilter === 'active' && item.isActive === false) return false;
-      if (statusFilter === 'inactive' && item.isActive !== false) return false;
-      if (statusFilter === 'combo' && !(item.components || []).length) return false;
-
-      const productId = String(item.product?.id || item.productId || 'unknown');
-      const matchesProduct = selectedProductId === 'all' || productId === selectedProductId;
-      const searchable = [item.product?.name, item.name, item.duration, item.accountType, item.description]
-        .filter(Boolean)
-        .join(' ')
-        .toLowerCase();
-      return matchesProduct && (!keyword || searchable.includes(keyword));
-    });
-
-    if (sortBy === 'product') return list;
-    const copy = [...list];
-    copy.sort((a, b) => {
-      if (sortBy === 'price_asc') return Number(a.salePrice || 0) - Number(b.salePrice || 0);
-      if (sortBy === 'price_desc') return Number(b.salePrice || 0) - Number(a.salePrice || 0);
-      if (sortBy === 'warranty') return Number(b.warrantyDays || 0) - Number(a.warrantyDays || 0);
-      return String(a.name || '').localeCompare(String(b.name || ''), 'vi');
-    });
-    return copy;
-  }, [data, statusFilter, packageQuery, selectedProductId, sortBy]);
+  useEffect(() => {
+    const timer = setTimeout(() => setServerQuery?.(statusFilter, sortBy, packageQuery.trim(), selectedProductId), 200);
+    return () => clearTimeout(timer);
+  }, [statusFilter, sortBy, packageQuery, selectedProductId, setServerQuery]);
+  const pageRows = data;
+  const pageControls = <ServerPagination meta={serverMeta} loading={serverLoading} onPage={setServerPage} />;
 
   const groupedPackages = useMemo(() => {
     const groups = new Map();
-    visiblePackages.forEach((item) => {
+    pageRows.forEach((item) => {
       const key = String(item.product?.id || item.productId || 'unknown');
       if (!groups.has(key)) {
         groups.set(key, {
@@ -126,7 +111,7 @@ export function PackagesAdminCrud({ data = [], products = [], reload, notify, re
       groups.get(key).items.push(item);
     });
     return Array.from(groups.values()).sort((a, b) => a.name.localeCompare(b.name, 'vi'));
-  }, [visiblePackages]);
+  }, [pageRows]);
 
   const reset = () => {
     setEditing(null);
@@ -167,8 +152,9 @@ export function PackagesAdminCrud({ data = [], products = [], reload, notify, re
       duration: item.duration || '',
       accountType: item.accountType || 'Tài khoản riêng',
       description: item.description || '',
-      originalPrice: item.originalPrice || 0,
+      originalPrice: item.originalPrice ? item.originalPrice : '',
       salePrice: item.salePrice || 0,
+      costPrice: item.costPrice ?? '',
       warrantyDays: item.warrantyDays ?? 30,
       warrantyMode: item.warrantyMode || (Number(item.warrantyDays) ? (/bảo hành\s+trọn\s+(gói|thời hạn)/i.test(item.name||'')?'full':'days') : 'none'),
       sharedUsers: item.sharedUsers || '',
@@ -192,6 +178,7 @@ export function PackagesAdminCrud({ data = [], products = [], reload, notify, re
       description: String(form.description || '').trim(),
       originalPrice: Number(form.originalPrice || 0),
       salePrice: Number(form.salePrice || 0),
+      costPrice: String(form.costPrice).trim()===''?null:Number(form.costPrice),
       warrantyDays: form.warrantyMode==='none'?0:Number(form.warrantyDays || 0),
       sortOrder: Number(form.sortOrder || 0),
       sharedUsers: form.accountType==='Tài khoản dùng chung'?String(form.sharedUsers||'').trim():null,
@@ -225,8 +212,8 @@ export function PackagesAdminCrud({ data = [], products = [], reload, notify, re
       notify('Giá gốc không được nhỏ hơn giá bán.', 'error');
       return;
     }
-    if (!Number.isSafeInteger(formPayload.warrantyDays) || formPayload.warrantyDays < 0 || (form.warrantyMode==='days'&&formPayload.warrantyDays===0)) {
-      notify('Số ngày bảo hành phải là số nguyên không âm.', 'error');
+    if (!Number.isSafeInteger(formPayload.warrantyDays) || formPayload.warrantyDays < 0 || (form.warrantyMode === 'days' && formPayload.warrantyDays === 0)) {
+      notify(form.warrantyMode === 'days' ? 'Số ngày bảo hành phải lớn hơn 0.' : 'Số ngày bảo hành phải là số nguyên không âm.', 'error');
       return;
     }
     if (formPayload.components.length > 12) {
@@ -281,18 +268,40 @@ export function PackagesAdminCrud({ data = [], products = [], reload, notify, re
     }
   };
 
+  const selectedComponents = useMemo(
+    () => new Map((form.components || []).map((component) => [String(component.packageId), component])),
+    [form.components],
+  );
+
   const componentOptions = useMemo(() => {
     const q = comboQuery.trim().toLowerCase();
-    return allComponents.filter((item) => {
-      if (!item.isActive) return false;
+    const list = allComponents.filter((item) => {
+      const id = String(item.id);
+      const isSelected = selectedComponents.has(id);
+      if (!item.isActive && !isSelected) return false;
       if (String(item.productId || item.product?.id) === String(form.productId)) return false;
       if ((item.components || []).length > 0) return false;
       if (!q) return true;
       return `${item.product?.name || ''} ${item.name || ''}`.toLowerCase().includes(q);
     });
-  }, [allComponents, form.productId, comboQuery]);
+    const knownIds = new Set(list.map((item) => String(item.id)));
+    // Include any already-attached deleted/hidden components so admin can uncheck them.
+    for (const [id, comp] of selectedComponents.entries()) {
+      if (!knownIds.has(id)) {
+        const snapshot = (editing?.components || []).find((c) => String(c.packageId) === id);
+        list.unshift({
+          id,
+          isActive: false,
+          name: snapshot?.packageName || `Gói #${id}`,
+          salePrice: 0,
+          product: { name: snapshot?.productName || 'Gói đã ẩn/xóa' },
+          quantity: comp.quantity,
+        });
+      }
+    }
+    return list;
+  }, [allComponents, form.productId, comboQuery, selectedComponents, editing]);
 
-  const selectedComponents = new Map((form.components || []).map((component) => [String(component.packageId), component]));
   const toggleComponent = (packageId) => {
     const key = String(packageId);
     const next = new Map(selectedComponents);
@@ -305,6 +314,15 @@ export function PackagesAdminCrud({ data = [], products = [], reload, notify, re
       next.set(key, { packageId: key, quantity: 1 });
     }
     setForm({ ...form, components: [...next.values()] });
+  };
+
+  const setComponentQuantity = (packageId, quantity) => {
+    const key = String(packageId);
+    const qty = Math.min(99, Math.max(1, Number(quantity) || 1));
+    setForm((current) => ({
+      ...current,
+      components: (current.components || []).map((c) => (String(c.packageId) === key ? { ...c, quantity: qty } : c)),
+    }));
   };
 
   const kpiCards = [
@@ -502,7 +520,7 @@ export function PackagesAdminCrud({ data = [], products = [], reload, notify, re
                   onChange={(event) => setSelectedProductId(event.target.value)}
                   aria-label="Lọc theo sản phẩm"
                 >
-                  <option value="all">Tất cả ({data.length})</option>
+                  <option value="all">Tất cả ({stats.total})</option>
                   {productFilters.map((product) => (
                     <option key={product.id} value={product.id}>
                       {product.name} ({product.count})
@@ -527,7 +545,7 @@ export function PackagesAdminCrud({ data = [], products = [], reload, notify, re
             </div>
           </div>
 
-          {visiblePackages.length === 0 ? (
+          {pageRows.length === 0 ? (
             <div className="admin-empty-box">
               <Package size={26} />
               <strong>Không tìm thấy gói sản phẩm phù hợp</strong>
@@ -571,10 +589,11 @@ export function PackagesAdminCrud({ data = [], products = [], reload, notify, re
                 <span>Thao tác</span>
               </div>
               <div className="ap-rows">
-                {visiblePackages.map((item) => renderPackageRow(item, true))}
+                {pageRows.map((item) => renderPackageRow(item, true))}
               </div>
             </div>
           )}
+        {pageControls}
         </section>
       </div>
 
@@ -702,6 +721,7 @@ export function PackagesAdminCrud({ data = [], products = [], reload, notify, re
                       onChange={(e) => setForm({ ...form, salePrice: e.target.value })}
                     />
                   </Field>
+                  <Field label="Giá vốn (VND, nội bộ)"><input type="number" min="0" step="0.01" value={form.costPrice} placeholder="Chưa xác định" onChange={e=>setForm({...form,costPrice:e.target.value})}/></Field>
                   <Field label="Giá gốc (không bắt buộc)">
                     <input
                       type="number"
@@ -770,19 +790,37 @@ export function PackagesAdminCrud({ data = [], products = [], reload, notify, re
                   <div className="apk-combo-grid">
                     {componentOptions.map((item) => {
                       const id = String(item.id);
-                      const checked = selectedComponents.has(id);
+                      const selected = selectedComponents.get(id);
+                      const checked = Boolean(selected);
                       return (
-                        <label key={id} className={`apk-combo-option ${checked ? 'is-selected' : ''}`}>
-                          <input
-                            type="checkbox"
-                            checked={checked}
-                            onChange={() => toggleComponent(id)}
-                          />
-                          <div>
-                            <strong>{item.product?.name}</strong>
-                            <small>{item.name} · {formatCurrency(item.salePrice)}</small>
-                          </div>
-                        </label>
+                        <div key={id} className={`apk-combo-option ${checked ? 'is-selected' : ''}`}>
+                          <label className="apk-combo-option__main">
+                            <input
+                              type="checkbox"
+                              checked={checked}
+                              onChange={() => toggleComponent(id)}
+                            />
+                            <div>
+                              <strong>
+                                {item.product?.name}
+                                {!item.isActive && <span className="ap-badge-pill hp-admin-badge-gap">Đã ẩn</span>}
+                              </strong>
+                              <small>{item.name}{item.salePrice ? ` · ${formatCurrency(item.salePrice)}` : ''}</small>
+                            </div>
+                          </label>
+                          {checked && (
+                            <input
+                              type="number"
+                              min="1"
+                              max="99"
+                              step="1"
+                              aria-label={`Số lượng ${item.name}`}
+                              value={selected.quantity || 1}
+                              onChange={(e) => setComponentQuantity(id, e.target.value)}
+                              className="apk-combo-option__qty"
+                            />
+                          )}
+                        </div>
                       );
                     })}
                   </div>

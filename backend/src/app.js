@@ -4,7 +4,6 @@ import express from 'express';
 import cors from 'cors';
 import helmet from 'helmet';
 import cookieParser from 'cookie-parser';
-import rateLimit from 'express-rate-limit';
 import { env } from './config.js';
 import authRoutes from './modules/auth/routes.js';
 import publicRoutes from './routes/public.js';
@@ -40,7 +39,7 @@ app.use(cookieParser());
 
 app.use(sanitizeRequestBody);
 
-for (const folder of ['products', 'avatars', 'settings']) {
+for (const folder of ['products']) {
   const directory = path.join(env.uploadDir, folder);
   fs.mkdirSync(directory, { recursive: true });
   app.use(`/uploads/${folder}`, express.static(directory, { fallthrough: false, maxAge: env.nodeEnv === 'production' ? '7d' : 0 }));
@@ -48,14 +47,7 @@ for (const folder of ['products', 'avatars', 'settings']) {
 
 app.get('/api/v1/health', (_req, res) => success(res, { status: 'ok', environment: env.nodeEnv }, 'Hải Premium API đang hoạt động.'));
 
-const authLimiter = rateLimit({
-  windowMs: 15 * 60 * 1000,
-  limit: env.nodeEnv === 'production' ? 80 : 300,
-  standardHeaders: true,
-  legacyHeaders: false,
-  message: { success: false, message: 'Bạn thao tác quá nhiều lần. Vui lòng thử lại sau.', errors: [] },
-});
-app.use('/api/v1/auth', authLimiter, authRoutes);
+app.use('/api/v1/auth', authRoutes);
 app.use('/api/v1', publicRoutes);
 app.use('/api/v1/admin', adminRoutes);
 app.use('/api/v1/notifications', notificationRoutes);

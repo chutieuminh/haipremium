@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import {readFile} from 'node:fs/promises';
 import app from '../src/app.js';
 import { sequelize } from '../src/config.js';
-import { Notification, SupportAttachment, SupportRequest, AuditLog, Product, ProductPackage, RefreshToken, User, Order, OrderItem, Cart, CartItem } from '../src/models.js';
+import { Notification, SupportAttachment, SupportRequest, AuditLog, Product, ProductPackage, RefreshToken, User, Order, OrderItem, Cart, CartItem, Coupon } from '../src/models.js';
 import { signAccessToken, signRefreshToken, hashToken } from '../src/common/tokens.js';
 
 let server;
@@ -115,6 +115,7 @@ test('refresh rotates one stable session, old cookie cannot refresh and can revo
     assert.equal(opts.where.id,17);assert.equal(opts.where.userId,2);
     record.revokedAt=data.revokedAt;return [1];
   });
+  t.mock.method(AuditLog,'create',async()=>({}));
   const refreshed=await request('/auth/refresh',{method:'POST',cookie:previous});
   assert.equal(refreshed.status,200);
   assert.notEqual(record.tokenHash,hashToken(previous));
@@ -150,6 +151,22 @@ test('checkout uses authoritative snapshot, creates once, retries and recovers',
  assert.equal(first.data.data.orderCode,again.data.data.orderCode);assert.equal(notices,1);
  const recovered=await request('/orders/requests/'+body.requestId,{user:customer});
  assert.equal(recovered.status,200);assert.equal(recovered.data.data.orderCode,first.data.data.orderCode);
+});
+
+test('reselecting an existing package sets quantity rather than adding to it', async t => {
+ mockAuth(t);
+ const tx = { LOCK: { UPDATE: 'UPDATE' } };
+ t.mock.method(sequelize, 'transaction', async cb => cb(tx));
+ const pkg = {id:12, name:'Test', salePrice:100, isActive:true, product:{id:4,name:'Test',slug:'test',status:'active',category:{isActive:true}}};
+ const item = {id:7,quantity:3,package:pkg,async save(){}};
+ t.mock.method(Cart,'findOrCreate',async()=>[{id:1}]);
+ t.mock.method(Cart,'findByPk',async()=>({id:1,get:()=>({items:[item]})}));
+ t.mock.method(ProductPackage,'findOne',async()=>pkg);
+ t.mock.method(CartItem,'findOne',async()=>item);
+ t.mock.method(CartItem,'destroy',async()=>0);
+ const result=await request('/cart/items',{user:customer,method:'POST',body:{packageId:12,quantity:2}});
+ assert.equal(result.status,201);
+ assert.equal(result.data.data[0].quantity,2);
 });
 
 test('switching package clears old selection before inserting under unique cart key',async t=>{
@@ -220,4 +237,54 @@ test('admin products exposes actual completed sales and ignores stored marketing
 test('public popular sort uses completed sales instead of imported counters',async t=>{
  t.mock.method(Product,'findAndCountAll',async opts=>{assert.match(opts.order[0][0].val,/o\.orderStatus = 'completed'/);return{rows:[{id:6,soldCount:7347,actualSoldCount:'2',packages:[]}],count:1};});
  const r=await request('/products?sort=popular');assert.equal(r.status,200);assert.equal(r.data.data[0].soldCount,2);
+});
+
+test('admin order pagination filters normalized states and totals across all records',async t=>{
+ mockAuth(t);
+ t.mock.method(Order,'findAndCountAll',async opts=>{assert.equal(opts.limit,30);assert.equal(opts.offset,30);assert.deepEqual(opts.order,[['total','DESC'],['id','DESC']]);assert.ok(opts.where.orderStatus);return {rows:[],count:31};});
+ t.mock.method(Order,'findAll',async()=>[{orderStatus:'paid',count:3,amount:'300'},{orderStatus:'completed',count:2,amount:'200'},{orderStatus:'refunded',count:1,amount:'100'}]);
+ const r=await request('/admin/orders?page=2&limit=30&status=processing&sort=highest&summary=true',{user:admin});
+ assert.equal(r.status,200);assert.equal(r.data.pagination.totalPages,2);
+ assert.deepEqual(r.data.pagination.summary,{all:6,pending:0,processing:3,completed:2,cancelled:1,totalValue:500,completedRevenue:200});
+});
+test('admin package page exposes global product counts and filters server-side',async t=>{
+ mockAuth(t);
+ t.mock.method(ProductPackage,'findAndCountAll',async opts=>{assert.equal(opts.limit,30);assert.equal(opts.where.productId,'5');assert.equal(opts.where.isActive,true);assert.deepEqual(opts.order,[['salePrice','ASC'],['id','DESC']]);return {rows:[],count:0};});
+ t.mock.method(ProductPackage,'count',async opts=>opts.where?.isActive?4:opts.where?2:8);
+ t.mock.method(ProductPackage,'findAll',async()=>[{productId:5,count:8}]);
+ const r=await request('/admin/packages?page=1&limit=30&productId=5&status=active&sort=price_asc&summary=true',{user:admin});
+ assert.equal(r.status,200);assert.deepEqual(r.data.pagination.summary.productCounts,{'5':8});
+ assert.equal(r.data.pagination.summary.total,8);
+});
+test('admin coupon summary excludes scheduled and exhausted codes using backend availability filter',async t=>{
+ mockAuth(t);
+ t.mock.method(Coupon,'findAndCountAll',async opts=>{assert.equal(opts.limit,30);assert.ok(opts.where[Symbol.for('and')]);return {rows:[],count:2};});
+ t.mock.method(Coupon,'count',async(opts)=>!opts?.where?6:opts.where.discountType?4:2);
+ const r=await request('/admin/coupons?page=1&limit=30&status=active&summary=true',{user:admin});
+ assert.equal(r.status,200);assert.deepEqual(r.data.pagination.summary,{total:6,active:2,inactive:4,percentage:4,fixed:2});
+});
+
+test('admin may correct official dates of an already delivered order without completing it again',async t=>{
+ mockAuth(t);
+ const tx={LOCK:{UPDATE:'UPDATE'}};
+ t.mock.method(sequelize,'transaction',async cb=>cb(tx));
+ const record={id:1,orderStatus:'completed',completedAt:new Date('2026-01-01T05:00:00Z'),async save(){}};
+ t.mock.method(Order,'findByPk',async()=>record);
+ let saved;
+ t.mock.method(OrderItem,'findAll',async()=>[{id:8,durationSnapshot:'1 month',warrantyModeSnapshot:'full',async update(d){saved=d;}}]);
+ t.mock.method(Order,'findOne',async()=>null);
+ t.mock.method(AuditLog,'create',async()=>({}));
+ const response=await request('/admin/orders/1',{user:admin,method:'PUT',body:{serviceDates:{expiresAt:'2026-02-15T05:00:00Z'}}});
+ assert.equal(response.status,200);
+ assert.equal(saved.expiresAt.toISOString(),'2026-02-15T05:00:00.000Z');
+ assert.equal(saved.warrantyExpiresAt.getTime(),saved.expiresAt.getTime());
+ assert.equal(record.orderStatus,'completed');
+});
+
+test('new admin operations endpoints reject customers before data access',async t=>{
+ mockAuth(t);
+ for(const path of ['/admin/services','/admin/users/2/overview','/admin/finance','/admin/finance/export','/admin/alerts','/admin/audit-logs','/admin/sessions']){
+  const r=await request(path,{user:customer});assert.equal(r.status,403,path);
+ }
+ const r=await request('/admin/sessions/revoke-others',{user:customer,method:'POST',body:{}});assert.equal(r.status,403);
 });

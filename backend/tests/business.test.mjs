@@ -93,7 +93,7 @@ test("manual delivery increments sold count once, without inventory", async (t) 
     notices++;
   });
   t.mock.method(OrderItem, "findAll", async () => [
-    { productId: 1, quantity: 3 },
+    { productId: 1, quantity: 3, durationSnapshot:'30 days', warrantyModeSnapshot:'none', async update(){} },
   ]);
   t.mock.method(Product, "increment", async (_field, opts) => {
     sold += opts.by;

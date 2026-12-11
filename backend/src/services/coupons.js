@@ -4,18 +4,25 @@ import { AppError } from '../common/http.js';
 
 export function validateCouponFields(data) {
   for (const key of ['startDate','endDate']) {
+    if (data[key] === '') data[key] = null;
     if (typeof data[key] === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(data[key])) data[key] += key === 'endDate' ? 'T23:59:59.999+07:00' : 'T00:00:00+07:00';
+  }
+  for (const key of ['maximumDiscount', 'usageLimit']) {
+    if (data[key] === '') data[key] = null;
+  }
+  if (data.discountType === 'FIXED_AMOUNT') {
+    data.maximumDiscount = null;
   }
   const numeric = ['discountValue', 'minimumOrderValue', 'maximumDiscount', 'usageLimit', 'usageLimitPerUser'];
   for (const key of numeric) {
     if (data[key] === undefined) continue;
     if (data[key] == null && ['maximumDiscount','usageLimit'].includes(key)) continue;
-    if (data[key] == null || data[key] === '') throw new AppError('Invalid coupon field: ' + key, 422);
+    if (data[key] == null || data[key] === '') throw new AppError('Giá trị mã giảm giá không hợp lệ: ' + key, 422);
     const n = Number(data[key]);
     if (!Number.isFinite(n) || n < 0 || (key.startsWith('usageLimit') ? (!Number.isInteger(n) || n > 4294967295) : (n > 9999999999.99 || Math.abs(n - Math.round(n*100)/100) > 0.000001)))
       throw new AppError('Giá trị mã giảm giá không hợp lệ: ' + key, 422);
   }
-  if (!['PERCENTAGE','FIXED_AMOUNT'].includes(data.discountType) || data.discountValue == null ||
+  if (!['PERCENTAGE','FIXED_AMOUNT'].includes(data.discountType) || data.discountValue == null || Number(data.discountValue) <= 0 ||
       (data.discountType === 'PERCENTAGE' && Number(data.discountValue) > 100))
     throw new AppError('Mức giảm giá không hợp lệ.', 422);
   if (data.usageLimitPerUser != null && Number(data.usageLimitPerUser) < 1)

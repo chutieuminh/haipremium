@@ -18,6 +18,8 @@ import { getSupportLinks } from "../../../shared/constants/contact";
 import { createMicroTiltHandlers } from "../../../shared/utils/tactile3d";
 import { useCatalog } from "../../catalog/CatalogContext";
 
+import { formatServiceDate, remainingTimeLabel } from "../serviceRecords";
+
 const cardTilt = createMicroTiltHandlers(2.2);
 
 const SERVICE_FILTERS = [
@@ -77,7 +79,7 @@ export default function ActiveServicesPanel({
       setDeliveriesByOrder((prev) => ({ ...prev, [code]: payload.data || [] }));
     } catch (error) {
       notify(error.message || 'Không thể tải thông tin bàn giao.', 'error');
-      setDeliveriesByOrder((prev) => ({ ...prev, [code]: [] }));
+      setOpenCode(current => current === code ? '' : current);
     } finally {
       setLoadingCode('');
     }
@@ -188,26 +190,27 @@ export default function ActiveServicesPanel({
                   </div>
                   <div>
                     <small>Bảo hành</small>
-                    <strong><ShieldCheck size={12} /> {svc.warrantyDays} ngày</strong>
+                    <strong><ShieldCheck size={12} /> {svc.warrantyDays === 0 ? "Không bảo hành" : svc.warrantyMode === "full" ? "Trọn thời hạn" : svc.warrantyDays == null ? "Chưa xác định" : `${svc.warrantyDays} ngày`}</strong>
+                    {svc.warrantyEndDate && <small title={formatServiceDate(svc.warrantyEndDate)}>{svc.warrantyActive ? remainingTimeLabel(svc.warrantyRemainingMs) : 'Đã hết bảo hành'}</small>}
                   </div>
                 </div>
 
                 {/* Remaining Time Bar */}
                 <div className="svc-progress">
                   <div className="svc-progress__row">
-                    <span><CalendarClock size={13} /> Bắt đầu: {svc.startDate.toLocaleDateString('vi-VN')}</span>
+                    <span><CalendarClock size={13} /> Bắt đầu: {formatServiceDate(svc.startDate)}</span>
                     <strong>
                       {svc.state === 'pending'
                         ? 'Đang chờ bàn giao'
                         : svc.state === 'expired'
-                          ? `Hết hạn ${svc.endDate.toLocaleDateString('vi-VN')}`
-                          : `Dự kiến đến ${svc.endDate.toLocaleDateString('vi-VN')} (còn ${svc.daysLeft} ngày)`}
+                          ? `Hết hạn ${formatServiceDate(svc.endDate)}`
+                          : svc.endDate ? `${svc.expiryEstimated ? "Dự kiến đến" : "Đến"} ${formatServiceDate(svc.endDate)} (${remainingTimeLabel(svc.remainingMs).toLowerCase()})` : 'Chưa xác định hạn'}
                     </strong>
                   </div>
                   <div className="svc-progress__track" aria-hidden="true">
                     <div
                       className={`svc-progress__fill svc-progress__fill--${svc.state}`}
-                      style={{ width: svc.state === 'pending' ? '25%' : `${svc.remainingPct}%` }}
+                      style={{ width: `${svc.remainingPct}%` }}
                     />
                   </div>
                 </div>
@@ -246,7 +249,7 @@ export default function ActiveServicesPanel({
                             <div className="svc-cred-block" key={del.id}>
                               {del.expiresAt && (
                                 <small className="svc-cred-exp">
-                                  Hạn sử dụng ghi nhận: {new Date(del.expiresAt).toLocaleDateString('vi-VN')}
+                                  Hạn sử dụng ghi nhận: {formatServiceDate(del.expiresAt)}
                                 </small>
                               )}
                               {rows.map(([label, val]) => {
@@ -295,6 +298,7 @@ export default function ActiveServicesPanel({
                   <button
                     type="button"
                     className="svc-act-btn pressable"
+                    disabled={!isCompleted}
                     onClick={() => onRenewService(svc)}
                   >
                     Gia hạn gói
@@ -306,7 +310,7 @@ export default function ActiveServicesPanel({
                     aria-controls={supportId}
                     onClick={() => setSupportKey((current) => current === svc.key ? null : svc.key)}
                   >
-                    Bảo hành
+                    {svc.warrantyActive ? 'Bảo hành' : 'Hỗ trợ'}
                   </button>
                 </div>
                 <div id={supportId} hidden={!isSupportOpen}>

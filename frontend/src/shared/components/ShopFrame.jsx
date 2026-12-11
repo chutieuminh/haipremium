@@ -94,9 +94,14 @@ export default function ShopFrame({ children }) {
   }, [sidebarOpen]);
 
   const signOut = async () => {
-    try { await logout(); } catch { notify('Không thể đăng xuất trên máy chủ.', 'error'); return; }
+    setSidebarOpen(false);
+    navigate('/', { replace: true });
+    const { remoteError } = await logout();
+    if (remoteError) {
+      notify('Đã đăng xuất trên thiết bị này (máy chủ tạm thời không phản hồi).', 'info');
+      return;
+    }
     notify('Đã đăng xuất.', 'info');
-    navigate('/');
   };
   return (
     <div className={`shop-dashboard ${sidebarCollapsed ? 'is-collapsed' : ''}`}>

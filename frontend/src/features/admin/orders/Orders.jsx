@@ -1,20 +1,24 @@
+import { ServerPagination } from '../shared/ServerPagination.jsx';
 import { useEffect, useMemo, useRef, useState } from 'react';
 
 import { BadgeCheck, Check, CheckCircle2, Copy, FileText, Hourglass, Info, Package, Phone, Plus, ReceiptText, Send, ShoppingBag, Truck, UserRound } from 'lucide-react';
 import { api } from "../../../services/api/client";
 import { formatCurrency } from "../../catalog/productData";
 import { newRequestId } from "../../../shared/utils/requestId";
+import { extractApiError } from "../../auth/authValidation";
 
 import { confirmAction } from '../shared/confirmAction';
-import { AdminActionMenu, AdminCrudModal, Field } from '../shared/Shared';
+import { AdminActionMenu, AdminCrudModal, AdminSearchInput, Field } from '../shared/Shared';
+import { toVnDateTimeLocal, toVnIsoString } from '../shared/vnDateTime';
 import { kpiTilt, STATUS_LABELS_VI, normalizeStatusGroup, getOrderBadgeClass, formatDateParts, summarizeItems } from './orders.helpers.js';
 import OrderDetailModal from './OrderDetailModal.jsx';
 
-export function OrdersAdminCrud({ data = [], reload, notify, packages = [], refreshBase }) {
+export function OrdersAdminCrud({ serverMeta,serverLoading,setServerPage,setServerQuery,data = [], reload, notify, packages = [], refreshBase }) {
   const initial = {
     userId: '',
     packageId: packages[0]?.id || '',
     quantity: 1,
+    discountAmount: '',
     customerName: '',
     customerEmail: '',
     customerPhone: '',
@@ -28,10 +32,31 @@ export function OrdersAdminCrud({ data = [], reload, notify, packages = [], refr
   const [editing, setEditing] = useState(null);
   const [viewing, setViewing] = useState(null);
   const [showComposer, setShowComposer] = useState(false);
+  const [customerLookup, setCustomerLookup] = useState('');
+  const [customerResults, setCustomerResults] = useState([]);
   const [statusFilter, setStatusFilter] = useState('all');
+  const [searchQuery,setSearchQuery]=useState('');
   const [sortBy, setSortBy] = useState('newest');
   const [copiedCode, setCopiedCode] = useState('');
   const [busyId, setBusyId] = useState(null);
+  const [deliveryOrder, setDeliveryOrder] = useState(null);
+  const [deliveryForm, setDeliveryForm] = useState({activatedAt:'',expiresAt:'',warrantyExpiresAt:''});
+
+  useEffect(() => {
+    if (!showComposer) return undefined;
+    const term = customerLookup.trim();
+    if (term.length < 2) {
+      setCustomerResults([]);
+      return undefined;
+    }
+    let active = true;
+    const timer = setTimeout(() => {
+      api.get(`/admin/users?${new URLSearchParams({ q: term, status: 'active', page: '1', limit: '8' })}`, { auth: true })
+        .then((p) => { if (active) setCustomerResults(p.data || []); })
+        .catch(() => { if (active) setCustomerResults([]); });
+    }, 200);
+    return () => { active = false; clearTimeout(timer); };
+  }, [showComposer, customerLookup]);
 
   useEffect(() => {
     if (!form.packageId && packages[0]) {
@@ -40,6 +65,7 @@ export function OrdersAdminCrud({ data = [], reload, notify, packages = [], refr
   }, [packages, form.packageId]);
 
   const stats = useMemo(() => {
+    if(serverMeta?.summary) return serverMeta.summary;
     const summary = {
       all: data.length,
       pending: 0,
@@ -57,26 +83,19 @@ export function OrdersAdminCrud({ data = [], reload, notify, packages = [], refr
       if (group === 'completed') summary.completedRevenue += amount;
     }
     return summary;
-  }, [data]);
+  }, [data,serverMeta]);
 
-  const visibleOrders = useMemo(() => {
-    const base = statusFilter === 'all'
-      ? data
-      : data.filter((order) => normalizeStatusGroup(order.orderStatus) === statusFilter);
-    const list = [...base];
-    list.sort((a, b) => {
-      if (sortBy === 'oldest') return new Date(a.createdAt) - new Date(b.createdAt);
-      if (sortBy === 'highest') return Number(b.total || 0) - Number(a.total || 0);
-      if (sortBy === 'lowest') return Number(a.total || 0) - Number(b.total || 0);
-      return new Date(b.createdAt) - new Date(a.createdAt);
-    });
-    return list;
-  }, [data, statusFilter, sortBy]);
+  useEffect(()=>{const t=setTimeout(()=>setServerQuery?.(statusFilter,sortBy,searchQuery.trim()),180);return()=>clearTimeout(t);},[statusFilter,sortBy,searchQuery,setServerQuery]);
+  const pageRows = data;
+  const pageControls = <ServerPagination meta={serverMeta} loading={serverLoading} onPage={setServerPage} />;
 
   const reset = () => {
+    requestKey.current = null;
     setEditing(null);
     setViewing(null);
     setShowComposer(false);
+    setCustomerLookup('');
+    setCustomerResults([]);
     setForm({ ...initial, packageId: packages[0]?.id || '' });
   };
 
@@ -114,9 +133,49 @@ export function OrdersAdminCrud({ data = [], reload, notify, packages = [], refr
 
   const confirmOrder = (order) => act(`/admin/orders/${order.id}/status`, { orderStatus: 'processing' }, order.id);
 
-  const deliverOrder = async (order) => {
-    if (!(await confirmAction('Xác nhận đã bàn giao thủ công cho khách hàng?'))) return;
-    await act(`/admin/orders/${order.id}/deliver`, undefined, order.id);
+  const retryTelegram = async (order) => {
+    setBusyId(order.id);
+    try {
+      const payload = await api.post(`/admin/orders/${order.id}/retry-telegram`, {}, { auth: true });
+      notify(payload.message);
+      setViewing(payload.data);
+      await reloadAll();
+    } catch (error) {
+      notify(extractApiError(error), 'error');
+    } finally {
+      setBusyId(null);
+    }
+  };
+
+  const deliverOrder = (order) => {
+    setViewing(null);
+    setDeliveryOrder(order);
+    const singleItem = order.items?.length === 1 ? order.items[0] : null;
+    if (order.orderStatus === 'completed' && singleItem) {
+      setDeliveryForm({
+        activatedAt: toVnDateTimeLocal(singleItem.activatedAt || order.completedAt),
+        expiresAt: toVnDateTimeLocal(singleItem.expiresAt),
+        warrantyExpiresAt: toVnDateTimeLocal(singleItem.warrantyExpiresAt),
+      });
+    } else {
+      setDeliveryForm({ activatedAt: '', expiresAt: '', warrantyExpiresAt: '' });
+    }
+  };
+  const submitDelivery = async () => {
+    try {
+      const isMulti = (deliveryOrder.items?.length || 0) > 1;
+      const entries = Object.entries(deliveryForm)
+        .filter(([key, value]) => value && (!isMulti || key === 'activatedAt'))
+        .map(([key, value]) => [key, toVnIsoString(value)]);
+      const body = Object.fromEntries(entries);
+      if(deliveryOrder.orderStatus==='completed' && !Object.keys(body).length){notify('Vui lòng nhập mốc cần sửa.','error');return;}
+      const payload = deliveryOrder.orderStatus==='completed'
+        ? await api.put(`/admin/orders/${deliveryOrder.id}`,{serviceDates:body},{auth:true})
+        : await api.post(`/admin/orders/${deliveryOrder.id}/deliver`,body,{auth:true});
+      notify(payload.message);
+      setDeliveryOrder(null);
+      await reloadAll();
+    } catch (error) { notify(extractApiError(error),'error'); }
   };
 
   const remove = async (order) => {
@@ -166,18 +225,40 @@ export function OrdersAdminCrud({ data = [], reload, notify, packages = [], refr
   const submit = async (event) => {
     event.preventDefault();
     try {
-      const payload = editing
-        ? await api.put(`/admin/orders/${editing.id}`, form, { auth: true })
-        : await api.post(
-          '/admin/orders',
-          { ...form, requestId: requestKey.current || (requestKey.current = newRequestId()) },
-          { auth: true },
-        );
+      let payload;
+      if (editing) {
+        const updateBody = {
+          note: form.note ?? '',
+          internalNote: form.internalNote ?? '',
+          orderStatus: form.orderStatus,
+        };
+        if (String(form.customerName || '').trim()) updateBody.customerName = String(form.customerName).trim();
+        if (String(form.customerEmail || '').trim()) updateBody.customerEmail = String(form.customerEmail).trim();
+        if (String(form.customerPhone || '').trim()) updateBody.customerPhone = String(form.customerPhone).trim();
+        payload = await api.put(`/admin/orders/${editing.id}`, updateBody, { auth: true });
+      } else {
+        const createBody = {
+          requestId: requestKey.current || (requestKey.current = newRequestId()),
+          userId: Number(form.userId),
+          packageId: Number(form.packageId),
+          quantity: Number(form.quantity || 1),
+          orderStatus: form.orderStatus,
+          note: form.note ?? '',
+          internalNote: form.internalNote ?? '',
+        };
+        if (String(form.discountAmount ?? '').trim() !== '') {
+          createBody.discountAmount = Number(form.discountAmount);
+        }
+        if (String(form.customerName || '').trim()) createBody.customerName = String(form.customerName).trim();
+        if (String(form.customerEmail || '').trim()) createBody.customerEmail = String(form.customerEmail).trim();
+        if (String(form.customerPhone || '').trim()) createBody.customerPhone = String(form.customerPhone).trim();
+        payload = await api.post('/admin/orders', createBody, { auth: true });
+      }
       notify(payload.message);
       reset();
-      reloadAll();
+      await reloadAll();
     } catch (error) {
-      notify(error.message, 'error');
+      notify(extractApiError(error), 'error');
     }
   };
 
@@ -195,7 +276,22 @@ export function OrdersAdminCrud({ data = [], reload, notify, packages = [], refr
   );
   const previewUnitPrice = Number(selectedPkg?.salePrice || selectedPkg?.price || 0);
   const previewQty = Math.max(1, Number(form.quantity || 1));
-  const previewTotal = previewUnitPrice * previewQty;
+  const previewSubtotal = previewUnitPrice * previewQty;
+  const previewDiscount = Math.max(0, Number(form.discountAmount || 0));
+  const previewTotal = Math.max(0, previewSubtotal - previewDiscount);
+
+  const selectCustomer = (customer) => {
+    requestKey.current = null;
+    setForm((current) => ({
+      ...current,
+      userId: String(customer.id),
+      customerName: customer.fullName || current.customerName,
+      customerEmail: customer.email || current.customerEmail,
+      customerPhone: customer.phone || current.customerPhone,
+    }));
+    setCustomerLookup(`${customer.fullName} (#${customer.id})`);
+    setCustomerResults([]);
+  };
 
   const formFields = (
     <div className="ao-form-stack">
@@ -219,12 +315,34 @@ export function OrdersAdminCrud({ data = [], reload, notify, packages = [], refr
             <h3>Thông tin gói &amp; đặt đơn</h3>
           </div>
           <div className="ao-form-grid">
+            <Field label="Tìm nhanh khách hàng" className="ao-field--wide">
+              <input
+                type="search"
+                value={customerLookup}
+                onChange={(e) => setCustomerLookup(e.target.value)}
+                placeholder="Nhập tên, email hoặc SĐT để chọn khách..."
+              />
+              {customerResults.length > 0 && (
+                <div className="hp-customer-picks">
+                  {customerResults.map((c) => (
+                    <button key={c.id} type="button" onClick={() => selectCustomer(c)}>
+                      #{c.id} · {c.fullName} ({c.email})
+                    </button>
+                  ))}
+                </div>
+              )}
+            </Field>
             <Field label="ID khách hàng">
               <input
                 required
                 type="number"
+                min="1"
+                step="1"
                 value={form.userId}
-                onChange={(e) => setForm({ ...form, userId: e.target.value })}
+                onChange={(e) => {
+                  requestKey.current = null;
+                  setForm({ ...form, userId: e.target.value });
+                }}
                 placeholder="VD: 12"
               />
             </Field>
@@ -232,14 +350,22 @@ export function OrdersAdminCrud({ data = [], reload, notify, packages = [], refr
               <input
                 type="number"
                 min="1"
+                max="99"
+                step="1"
                 value={form.quantity}
-                onChange={(e) => setForm({ ...form, quantity: e.target.value })}
+                onChange={(e) => {
+                  requestKey.current = null;
+                  setForm({ ...form, quantity: e.target.value });
+                }}
               />
             </Field>
             <Field label="Gói sản phẩm" className="ao-field--wide">
               <select
                 value={form.packageId}
-                onChange={(e) => setForm({ ...form, packageId: e.target.value })}
+                onChange={(e) => {
+                  requestKey.current = null;
+                  setForm({ ...form, packageId: e.target.value });
+                }}
               >
                 {packages.map((item) => {
                   const unit = Number(item.salePrice || item.price || 0);
@@ -251,11 +377,24 @@ export function OrdersAdminCrud({ data = [], reload, notify, packages = [], refr
                 })}
               </select>
             </Field>
+            <Field label="Giảm giá thủ công (VNĐ)" className="ao-field--wide">
+              <input
+                type="number"
+                min="0"
+                step="1000"
+                value={form.discountAmount}
+                placeholder="0"
+                onChange={(e) => {
+                  requestKey.current = null;
+                  setForm({ ...form, discountAmount: e.target.value });
+                }}
+              />
+            </Field>
           </div>
           {selectedPkg && previewUnitPrice > 0 && (
             <div className="ao-order-preview">
               <span>
-                Tạm tính ({previewQty} × {formatCurrency(previewUnitPrice)})
+                Tạm tính ({previewQty} × {formatCurrency(previewUnitPrice)}{previewDiscount > 0 ? ` - ${formatCurrency(previewDiscount)}` : ''})
               </span>
               <strong>{formatCurrency(previewTotal)}</strong>
             </div>
@@ -338,7 +477,7 @@ export function OrdersAdminCrud({ data = [], reload, notify, packages = [], refr
       key: 'all',
       icon: ReceiptText,
       tone: 'brand',
-      label: 'Đơn hàng hiển thị',
+      label: 'Tổng đơn hàng',
       value: stats.all,
       sub: `Tổng giá trị ${formatCurrency(stats.totalValue)}`,
     },
@@ -420,7 +559,7 @@ export function OrdersAdminCrud({ data = [], reload, notify, packages = [], refr
             </button>
           </div>
 
-          <div className="ao-toolbar">
+          <div className="ao-toolbar ap-toolbar">
             <div className="sp-filter-pills" role="tablist" aria-label="Lọc trạng thái đơn hàng">
               {filterTabs.map(([key, label, count]) => (
                 <button
@@ -437,18 +576,26 @@ export function OrdersAdminCrud({ data = [], reload, notify, packages = [], refr
               ))}
             </div>
 
-            <label className="ao-sort-select">
-              <span>Sắp xếp</span>
-              <select value={sortBy} onChange={(e) => setSortBy(e.target.value)} aria-label="Sắp xếp đơn hàng">
-                <option value="newest">Mới nhất trước</option>
-                <option value="oldest">Cũ nhất trước</option>
-                <option value="highest">Giá trị cao nhất</option>
-                <option value="lowest">Giá trị thấp nhất</option>
-              </select>
-            </label>
+            <div className="ap-toolbar__right">
+              <AdminSearchInput
+                value={searchQuery}
+                onChange={setSearchQuery}
+                placeholder="Tìm mã đơn, tên, email, SĐT..."
+                ariaLabel="Tìm đơn hàng"
+              />
+              <label className="ao-sort-select">
+                <span>Sắp xếp</span>
+                <select value={sortBy} onChange={(e) => setSortBy(e.target.value)} aria-label="Sắp xếp đơn hàng">
+                  <option value="newest">Mới nhất trước</option>
+                  <option value="oldest">Cũ nhất trước</option>
+                  <option value="highest">Giá trị cao nhất</option>
+                  <option value="lowest">Giá trị thấp nhất</option>
+                </select>
+              </label>
+            </div>
           </div>
 
-          {visibleOrders.length === 0 ? (
+          {pageRows.length === 0 ? (
             <div className="admin-empty-box">
               <ShoppingBag size={26} />
               <strong>Không tìm thấy đơn hàng phù hợp</strong>
@@ -466,7 +613,7 @@ export function OrdersAdminCrud({ data = [], reload, notify, packages = [], refr
               </div>
 
               <div className="ao-rows">
-                {visibleOrders.map((order) => {
+                {pageRows.map((order) => {
                   const group = normalizeStatusGroup(order.orderStatus);
                   const dateParts = formatDateParts(order.createdAt);
                   const isBusy = busyId === order.id;
@@ -578,16 +725,49 @@ export function OrdersAdminCrud({ data = [], reload, notify, packages = [], refr
               </div>
             </div>
           )}
+        {pageControls}
         </section>
       </div>
+
+      {deliveryOrder && (
+        <AdminCrudModal
+          title={deliveryOrder.orderStatus === 'completed' ? 'Cập nhật thời hạn' : 'Xác nhận bàn giao'}
+          description={deliveryOrder.orderStatus === 'completed'
+            ? 'Chỉ sửa mốc cần thay đổi. Các mốc theo giờ Việt Nam.'
+            : ((deliveryOrder.items?.length || 0) > 1
+              ? 'Đơn nhiều gói chỉ chọn giờ kích hoạt chung; hạn từng gói sẽ tự tính. Theo giờ Việt Nam.'
+              : 'Bỏ trống để hệ thống tự tính theo gói và cộng dồn khi gia hạn. Các mốc theo giờ Việt Nam.')}
+          submitLabel={deliveryOrder.orderStatus === 'completed' ? 'Lưu thời hạn' : 'Hoàn thành bàn giao'}
+          onClose={() => setDeliveryOrder(null)}
+          onSubmit={submitDelivery}
+        >
+          {((deliveryOrder.items?.length || 0) > 1
+            ? [['activatedAt', 'Giờ kích hoạt (tuỳ chọn)']]
+            : [
+              ['activatedAt', 'Giờ kích hoạt (tuỳ chọn)'],
+              ['expiresAt', 'Hạn sử dụng thực tế (tuỳ chọn)'],
+              ['warrantyExpiresAt', 'Hạn bảo hành (tuỳ chọn)'],
+            ]).map(([key, label]) => (
+              <Field key={key} label={label}>
+                <input
+                  type="datetime-local"
+                  value={deliveryForm[key]}
+                  onChange={(e) => setDeliveryForm((f) => ({ ...f, [key]: e.target.value }))}
+                />
+              </Field>
+            ))}
+        </AdminCrudModal>
+      )}
 
       {viewing && (
         <OrderDetailModal
           order={viewing}
+          busy={busyId === viewing.id}
           onClose={() => setViewing(null)}
           onEdit={edit}
           onConfirm={confirmOrder}
           onDeliver={deliverOrder}
+          onRetryTelegram={retryTelegram}
           onCancel={remove}
           onCopy={copyCode}
           copiedCode={copiedCode}

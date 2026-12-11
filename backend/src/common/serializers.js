@@ -117,10 +117,11 @@ export const serializeOrder = (
 ) => {
   const plain = order.get ? order.get({ plain: true }) : order;
   const orderDetails = { ...plain };
-  delete orderDetails.paymentMethod;
-  delete orderDetails.paymentStatus;
-  delete orderDetails.paymentProofPath;
   if (customer) {
+    delete orderDetails.telegramPending;
+    delete orderDetails.telegramNextAttemptAt;
+    delete orderDetails.telegramAttempts;
+    delete orderDetails.extraCost;
     delete orderDetails.internalNote;
     delete orderDetails.user;
   }
@@ -131,7 +132,8 @@ export const serializeOrder = (
     total: numberValue(plain.total),
     statusLabel: orderStatusLabels[plain.orderStatus] || plain.orderStatus,
     items: (plain.items || []).map((item) => ({
-      ...item,
+      ...Object.fromEntries(Object.entries(item).filter(([key]) => !customer || key !== 'unitCostSnapshot')),
+      ...(customer && item.package ? {package:serializePackage(item.package)} : {}),
       unitPrice: numberValue(item.unitPrice),
       lineTotal: numberValue(item.lineTotal),
       product: item.product ? serializeProduct(item.product) : undefined,

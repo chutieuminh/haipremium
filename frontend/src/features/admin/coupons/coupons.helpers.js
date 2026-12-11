@@ -3,18 +3,13 @@ import { createMicroTiltHandlers } from "../../../shared/utils/tactile3d";
 
 export const kpiTilt = createMicroTiltHandlers(2.4);
 
-export function isExpiredCoupon(item) {
-  if (!item?.endDate) return false;
-  const end = new Date(item.endDate);
-  if (Number.isNaN(end.getTime())) return false;
-  return end.getTime() < Date.now();
-}
+export { couponStatus } from './couponStatus.js';
 
 export function formatCouponDate(value) {
   if (!value) return '-';
   const d = new Date(value);
   if (Number.isNaN(d.getTime())) return '-';
-  return d.toLocaleDateString('vi-VN', { day: '2-digit', month: '2-digit', year: 'numeric' });
+  return d.toLocaleDateString('vi-VN', { day: '2-digit', month: '2-digit', year: 'numeric', timeZone: 'Asia/Ho_Chi_Minh' });
 }
 
 export function formatCouponRange(item) {

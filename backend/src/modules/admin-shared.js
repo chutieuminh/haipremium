@@ -26,7 +26,7 @@ export const pageMeta = (page, count) => ({ page: page.page, limit: page.limit, 
 
 export const formatAdminPackage = item => {
   const { stock: _stock, ...data } = item.get ? item.get({ plain: true }) : item;
-  return { ...data, salePrice: numberValue(item.salePrice), originalPrice: numberValue(item.originalPrice) };
+  return { ...data, costPrice: data.costPrice == null ? null : numberValue(data.costPrice), salePrice: numberValue(item.salePrice), originalPrice: numberValue(item.originalPrice) };
 };
 
 export const normalizePackageComponents = async (components, productId, transaction) => {
@@ -44,6 +44,8 @@ export const normalizePackageComponents = async (components, productId, transact
     where: { id: [...quantities.keys()], isActive: true },
     include: [{ model: Product, as: 'product', attributes: ['id', 'name', 'slug'], where: { status: 'active' }, include: [{ model: Category, as: 'category', attributes: ['id'], where: { isActive: true } }] }],
     transaction,
+    ...(transaction && { lock: transaction.LOCK.UPDATE }),
+    order: [['id', 'ASC']],
   });
   if (packages.length !== quantities.size) throw new AppError('Một hoặc nhiều gói thành phần không còn hoạt động.', 422);
   if (packages.some(item => Number(item.productId) === Number(productId) || (item.components || []).length > 0))

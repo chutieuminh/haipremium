@@ -5,7 +5,7 @@ import { getAccessToken, getSessionVersion, publishSession, refreshAccessToken }
 export { assetUrl } from './assets.js';
 export {
   getAccessToken, invalidateSession, publishSession, refreshAccessToken,
-  setAccessToken, subscribeSession, withAuthLock,
+  setAccessToken, subscribeSession, updateSessionUser, withAuthLock,
 } from './session.js';
 
 const request = async (path, options = {}) => {
@@ -20,7 +20,7 @@ const request = async (path, options = {}) => {
   } = options;
   const version = getSessionVersion();
   const requestHeaders = {
-    Accept: responseType === "blob" ? "image/*" : "application/json",
+    Accept: responseType === "blob" ? "*/*" : "application/json",
     ...headers,
   };
   let requestBody = body;

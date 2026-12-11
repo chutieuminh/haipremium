@@ -1,23 +1,28 @@
-import { useMemo, useState } from 'react';
+import { ServerPagination } from '../shared/ServerPagination.jsx';
+import { useEffect, useMemo, useState } from 'react';
 
 import { CheckCircle2, Clock3, Info, Lock, Mail, Phone, Plus, Unlock, UsersRound } from 'lucide-react';
 import { api } from "../../../services/api/client";
+import { extractApiError, isValidPhone, normalizePhone, utf8ByteLength } from "../../auth/authValidation";
 
-import { AdminActionMenu, AdminCrudModal, Field } from '../shared/Shared';
+import { confirmAction } from '../shared/confirmAction';
+import { AdminActionMenu, AdminCrudModal, AdminSearchInput, Field } from '../shared/Shared';
 import { kpiTilt, formatUserDate } from './users.helpers.js';
 import UserDetailModal from './UserDetailModal.jsx';
 
-export function UsersAdminCrud({ data = [], reload, notify }) {
+export function UsersAdminCrud({ serverMeta,serverLoading,setServerPage,setServerQuery,data = [], reload, notify }) {
   const initial = { fullName: '', email: '', phone: '', password: '', status: 'active' };
   const [form, setForm] = useState(initial);
   const [editing, setEditing] = useState(null);
   const [viewing, setViewing] = useState(null);
   const [formOpen, setFormOpen] = useState(false);
   const [statusFilter, setStatusFilter] = useState('all');
+  const [searchQuery,setSearchQuery]=useState('');
   const [sortBy, setSortBy] = useState('newest');
   const [busyId, setBusyId] = useState(null);
 
   const stats = useMemo(() => {
+    if(serverMeta?.summary) return serverMeta.summary;
     const sevenDaysAgo = Date.now() - 7 * 86400000;
     let active = 0;
     let blocked = 0;
@@ -30,22 +35,14 @@ export function UsersAdminCrud({ data = [], reload, notify }) {
       if (user.createdAt && new Date(user.createdAt).getTime() >= sevenDaysAgo) recent += 1;
     }
     return { total: data.length, active, blocked, withPhone, recent };
-  }, [data]);
+  }, [data,serverMeta]);
 
-  const visibleUsers = useMemo(() => {
-    let list = data;
-    if (statusFilter === 'active') list = list.filter((u) => u.status === 'active');
-    else if (statusFilter === 'blocked') list = list.filter((u) => u.status !== 'active');
-
-    const copy = [...list];
-    copy.sort((a, b) => {
-      if (sortBy === 'oldest') return new Date(a.createdAt || 0) - new Date(b.createdAt || 0);
-      if (sortBy === 'name') return String(a.fullName || '').localeCompare(String(b.fullName || ''), 'vi');
-      if (sortBy === 'id') return Number(a.id || 0) - Number(b.id || 0);
-      return new Date(b.createdAt || 0) - new Date(a.createdAt || 0);
-    });
-    return copy;
-  }, [data, statusFilter, sortBy]);
+  useEffect(() => {
+    const t = setTimeout(() => setServerQuery?.(statusFilter, sortBy, searchQuery.trim()), 180);
+    return () => clearTimeout(t);
+  }, [statusFilter, sortBy, searchQuery, setServerQuery]);
+  const pageRows = data;
+  const pageControls = <ServerPagination meta={serverMeta} loading={serverLoading} onPage={setServerPage} />;
 
   const reset = () => {
     setEditing(null);
@@ -82,31 +79,56 @@ export function UsersAdminCrud({ data = [], reload, notify }) {
 
   const submit = async (event) => {
     event.preventDefault();
+    const fullName = String(form.fullName || '').trim();
+    const phone = normalizePhone(form.phone);
+    if (fullName.length < 2 || fullName.length > 120) {
+      notify('Họ tên phải có từ 2 đến 120 ký tự.', 'error');
+      return;
+    }
+    if (phone && !isValidPhone(phone)) {
+      notify('Số điện thoại không hợp lệ (cần 8–15 chữ số).', 'error');
+      return;
+    }
+    const rawPassword = String(form.password || '');
+    if ((!editing || rawPassword.length > 0) && (rawPassword.length < 8 || utf8ByteLength(rawPassword) > 72)) {
+      notify('Mật khẩu phải từ 8 ký tự và tối đa 72 byte.', 'error');
+      return;
+    }
     try {
-      const payloadBody = editing && !form.password
-        ? Object.fromEntries(Object.entries(form).filter(([key]) => key !== 'password'))
-        : form;
+      const base = {
+        fullName,
+        email: String(form.email || '').trim().toLowerCase(),
+        phone,
+        status: form.status,
+      };
+      const payloadBody = !editing || rawPassword.length > 0
+        ? { ...base, password: rawPassword }
+        : base;
       const payload = editing
         ? await api.put(`/admin/users/${editing.id}`, payloadBody, { auth: true })
-        : await api.post('/admin/users', form, { auth: true });
+        : await api.post('/admin/users', payloadBody, { auth: true });
       notify(payload.message);
       reset();
-      reload();
+      await reload();
     } catch (error) {
-      notify(error.message, 'error');
+      notify(extractApiError(error), 'error');
     }
   };
 
   const toggle = async (user) => {
+    const nextStatus = user.status === 'active' ? 'blocked' : 'active';
+    if (nextStatus === 'blocked') {
+      const ok = await confirmAction(`Khóa tài khoản ${user.fullName || user.email}? Mọi phiên đăng nhập hiện tại của khách sẽ bị thu hồi ngay.`);
+      if (!ok) return;
+    }
     setBusyId(user.id);
     try {
-      const nextStatus = user.status === 'active' ? 'blocked' : 'active';
       const payload = await api.put(`/admin/users/${user.id}/status`, { status: nextStatus }, { auth: true });
       notify(payload.message);
       setViewing((current) => (current?.id === user.id ? { ...current, status: nextStatus } : current));
       await reload();
     } catch (error) {
-      notify(error.message, 'error');
+      notify(extractApiError(error), 'error');
     } finally {
       setBusyId(null);
     }
@@ -216,6 +238,12 @@ export function UsersAdminCrud({ data = [], reload, notify }) {
             </div>
 
             <div className="ap-toolbar__right">
+              <AdminSearchInput
+                value={searchQuery}
+                onChange={setSearchQuery}
+                placeholder="Tìm tên, email, SĐT..."
+                ariaLabel="Tìm khách hàng"
+              />
               <label className="ao-sort-select">
                 <span>Sắp xếp</span>
                 <select value={sortBy} onChange={(e) => setSortBy(e.target.value)} aria-label="Sắp xếp khách hàng">
@@ -228,7 +256,7 @@ export function UsersAdminCrud({ data = [], reload, notify }) {
             </div>
           </div>
 
-          {visibleUsers.length === 0 ? (
+          {pageRows.length === 0 ? (
             <div className="admin-empty-box">
               <UsersRound size={26} />
               <strong>Không tìm thấy khách hàng phù hợp</strong>
@@ -243,7 +271,7 @@ export function UsersAdminCrud({ data = [], reload, notify }) {
                 <span>Thao tác</span>
               </div>
               <div className="ap-rows">
-                {visibleUsers.map((user) => {
+                {pageRows.map((user) => {
                   const isActive = user.status === 'active';
                   const isBusy = busyId === user.id;
 
@@ -310,12 +338,16 @@ export function UsersAdminCrud({ data = [], reload, notify }) {
               </div>
             </div>
           )}
+        {pageControls}
         </section>
       </div>
 
       {viewing && (
         <UserDetailModal
           user={viewing}
+          busy={busyId === viewing.id}
+          notify={notify}
+          onNoteSaved={() => void reload()}
           onClose={() => setViewing(null)}
           onEdit={edit}
           onToggle={toggle}
@@ -337,6 +369,8 @@ export function UsersAdminCrud({ data = [], reload, notify }) {
                 <Field label="Họ và tên">
                   <input
                     required
+                    minLength={2}
+                    maxLength={120}
                     value={form.fullName}
                     placeholder="Nguyễn Văn A"
                     onChange={(e) => setForm({ ...form, fullName: e.target.value })}
@@ -344,6 +378,7 @@ export function UsersAdminCrud({ data = [], reload, notify }) {
                 </Field>
                 <Field label="Số điện thoại">
                   <input
+                    maxLength={30}
                     value={form.phone}
                     placeholder="09xx xxx xxx"
                     onChange={(e) => setForm({ ...form, phone: e.target.value })}
@@ -356,6 +391,7 @@ export function UsersAdminCrud({ data = [], reload, notify }) {
                   <input
                     required
                     type="email"
+                    maxLength={190}
                     value={form.email}
                     placeholder="khachhang@email.com"
                     onChange={(e) => setForm({ ...form, email: e.target.value })}
@@ -375,6 +411,8 @@ export function UsersAdminCrud({ data = [], reload, notify }) {
               <Field label={editing ? 'Mật khẩu mới (bỏ trống nếu giữ nguyên)' : 'Mật khẩu'}>
                 <input
                   required={!editing}
+                  minLength={8}
+                  maxLength={72}
                   type="password"
                   value={form.password}
                   placeholder={editing ? '•••••••• (không bắt buộc)' : 'Nhập mật khẩu tối thiểu 8 ký tự'}

@@ -1,9 +1,9 @@
-import { Fragment } from "react";
+import { Fragment, useEffect, useRef, useState } from "react";
 import '../../../styles/legacy/admin-3d.css';
 import '../../../styles/themes/admin-shopify-slate.css';
 import { Link } from "react-router-dom";
 import {
-  AlertCircle,
+  AlertCircle, Bell, Layers, ChartNoAxesCombined,
   ArrowUpRight,
   ChevronRight,
   CreditCard,
@@ -30,7 +30,10 @@ import { PackagesAdminCrud } from "../packages/Packages";
 import { UsersAdminCrud } from "../users/Users";
 import { CouponsAdmin } from "../coupons/Coupons";
 import { SupportAdmin } from "../support/Support";
-import { SettingsAdmin } from "../settings/Settings";
+import { SettingsWorkspace } from "../operations/SettingsWorkspace";
+import { ServicesAdmin } from "../operations/Services";
+import { FinanceAdmin } from "../operations/Finance";
+import "../operations/operations.css";
 
 const adminNavGroups = [
   {
@@ -38,9 +41,11 @@ const adminNavGroups = [
     items: [[LayoutDashboard, "Tổng quan"]],
   },
   {
-    group: "KINH DOANH & KHO",
+    group: "KINH DOANH",
     items: [
       [ShoppingBag, "Đơn hàng"],
+      [Layers, "Dịch vụ & gia hạn"],
+      [ChartNoAxesCombined, "Báo cáo"],
       [Package, "Sản phẩm"],
       [Tags, "Gói sản phẩm"],
       [CreditCard, "Mã giảm giá"],
@@ -50,13 +55,15 @@ const adminNavGroups = [
     group: "KHÁCH HÀNG & HỆ THỐNG",
     items: [
       [UsersRound, "Khách hàng"],
-      [MessageSquareText, "Yêu cầu hỗ trợ"],
+      [MessageSquareText, "Hỗ trợ & bảo hành"],
       [Settings, "Cài đặt"],
     ],
   },
 ];
 
 const sectionMeta = {
+  "Dịch vụ & gia hạn":"Theo dõi thời hạn, gia hạn và bảo hành theo từng khách hàng.",
+  "Báo cáo":"Doanh thu, giá vốn, chi phí và lợi nhuận theo khoảng ngày.",
   "Tổng quan":
     "Theo dõi doanh thu, tiến độ đơn hàng và sản phẩm bán chạy theo thời gian thực.",
   "Đơn hàng":
@@ -68,34 +75,57 @@ const sectionMeta = {
     "Tạo và kiểm soát điều kiện áp dụng, lượt dùng và thời hạn voucher.",
   "Khách hàng":
     "Quản lý tài khoản khách hàng, thông tin liên hệ và trạng thái hoạt động.",
-  "Yêu cầu hỗ trợ":
+  "Hỗ trợ & bảo hành":
     "Tiếp nhận phiếu bảo hành, xem ảnh đính kèm và gửi phản hồi cho khách.",
   "Cài đặt":
     "Thiết lập thông tin thương hiệu, kênh liên hệ nhanh và chính sách cửa hàng.",
 };
 
 const paginatedTabs = new Set([
+  "Dịch vụ & gia hạn",
   "Đơn hàng",
   "Sản phẩm",
   "Khách hàng",
   "Gói sản phẩm",
   "Mã giảm giá",
-  "Yêu cầu hỗ trợ",
+  "Hỗ trợ & bảo hành",
 ]);
 
 const mobileQuickTabs = [
   { key: "Tổng quan", shortLabel: "Tổng quan", Icon: LayoutDashboard },
   { key: "Đơn hàng", shortLabel: "Đơn hàng", Icon: ShoppingBag },
   { key: "Sản phẩm", shortLabel: "Sản phẩm", Icon: Package },
-  { key: "Yêu cầu hỗ trợ", shortLabel: "Hỗ trợ", Icon: MessageSquareText },
+  { key: "Hỗ trợ & bảo hành", shortLabel: "Hỗ trợ", Icon: MessageSquareText },
 ];
 
 const mobileQuickKeys = new Set(mobileQuickTabs.map((item) => item.key));
 
 import { useAdminPage } from './useAdminPage.js';
 export default function AdminPage() {
-  const { active, sidebarOpen, setSidebarOpen, sidebarCollapsed, dashboard, loading, products, packages, page, setPage, pageCount, total, pill, navRef, user, notify, reloadCatalog, reloadContent, loadError, toggleMenu, loadBase, load, data, signOut, choose } = useAdminPage();
-  const pendingOrdersCount = dashboard?.stats?.pendingOrders || 0;
+  const { alerts, refreshAlerts, refreshSignal, handleManualRefresh, serverMeta, serverLoading, setServerPage, setServerQuery, serverPaged, active, sidebarOpen, setSidebarOpen, sidebarCollapsed, dashboard, loading, products, packages, categories, total, pill, navRef, user, notify, reloadCatalog, reloadContent, loadError, toggleMenu, loadBase, load, data, signOut, choose } = useAdminPage();
+  const pendingOrdersCount = (alerts ? alerts.pending + alerts.processing : dashboard?.stats?.pendingOrders) || 0;
+  const [alertsOpen, setAlertsOpen] = useState(false);
+  const alertsRef = useRef(null);
+
+  useEffect(() => {
+    if (!alertsOpen) return undefined;
+    const onPointerDown = (event) => {
+      if (alertsRef.current && !alertsRef.current.contains(event.target)) {
+        setAlertsOpen(false);
+      }
+    };
+    const onKeyDown = (event) => {
+      if (event.key === "Escape") setAlertsOpen(false);
+    };
+    document.addEventListener("mousedown", onPointerDown);
+    document.addEventListener("keydown", onKeyDown);
+    return () => {
+      document.removeEventListener("mousedown", onPointerDown);
+      document.removeEventListener("keydown", onKeyDown);
+    };
+  }, [alertsOpen]);
+
+  const alertRows = alerts ? [["Đơn chờ xác nhận", alerts.pending, "Đơn hàng"], ["Đơn chờ bàn giao", alerts.processing, "Đơn hàng"], ["Sắp hết hạn", alerts.services.expiring, "Dịch vụ & gia hạn"], ["Chờ gia hạn", alerts.renewals, "Dịch vụ & gia hạn"], ["Hỗ trợ chờ xử lý", alerts.support, "Hỗ trợ & bảo hành"], ["Telegram chờ gửi lại", alerts.telegram, "Đơn hàng"]] : [];
   return (
     <div
       className={`admin-shell admin-console ${sidebarCollapsed ? "is-collapsed" : ""}`}
@@ -139,13 +169,13 @@ export default function AdminPage() {
                   <Icon size={17} />
                   <span>{label}</span>
                   {label === "Đơn hàng" &&
-                    dashboard?.stats?.pendingOrders > 0 && (
+                    pendingOrdersCount > 0 && (
                       <b
-                        key={dashboard.stats.pendingOrders}
+                        key={pendingOrdersCount}
                         className="admin-pending-badge"
-                        aria-label={`${dashboard.stats.pendingOrders} đơn chờ xác nhận`}
+                        aria-label={`${pendingOrdersCount} đơn chờ xác nhận`}
                       >
-                        {dashboard.stats.pendingOrders}
+                        {pendingOrdersCount}
                       </b>
                     )}
                 </button>
@@ -216,6 +246,37 @@ export default function AdminPage() {
           </div>
 
           <div className="admin-header__actions">
+            <div ref={alertsRef} className="hp-admin-alerts">
+              <button
+                type="button"
+                className="admin-toggle-btn"
+                aria-label="Thông báo admin"
+                aria-expanded={alertsOpen}
+                onClick={() => setAlertsOpen((v) => !v)}
+              >
+                <Bell size={19} />
+                {alertRows.some((r) => r[1] > 0) && <i />}
+              </button>
+              {alertsOpen && (
+                <div className="hp-admin-alert-pop">
+                  <strong>Công việc cần xử lý</strong>
+                  {!alerts && <small className="hp-admin-muted">Chưa tải được dữ liệu.</small>}
+                  {alertRows.map(([label, count, target]) => (
+                    <button
+                      type="button"
+                      key={label}
+                      onClick={() => {
+                        setAlertsOpen(false);
+                        choose(target);
+                      }}
+                    >
+                      <span>{label}</span>
+                      <b className={count > 0 ? "has-items" : ""}>{count}</b>
+                    </button>
+                  ))}
+                </div>
+              )}
+            </div>
             <Link
               to="/"
               className="admin-store-link"
@@ -248,11 +309,11 @@ export default function AdminPage() {
             <button
               type="button"
               className="admin-refresh-btn pressable"
-              onClick={load}
-              disabled={loading}
+              onClick={handleManualRefresh}
+              disabled={loading || serverLoading}
             >
-              <RefreshCcw size={14} className={loading ? "is-spinning" : ""} />
-              <span>{loading ? "Đang tải..." : "Làm mới"}</span>
+              <RefreshCcw size={14} className={loading || serverLoading ? "is-spinning" : ""} />
+              <span>{loading || serverLoading ? "Đang tải..." : "Làm mới"}</span>
             </button>
           </div>
 
@@ -296,43 +357,24 @@ export default function AdminPage() {
             <AdminSection
               active={active}
               data={data}
+              refreshSignal={refreshSignal}
+              serverMeta={serverPaged ? serverMeta : null}
+              serverLoading={serverLoading}
+              setServerPage={setServerPage}
+              setServerQuery={serverPaged ? setServerQuery : null}
               reload={async () => {
-                await load();
+                await Promise.all([load(), refreshAlerts()]);
                 await Promise.all([reloadCatalog(), reloadContent()]);
               }}
               notify={notify}
               products={products}
               packages={packages}
+              categories={categories}
               refreshBase={loadBase}
             />
           )}
 
-          {!loading &&
-            !loadError &&
-            paginatedTabs.has(active) &&
-            pageCount > 1 && (
-              <div className="pagination">
-                <button
-                  type="button"
-                  className="pressable"
-                  disabled={page <= 1}
-                  onClick={() => setPage((p) => p - 1)}
-                >
-                  Trước
-                </button>
-                <span>
-                  Trang {page}/{pageCount} · {total} kết quả
-                </span>
-                <button
-                  type="button"
-                  className="pressable"
-                  disabled={page >= pageCount}
-                  onClick={() => setPage((p) => p + 1)}
-                >
-                  Sau
-                </button>
-              </div>
-            )}
+
         </div>
       </main>
 
@@ -387,10 +429,12 @@ function AdminSection(props) {
       return <UsersAdminCrud {...props} />;
     case "Mã giảm giá":
       return <CouponsAdmin {...props} />;
-    case "Yêu cầu hỗ trợ":
+    case "Hỗ trợ & bảo hành":
       return <SupportAdmin {...props} />;
     case "Cài đặt":
-      return <SettingsAdmin {...props} />;
+      return <SettingsWorkspace {...props} />;
+    case "Dịch vụ & gia hạn": return <ServicesAdmin {...props}/>;
+    case "Báo cáo": return <FinanceAdmin {...props}/>;
     default:
       return null;
   }

@@ -3,11 +3,21 @@ import { Navigate, useLocation } from 'react-router-dom';
 import { useAuth } from '../features/auth/AuthContext';
 import BrandPreloader from '../shared/components/BrandPreloader';
 
-export function AuthPromptRedirect({ redirectTo = null, tab = 'login' }) {
-  const { openAuthModal } = useAuth();
+export function AuthPromptRedirect({ redirectTo = null, tab = 'login', fromLogin = false }) {
+  const { user, loading, openAuthModal } = useAuth();
+  const shouldOpen = !loading && !user;
+
   useEffect(() => {
-    openAuthModal({ tab, redirectTo });
-  }, [openAuthModal, tab, redirectTo]);
+    if (shouldOpen) {
+      openAuthModal({ tab, redirectTo, redirectAdminToDashboard: fromLogin });
+    }
+  }, [shouldOpen, openAuthModal, tab, redirectTo, fromLogin]);
+
+  if (loading) return <BrandPreloader compact label="Đang kiểm tra phiên..." />;
+  if (user) {
+    const destination = redirectTo || (fromLogin && user.role === 'admin' ? '/admin' : '/');
+    return <Navigate to={destination} replace />;
+  }
   return <Navigate to="/" replace />;
 }
 

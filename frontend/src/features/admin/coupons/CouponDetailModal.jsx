@@ -5,14 +5,14 @@ import { Calendar, Check, Copy, Eye, EyeOff, Pencil, Tag, X } from 'lucide-react
 import { formatCurrency } from "../../catalog/productData";
 
 import { useModalFocus } from '../shared/Shared';
-import { isExpiredCoupon, formatCouponDate, formatDiscountValue } from './coupons.helpers.js';
+import { couponStatus, formatCouponDate, formatDiscountValue } from './coupons.helpers.js';
 
 export default function CouponDetailModal({ item, onClose, onEdit, onToggle, onCopy, copiedCode }) {
   const modalRef = useRef(null);
   useModalFocus(modalRef, onClose, false);
 
-  const expired = isExpiredCoupon(item);
-  const isActive = Boolean(item.isActive) && !expired;
+  const status = couponStatus(item);
+  const isActive = status.key === 'active';
 
   return createPortal(
     <div className="admin-modal-backdrop" onClick={onClose}>
@@ -29,8 +29,8 @@ export default function CouponDetailModal({ item, onClose, onEdit, onToggle, onC
           <div className="ao-detail-modal__title">
             <div className="ao-detail-modal__code-row">
               <h2>Chi tiết mã giảm giá</h2>
-              <span className={`status-badge ${isActive ? 'status-badge--completed' : expired ? 'status-badge--pending' : 'status-badge--cancelled'}`}>
-                {expired ? 'Hết hạn' : item.isActive ? 'Đang bật' : 'Đã tắt'}
+              <span className={`status-badge ${isActive ? 'status-badge--completed' : status.key === 'disabled' ? 'status-badge--cancelled' : 'status-badge--pending'}`}>
+                {status.label}
               </span>
             </div>
             <div className="ao-detail-modal__sub">
@@ -85,7 +85,7 @@ export default function CouponDetailModal({ item, onClose, onEdit, onToggle, onC
             <dl className="ao-detail-meta">
               <div>
                 <dt>Tổng lượt dùng</dt>
-                <dd>{item.usageLimit || 0} lượt</dd>
+                <dd>{Number(item.usageLimit)>0 ? `${item.usedCount || 0}/${item.usageLimit} lượt` : 'Không giới hạn'}</dd>
               </div>
               <div>
                 <dt>Mỗi khách tối đa</dt>

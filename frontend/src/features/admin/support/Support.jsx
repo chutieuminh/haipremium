@@ -1,4 +1,5 @@
-import { useMemo, useState } from 'react';
+import { ServerPagination } from '../shared/ServerPagination.jsx';
+import { useEffect, useMemo, useState } from 'react';
 import {
   Archive,
   CheckCircle2,
@@ -11,10 +12,11 @@ import {
 } from 'lucide-react';
 
 import { api } from "../../../services/api/client";
+import { extractApiError } from "../../auth/authValidation";
 import { SupportImages } from "../../support/components/SupportImages";
 import { createMicroTiltHandlers } from "../../../shared/utils/tactile3d";
 
-import { AdminCrudModal, Field } from '../shared/Shared';
+import { AdminCrudModal, AdminSearchInput, Field } from '../shared/Shared';
 
 const kpiTilt = createMicroTiltHandlers(2.4);
 
@@ -22,14 +24,17 @@ const QUICK_REPLIES = [
   [
     'Đã bảo hành 1-1',
     'Hải Premium đã kiểm tra và hoàn tất bảo hành/cấp lại thông tin tài khoản mới cho bạn. Bạn vui lòng kiểm tra lại và liên hệ shop nếu cần hỗ trợ thêm nhé!',
+    'resolved',
   ],
   [
     'Hướng dẫn kích hoạt',
     'Bạn vui lòng đăng xuất hoàn toàn, xóa bộ nhớ đệm trình duyệt rồi đăng nhập lại theo hướng dẫn kèm đơn hàng. Nếu vẫn gặp lỗi, hãy nhắn trực tiếp qua Zalo để kỹ thuật hỗ trợ ngay.',
+    'resolved',
   ],
   [
     'Cần thêm thông tin',
     'Shop đã tiếp nhận yêu cầu của bạn. Để xử lý nhanh nhất, bạn vui lòng cung cấp thêm email đăng nhập hoặc ảnh chụp màn hình lỗi qua Zalo hỗ trợ giúp shop nhé.',
+    'in_progress',
   ],
 ];
 
@@ -52,18 +57,21 @@ function formatTicketTime(value) {
   const d = new Date(value);
   if (Number.isNaN(d.getTime())) return { date: '-', time: '' };
   return {
-    date: d.toLocaleDateString('vi-VN', { day: '2-digit', month: '2-digit', year: 'numeric' }),
-    time: d.toLocaleTimeString('vi-VN', { hour: '2-digit', minute: '2-digit' }),
+    date: d.toLocaleDateString('vi-VN', { timeZone: 'Asia/Ho_Chi_Minh', day: '2-digit', month: '2-digit', year: 'numeric' }),
+    time: d.toLocaleTimeString('vi-VN', { timeZone: 'Asia/Ho_Chi_Minh', hour: '2-digit', minute: '2-digit' }),
   };
 }
 
-export function SupportAdmin({ data = [], reload, notify }) {
+export function SupportAdmin({ serverMeta,serverLoading,setServerPage,setServerQuery,data = [], reload, notify }) {
   const [selected, setSelected] = useState(null);
   const [reply, setReply] = useState('');
+  const [replyStatus, setReplyStatus] = useState('resolved');
   const [filter, setFilter] = useState('all');
+  const [searchQuery, setSearchQuery] = useState('');
   const [sortBy, setSortBy] = useState('pending_first');
 
   const counts = useMemo(() => {
+    if(serverMeta?.summary) return serverMeta.summary;
     const result = { all: data.length, open: 0, resolved: 0, closed: 0, withImages: 0 };
     for (const item of data) {
       const meta = getSupportStatusMeta(item.status);
@@ -71,44 +79,41 @@ export function SupportAdmin({ data = [], reload, notify }) {
       if (Array.isArray(item.attachments) && item.attachments.length > 0) result.withImages += 1;
     }
     return result;
-  }, [data]);
+  }, [data,serverMeta]);
 
-  const visibleTickets = useMemo(() => {
-    const base = filter === 'all'
-      ? data
-      : data.filter((item) => getSupportStatusMeta(item.status).group === filter);
-    const copy = [...base];
-    copy.sort((a, b) => {
-      if (sortBy === 'oldest') return new Date(a.createdAt || 0) - new Date(b.createdAt || 0);
-      if (sortBy === 'pending_first') {
-        const aOpen = getSupportStatusMeta(a.status).group === 'open' ? 0 : 1;
-        const bOpen = getSupportStatusMeta(b.status).group === 'open' ? 0 : 1;
-        if (aOpen !== bOpen) return aOpen - bOpen;
-      }
-      return new Date(b.createdAt || 0) - new Date(a.createdAt || 0);
-    });
-    return copy;
-  }, [data, filter, sortBy]);
+  useEffect(() => {
+    const t = setTimeout(() => setServerQuery?.(filter, sortBy, searchQuery.trim()), 180);
+    return () => clearTimeout(t);
+  }, [filter, sortBy, searchQuery, setServerQuery]);
+  const pageRows = data;
+  const pageControls = <ServerPagination meta={serverMeta} loading={serverLoading} onPage={setServerPage} />;
 
   const openTicket = (item) => {
     setSelected(item);
     setReply(item.adminReply || '');
+    const current = String(item.status || 'open').toLowerCase();
+    setReplyStatus(current === 'open' ? 'resolved' : current);
   };
 
   const resolve = async (event) => {
     event.preventDefault();
-    if (!selected || !reply.trim()) return;
+    if (!selected) return;
+    const trimmed = reply.trim();
+    if (replyStatus === 'resolved' && !trimmed) {
+      notify('Vui lòng nhập nội dung phản hồi cho khách hàng.', 'error');
+      return;
+    }
     try {
       const payload = await api.put(
         `/admin/support-requests/${selected.id}`,
-        { status: 'resolved', adminReply: reply.trim() },
+        { status: replyStatus, adminReply: trimmed || null },
         { auth: true },
       );
       notify(payload.message);
       setSelected(null);
       await reload();
     } catch (error) {
-      notify(error.message, 'error');
+      notify(extractApiError(error), 'error');
     }
   };
 
@@ -215,6 +220,12 @@ export function SupportAdmin({ data = [], reload, notify }) {
             </div>
 
             <div className="ap-toolbar__right">
+              <AdminSearchInput
+                value={searchQuery}
+                onChange={setSearchQuery}
+                placeholder="Tìm tiêu đề, khách, mã đơn..."
+                ariaLabel="Tìm yêu cầu hỗ trợ"
+              />
               <label className="ao-sort-select">
                 <span>Sắp xếp</span>
                 <select value={sortBy} onChange={(e) => setSortBy(e.target.value)} aria-label="Sắp xếp yêu cầu hỗ trợ">
@@ -226,7 +237,7 @@ export function SupportAdmin({ data = [], reload, notify }) {
             </div>
           </div>
 
-          {visibleTickets.length === 0 ? (
+          {pageRows.length === 0 ? (
             <div className="admin-empty-box">
               <CheckCircle2 size={26} />
               <strong>Không có yêu cầu nào trong mục này</strong>
@@ -241,7 +252,7 @@ export function SupportAdmin({ data = [], reload, notify }) {
                 <span>Thao tác</span>
               </div>
               <div className="ap-rows">
-                {visibleTickets.map((item) => {
+                {pageRows.map((item) => {
                   const statusMeta = getSupportStatusMeta(item.status);
                   const isOpen = statusMeta.group === 'open';
                   const attachmentCount = Array.isArray(item.attachments) ? item.attachments.length : 0;
@@ -278,6 +289,7 @@ export function SupportAdmin({ data = [], reload, notify }) {
                       <div className="ap-cell-price">
                         <div className="au-inline-meta au-inline-meta--strong">
                           <UserRound size={12} /> <span>{item.user?.fullName || 'Khách hàng'}</span>
+                          {item.user?.email && <small>· {item.user.email}</small>}
                         </div>
                         <small className="au-inline-meta">
                           <ShoppingBag size={11} />
@@ -309,6 +321,7 @@ export function SupportAdmin({ data = [], reload, notify }) {
               </div>
             </div>
           )}
+        {pageControls}
         </section>
       </div>
 
@@ -327,12 +340,13 @@ export function SupportAdmin({ data = [], reload, notify }) {
                 <small>Khách hàng &amp; đơn liên quan</small>
                 <div className="asr-modal-meta">
                   <strong>{selected.user?.fullName || 'Khách hàng'}</strong>
+                  {selected.user?.email && <><span>·</span><span>{selected.user.email}</span></>}
                   <span>·</span>
                   <code>{selected.order?.orderCode || 'Không gắn đơn'}</code>
                   {selected.createdAt && (
                     <>
                       <span>·</span>
-                      <span>{new Date(selected.createdAt).toLocaleString('vi-VN')}</span>
+                      <span>{new Date(selected.createdAt).toLocaleString('vi-VN', { timeZone: 'Asia/Ho_Chi_Minh' })}</span>
                     </>
                   )}
                 </div>
@@ -344,6 +358,10 @@ export function SupportAdmin({ data = [], reload, notify }) {
               )}
             </div>
 
+            {selected.order?.items?.length>0&&<div className="ao-detail-card hp-admin-extension">
+                <strong>Kiểm tra bảo hành tại thời điểm gửi yêu cầu</strong>
+                {selected.order.items.map(item=>{const end=item.warrantyExpiresAt?new Date(item.warrantyExpiresAt):null;const at=new Date(selected.createdAt);const status=selected.order.orderStatus!=='completed'?'Chưa bàn giao':item.warrantyModeSnapshot==='none'?'Không bảo hành':!end?'Chưa xác nhận hạn bảo hành':at<end?'Còn bảo hành':'Hết bảo hành';return <div key={item.id} className="hp-admin-line"><span>{item.packageName}</span><strong>{status}</strong></div>;})}
+            </div>}
             <div className="asr-message-box">
               <small>Nội dung khách gửi</small>
               <p>{selected.message}</p>
@@ -353,12 +371,15 @@ export function SupportAdmin({ data = [], reload, notify }) {
             <div className="asr-templates">
               <small>Mẫu trả lời nhanh</small>
               <div className="ap-chip-row">
-                {QUICK_REPLIES.map(([label, text]) => (
+                {QUICK_REPLIES.map(([label, text, suggestedStatus]) => (
                   <button
                     key={label}
                     type="button"
                     className="ap-chip-btn"
-                    onClick={() => setReply(text)}
+                    onClick={() => {
+                      setReply(text);
+                      if (suggestedStatus) setReplyStatus(suggestedStatus);
+                    }}
                   >
                     {label}
                   </button>
@@ -366,9 +387,19 @@ export function SupportAdmin({ data = [], reload, notify }) {
               </div>
             </div>
 
+            <Field label="Trạng thái phiếu">
+              <select value={replyStatus} onChange={(e) => setReplyStatus(e.target.value)}>
+                <option value="open">Chờ xử lý</option>
+                <option value="in_progress">Đang xử lý</option>
+                <option value="resolved">Đã giải quyết</option>
+                <option value="closed">Đã đóng</option>
+              </select>
+            </Field>
+
             <Field label="Nội dung phản hồi gửi khách hàng">
               <textarea
-                required
+                required={replyStatus === 'resolved'}
+                maxLength={10000}
                 rows={4}
                 value={reply}
                 placeholder="Nhập hướng dẫn hoặc thông tin bảo hành gửi tới khách hàng..."

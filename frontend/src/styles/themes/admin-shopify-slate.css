@@ -622,3 +622,221 @@ html.hp-admin-theme .scroll-top-button {
     color: var(--adm-muted);
   }
 }
+
+/* ==========================================================================
+   7. UNIFIED POLISH: REMOVE INDIGO LEFTOVERS, PAGINATION & CRISP READABILITY
+   ========================================================================== */
+html.hp-admin-theme .admin-main {
+  min-width: 0;
+  max-width: 100%;
+  overflow-x: clip;
+}
+
+html.hp-admin-theme .admin-content {
+  width: 100%;
+  min-width: 0;
+  max-width: 1380px;
+  box-sizing: border-box;
+  grid-template-columns: minmax(0, 1fr);
+  padding: 22px 26px 42px;
+  gap: 18px;
+}
+
+html.hp-admin-theme .ao-workspace,
+html.hp-admin-theme .ap-workspace,
+html.hp-admin-theme .ad-dashboard {
+  grid-template-columns: minmax(0, 1fr);
+  min-width: 0;
+  max-width: 100%;
+}
+
+html.hp-admin-theme .admin-panel,
+html.hp-admin-theme .admin-panel__head > div {
+  min-width: 0;
+  max-width: 100%;
+  box-sizing: border-box;
+}
+
+html.hp-admin-theme .admin-header__actions > .hp-admin-alerts {
+  display: block !important;
+}
+
+@media (max-width: 960px) {
+  html.hp-admin-theme .admin-content {
+    padding: 16px 16px 36px !important;
+    gap: 16px;
+  }
+}
+
+html.hp-admin-theme .admin-console .ao-kpi-card.is-selected {
+  border-color: var(--adm-accent) !important;
+  box-shadow:
+    0 0 0 1.5px var(--adm-accent),
+    var(--hp-shadow-hover) !important;
+}
+
+html.hp-admin-theme .admin-console .ao-row:hover,
+html.hp-admin-theme .admin-console .ao-row:focus-visible,
+html.hp-admin-theme .admin-console .ap-row:hover,
+html.hp-admin-theme .admin-console .ap-row:focus-visible {
+  border-left-color: var(--adm-accent) !important;
+}
+
+html.hp-admin-theme .admin-ticket-code {
+  background: var(--adm-accent-tint) !important;
+  color: var(--adm-ink) !important;
+  border: 1px solid var(--adm-border-strong);
+}
+
+html.hp-admin-theme .admin-action-menu__panel button.is-primary {
+  background: var(--adm-accent-tint) !important;
+  color: var(--adm-ink) !important;
+}
+
+html.hp-admin-theme .admin-crud-modal .form-field input:focus,
+html.hp-admin-theme .admin-crud-modal .form-field select:focus,
+html.hp-admin-theme .admin-crud-modal .form-field textarea:focus {
+  border-color: var(--adm-accent) !important;
+  box-shadow: 0 0 0 3px rgba(31, 35, 40, 0.1) !important;
+}
+
+html.hp-admin-theme .ap-toolbar__right {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+/* Crisp Pagination (Desktop numbers + Mobile compact bar) */
+html.hp-admin-theme .pagination {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  padding-top: 12px;
+}
+
+html.hp-admin-theme .pagination__pages {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+}
+
+html.hp-admin-theme .pagination__nav,
+html.hp-admin-theme .pagination__page {
+  height: 34px;
+  border-radius: 9px !important;
+  border: 1px solid var(--adm-border-strong) !important;
+  background: #ffffff !important;
+  color: var(--adm-ink-2) !important;
+  font-size: 12.5px;
+  font-weight: 700;
+  cursor: pointer;
+  transition: background-color 0.15s ease, border-color 0.15s ease, color 0.15s ease;
+}
+
+html.hp-admin-theme .pagination__nav {
+  padding: 0 12px;
+}
+
+html.hp-admin-theme .pagination__page {
+  min-width: 34px;
+  padding: 0 8px;
+  font-variant-numeric: tabular-nums;
+}
+
+html.hp-admin-theme .pagination__nav:hover:not(:disabled),
+html.hp-admin-theme .pagination__page:hover:not(:disabled) {
+  border-color: var(--adm-accent) !important;
+  color: var(--adm-ink) !important;
+  background: var(--adm-subtle) !important;
+}
+
+html.hp-admin-theme .pagination__page.is-active {
+  background: var(--adm-accent) !important;
+  border-color: var(--adm-accent) !important;
+  color: #ffffff !important;
+  opacity: 1 !important;
+}
+
+html.hp-admin-theme .pagination__gap {
+  padding: 0 4px;
+  color: var(--adm-muted);
+}
+
+html.hp-admin-theme .pagination__summary {
+  margin: 0 4px;
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--adm-muted);
+  font-variant-numeric: tabular-nums;
+}
+
+@media (max-width: 768px) {
+  html.hp-admin-theme .admin-content {
+    padding: 14px 12px calc(84px + env(safe-area-inset-bottom, 0px)) !important;
+    gap: 14px;
+  }
+
+  html.hp-admin-theme .ap-toolbar__right {
+    width: 100%;
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: 8px;
+  }
+
+  html.hp-admin-theme .ap-toolbar__right .ao-sort-select {
+    width: 100%;
+    justify-content: space-between;
+  }
+
+  html.hp-admin-theme .ap-toolbar__right .ao-sort-select select {
+    flex: 1;
+    min-width: 0;
+  }
+
+  html.hp-admin-theme .hp-admin-panel .admin-panel__head {
+    flex-direction: column;
+    align-items: stretch;
+    gap: 10px;
+    margin-bottom: 0 !important;
+  }
+
+  html.hp-admin-theme .hp-admin-panel .admin-panel__head > .button {
+    width: 100%;
+    justify-content: center;
+  }
+
+  html.hp-admin-theme .hp-admin-panel .admin-panel__head > .hp-admin-toolbar__group {
+    width: 100%;
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 8px;
+  }
+
+  html.hp-admin-theme .hp-admin-panel .admin-panel__head > .hp-admin-toolbar__group > * {
+    justify-content: center;
+    text-align: center;
+  }
+
+  html.hp-admin-theme .pagination {
+    justify-content: space-between;
+    flex-wrap: nowrap;
+    gap: 8px;
+  }
+
+  html.hp-admin-theme .pagination__pages {
+    display: none;
+  }
+
+  html.hp-admin-theme .pagination__nav {
+    min-width: 74px;
+    height: 36px;
+  }
+
+  html.hp-admin-theme .pagination__summary {
+    flex: 1;
+    text-align: center;
+  }
+}

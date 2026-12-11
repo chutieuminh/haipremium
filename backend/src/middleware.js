@@ -30,6 +30,7 @@ export const authenticate = async (req, res, next) => {
     if (!user || user.status !== 'active') throw new AppError('Tài khoản không tồn tại hoặc đã bị khóa.', 401);
     res.set('Cache-Control', 'no-store');
     req.user = user;
+    req.authSessionId = payload.sid;
     next();
   } catch (error) {
     if (error instanceof AppError) return next(error);

@@ -1,7 +1,7 @@
 import { Op, fn, col, literal, where as sqlWhere } from 'sequelize';
 import { Category, Product, ProductPackage } from '../../models.js';
 import { AppError, success } from '../../common/http.js';
-import { serializeProduct } from '../../common/serializers.js';
+import { serializeProduct, serializePackage } from '../../common/serializers.js';
 import { actualSalesAttributes, completedSales } from '../../services/productSales.js';
 import { pageParams, validateMoney } from '../../services/validation.js';
 
@@ -19,11 +19,11 @@ export const listProducts = async (req, res) => {
   }
   if (req.query.featured === 'true') where.isFeatured = true;
   if (req.query.bestSeller === 'true') where.isBestSeller = true;
-  const effectivePrice = literal('(SELECT COALESCE(MIN(pp.salePrice), Product.basePrice) FROM product_packages pp WHERE pp.productId = Product.id AND pp.isActive = 1)');
+  const effectivePrice = literal('(SELECT COALESCE(MIN(pp.salePrice), Product.basePrice) FROM product_packages pp WHERE pp.productId = Product.id AND pp.isActive = 1 AND pp.deletedAt IS NULL)');
   const conditions = [];
   if (req.query.maxPrice !== undefined) { validateMoney(req.query.maxPrice, 'maxPrice'); conditions.push(sqlWhere(effectivePrice, { [Op.lte]: Number(req.query.maxPrice) })); }
-  if (req.query.stock === 'true') conditions.push(literal('EXISTS (SELECT 1 FROM product_packages pp WHERE pp.productId = Product.id AND pp.isActive = 1)'));
-  const originalPrice = literal('(COALESCE((SELECT pp.originalPrice FROM product_packages pp WHERE pp.productId = Product.id AND pp.isActive = 1 ORDER BY pp.salePrice ASC, pp.id ASC LIMIT 1), Product.originalPrice))');
+  if (req.query.stock === 'true') conditions.push(literal('EXISTS (SELECT 1 FROM product_packages pp WHERE pp.productId = Product.id AND pp.isActive = 1 AND pp.deletedAt IS NULL)'));
+  const originalPrice = literal('(COALESCE((SELECT pp.originalPrice FROM product_packages pp WHERE pp.productId = Product.id AND pp.isActive = 1 AND pp.deletedAt IS NULL ORDER BY pp.salePrice ASC, pp.id ASC LIMIT 1), Product.originalPrice))');
   if (req.query.sale === 'true') conditions.push(sqlWhere(originalPrice, { [Op.gt]: effectivePrice }));
   const badgeValues = { hot: ['hot','nổi bật'], 'best-seller': ['bán chạy','ban chay'], new: ['mới','moi'] };
   const badges = String(req.query.badges || '').split(',').flatMap(b => Object.hasOwn(badgeValues,b) ? badgeValues[b] : []);
@@ -36,7 +36,7 @@ export const listProducts = async (req, res) => {
     popular: [[completedSales, 'DESC']],
     rating: [['averageRating', 'DESC']],
     newest: [['createdAt', 'DESC']],
-    discount: [[literal('(COALESCE((SELECT pp.originalPrice - pp.salePrice FROM product_packages pp WHERE pp.productId = Product.id AND pp.isActive = 1 ORDER BY pp.salePrice ASC, pp.id ASC LIMIT 1), Product.originalPrice - Product.basePrice))'), 'DESC']],
+    discount: [[literal('(COALESCE((SELECT pp.originalPrice - pp.salePrice FROM product_packages pp WHERE pp.productId = Product.id AND pp.isActive = 1 AND pp.deletedAt IS NULL ORDER BY pp.salePrice ASC, pp.id ASC LIMIT 1), Product.originalPrice - Product.basePrice))'), 'DESC']],
     featured: [['sortOrder','ASC'], ['isFeatured', 'DESC'], [completedSales, 'DESC']],
   };
   const order = [...(Object.hasOwn(orderMap, req.query.sort) ? orderMap[req.query.sort] : orderMap.featured), ['id','ASC']];
@@ -81,5 +81,5 @@ export const listProductPackages = async (req, res) => {
   const product = await Product.findOne({ where: { id: req.params.productId, status: 'active' }, include: [productInclude[0]] });
   if (!product) throw new AppError('Không tìm thấy sản phẩm.', 404);
   const packages = await ProductPackage.findAll({ where: { productId: product.id, isActive: true }, order: [['sortOrder','ASC'],['salePrice', 'ASC'],['id','ASC']] });
-  return success(res, packages);
+  return success(res, packages.map(item=>serializePackage(item)));
 };

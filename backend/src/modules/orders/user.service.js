@@ -1,6 +1,7 @@
 import { Op } from 'sequelize';
 import { sequelize } from '../../config.js';
 import { Cart, CartItem, Category, CouponUsage, Order, OrderItem, Product, ProductPackage } from '../../models.js';
+import { assertAvailableComponents, packageSnapshot } from '../../services/packageAvailability.js';
 import { AppError } from '../../common/http.js';
 import { calculateCoupon } from '../../common/pricing.js';
 import { assertCheckoutSnapshot, assertReplay } from '../../services/checkout.js';
@@ -9,7 +10,7 @@ import { findValidCoupon } from '../../services/coupons.js';
 import { notifyOrder } from '../../services/notifications.js';
 import { cartInclude, serializeCart, orderInclude } from '../user-shared.js';
 
-async function getRenewalSource(userId, itemId, pkg, transaction) {
+async function getRenewalSource(userId, itemId, pkg, quantity, transaction) {
   if (itemId == null) return null;
   const source = await OrderItem.findOne({
     where: { id: itemId, productId: pkg.productId },
@@ -19,6 +20,7 @@ async function getRenewalSource(userId, itemId, pkg, transaction) {
   });
   if (!source) throw new AppError('Không tìm thấy gói đã bàn giao phù hợp để gia hạn.', 422);
 
+  if (Number(source.quantity) !== Number(quantity)) throw new AppError('Số lượng gia hạn phải bằng số lượng gói gốc.',422);
   const existing = await Order.findOne({
     where: {
       userId,
@@ -51,6 +53,7 @@ export async function createCustomerOrder(userId, body, code) {
         lock: transaction.LOCK.UPDATE,
       });
       if (!pkg || !pkg.isActive || !pkg.product || pkg.product.status !== 'active') throw new AppError(`Gói ${item.packageLabel} không còn khả dụng.`, 422);
+      await assertAvailableComponents(pkg, transaction);
       subtotal += Number(pkg.salePrice) * item.quantity;
       lockedPackages.push({ pkg, quantity: item.quantity });
     }
@@ -60,7 +63,7 @@ export async function createCustomerOrder(userId, body, code) {
     const coupon = await findValidCoupon(body.couponCode, subtotal, userId, transaction);
     const discountAmount = calculateCoupon(coupon, subtotal);
     assertCheckoutSnapshot(cartItems[0], Number(lockedPackages[0].pkg.salePrice), discountAmount, body);
-    const renewal = await getRenewalSource(userId, body.renewalItemId, lockedPackages[0].pkg, transaction);
+    const renewal = await getRenewalSource(userId, body.renewalItemId, lockedPackages[0].pkg, lockedPackages[0].quantity, transaction);
     const order = await Order.create({
       orderCode: code,
       userId: userId,
@@ -73,6 +76,8 @@ export async function createCustomerOrder(userId, body, code) {
       discountAmount,
       total: Math.round((subtotal - discountAmount) * 100) / 100,
       orderStatus: 'pending',
+      telegramPending: true,
+      telegramNextAttemptAt: new Date(),
       renewalItemId: renewal?.id ?? null,
       renewalOrderCode: renewal?.order.orderCode ?? null,
     }, { transaction });
@@ -87,6 +92,7 @@ export async function createCustomerOrder(userId, body, code) {
         packageName: pkg.name,
         accountType: pkg.components?.length ? 'Combo nhiều sản phẩm' : pkg.accountType,
         components: pkg.components || [],
+        ...packageSnapshot(pkg),
         unitPrice: pkg.salePrice,
         quantity,
         lineTotal: Math.round(Number(pkg.salePrice) * quantity * 100) / 100,

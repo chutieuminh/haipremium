@@ -6,26 +6,38 @@ export function useCustomerOrders(userId) {
   const [loading, setLoading] = useState(true);
   const [loadError, setLoadError] = useState('');
   const request = useRef(0);
+  const pending = useRef(null);
 
-  const loadOrders = useCallback(async () => {
+  const loadOrders = useCallback(async ({ background = false } = {}) => {
+    if (background && pending.current) return;
     const id = ++request.current;
-    setLoading(true);
-    setLoadError('');
+    pending.current = id;
+    if (!background) { setLoading(true); setLoadError(''); }
     try {
       const result = await ordersApi.history();
-      if (request.current === id) setOrders(result.data);
+      if (request.current === id) { setOrders(result.data); setLoadError(''); }
     } catch (error) {
-      if (request.current === id) setLoadError(error.message);
+      if (request.current === id && !background) setLoadError(error.message);
     } finally {
+      if (pending.current === id) pending.current = null;
       if (request.current === id) setLoading(false);
     }
   }, []);
 
   useEffect(() => {
     setOrders([]);
-    if (userId) loadOrders();
+    if (!userId) { setLoading(false); return; }
+    loadOrders();
+    const refresh = () => { if (!document.hidden) void loadOrders({background:true}); };
+    const timer = setInterval(refresh, 30000);
+    window.addEventListener('focus', refresh);
+    document.addEventListener('visibilitychange', refresh);
     return () => {
       request.current += 1;
+      pending.current = null;
+      clearInterval(timer);
+      window.removeEventListener('focus',refresh);
+      document.removeEventListener('visibilitychange',refresh);
     };
   }, [userId, loadOrders]);
 

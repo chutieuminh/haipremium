@@ -1,14 +1,16 @@
-import { useMemo, useState } from 'react';
+import { ServerPagination } from '../shared/ServerPagination.jsx';
+import { useEffect, useMemo, useState } from 'react';
 
 import { Check, CheckCircle2, Copy, Eye, EyeOff, Info, Percent, Plus, Ticket } from 'lucide-react';
 import { api } from "../../../services/api/client";
 import { formatCurrency } from "../../catalog/productData";
+import { extractApiError } from "../../auth/authValidation";
 
-import { AdminActionMenu, AdminCrudModal, Field } from '../shared/Shared';
-import { kpiTilt, isExpiredCoupon, formatCouponRange, formatDiscountValue } from './coupons.helpers.js';
+import { AdminActionMenu, AdminCrudModal, AdminSearchInput, Field } from '../shared/Shared';
+import { kpiTilt, couponStatus, formatCouponRange, formatDiscountValue } from './coupons.helpers.js';
 import CouponDetailModal from './CouponDetailModal.jsx';
 
-export function CouponsAdmin({ data = [], reload, notify }) {
+export function CouponsAdmin({ serverMeta,serverLoading,setServerPage,setServerQuery,data = [], reload, notify }) {
   const initial = {
     code: '',
     description: '',
@@ -28,43 +30,32 @@ export function CouponsAdmin({ data = [], reload, notify }) {
   const [viewing, setViewing] = useState(null);
   const [formOpen, setFormOpen] = useState(false);
   const [statusFilter, setStatusFilter] = useState('all');
+  const [searchQuery, setSearchQuery] = useState('');
   const [sortBy, setSortBy] = useState('newest');
   const [copiedCode, setCopiedCode] = useState('');
   const [busyId, setBusyId] = useState(null);
 
   const stats = useMemo(() => {
+    if(serverMeta?.summary) return serverMeta.summary;
     let active = 0;
     let inactive = 0;
     let percentage = 0;
     let fixed = 0;
     for (const item of data) {
-      if (item.isActive && !isExpiredCoupon(item)) active += 1;
+      if (couponStatus(item).key === 'active') active += 1;
       else inactive += 1;
       if (item.discountType === 'PERCENTAGE') percentage += 1;
       else fixed += 1;
     }
     return { total: data.length, active, inactive, percentage, fixed };
-  }, [data]);
+  }, [data,serverMeta]);
 
-  const visibleCoupons = useMemo(() => {
-    let list = data;
-    if (statusFilter === 'active') list = list.filter((c) => c.isActive && !isExpiredCoupon(c));
-    else if (statusFilter === 'inactive') list = list.filter((c) => !c.isActive || isExpiredCoupon(c));
-    else if (statusFilter === 'percentage') list = list.filter((c) => c.discountType === 'PERCENTAGE');
-
-    const copy = [...list];
-    copy.sort((a, b) => {
-      if (sortBy === 'value_desc') return Number(b.discountValue || 0) - Number(a.discountValue || 0);
-      if (sortBy === 'code') return String(a.code || '').localeCompare(String(b.code || ''), 'vi');
-      if (sortBy === 'expiring') {
-        const aTime = a.endDate ? new Date(a.endDate).getTime() : Number.MAX_SAFE_INTEGER;
-        const bTime = b.endDate ? new Date(b.endDate).getTime() : Number.MAX_SAFE_INTEGER;
-        return aTime - bTime;
-      }
-      return Number(b.id || 0) - Number(a.id || 0);
-    });
-    return copy;
-  }, [data, statusFilter, sortBy]);
+  useEffect(() => {
+    const t = setTimeout(() => setServerQuery?.(statusFilter, sortBy, searchQuery.trim()), 180);
+    return () => clearTimeout(t);
+  }, [statusFilter, sortBy, searchQuery, setServerQuery]);
+  const pageRows = data;
+  const pageControls = <ServerPagination meta={serverMeta} loading={serverLoading} onPage={setServerPage} />;
 
   const reset = () => {
     setEditing(null);
@@ -94,10 +85,10 @@ export function CouponsAdmin({ data = [], reload, notify }) {
       code: item.code || '',
       description: item.description || '',
       discountType: item.discountType || 'PERCENTAGE',
-      discountValue: item.discountValue || 0,
-      minimumOrderValue: item.minimumOrderValue || 0,
-      maximumDiscount: item.maximumDiscount || 0,
-      usageLimit: item.usageLimit || 0,
+      discountValue: item.discountValue ?? 0,
+      minimumOrderValue: item.minimumOrderValue ?? 0,
+      maximumDiscount: item.maximumDiscount ?? '',
+      usageLimit: item.usageLimit ?? '',
       usageLimitPerUser: item.usageLimitPerUser || 1,
       startDate: item.startDate ? new Intl.DateTimeFormat('sv-SE', { timeZone: 'Asia/Ho_Chi_Minh' }).format(new Date(item.startDate)) : '',
       endDate: item.endDate ? new Intl.DateTimeFormat('sv-SE', { timeZone: 'Asia/Ho_Chi_Minh' }).format(new Date(item.endDate)) : '',
@@ -120,15 +111,28 @@ export function CouponsAdmin({ data = [], reload, notify }) {
   const submit = async (event) => {
     event.preventDefault();
     try {
-      const payloadBody = { ...form, startDate: form.startDate || null, endDate: form.endDate || null };
+      const payloadBody = {
+        ...form,
+        code: String(form.code || '').trim().toUpperCase(),
+        description: String(form.description || '').trim(),
+        discountValue: Number(form.discountValue || 0),
+        minimumOrderValue: Number(form.minimumOrderValue || 0),
+        maximumDiscount: form.discountType === 'FIXED_AMOUNT' || String(form.maximumDiscount ?? '').trim() === ''
+          ? null
+          : Number(form.maximumDiscount),
+        usageLimit: String(form.usageLimit ?? '').trim() === '' ? null : Number(form.usageLimit),
+        usageLimitPerUser: Number(form.usageLimitPerUser || 1),
+        startDate: form.startDate || null,
+        endDate: form.endDate || null,
+      };
       const payload = editing
         ? await api.put(`/admin/coupons/${editing.id}`, payloadBody, { auth: true })
         : await api.post('/admin/coupons', payloadBody, { auth: true });
       notify(payload.message);
       reset();
-      reload();
+      await reload();
     } catch (error) {
-      notify(error.message, 'error');
+      notify(extractApiError(error), 'error');
     }
   };
 
@@ -251,6 +255,12 @@ export function CouponsAdmin({ data = [], reload, notify }) {
             </div>
 
             <div className="ap-toolbar__right">
+              <AdminSearchInput
+                value={searchQuery}
+                onChange={setSearchQuery}
+                placeholder="Tìm mã giảm giá, mô tả..."
+                ariaLabel="Tìm mã giảm giá"
+              />
               <label className="ao-sort-select">
                 <span>Sắp xếp</span>
                 <select value={sortBy} onChange={(e) => setSortBy(e.target.value)} aria-label="Sắp xếp mã giảm giá">
@@ -263,7 +273,7 @@ export function CouponsAdmin({ data = [], reload, notify }) {
             </div>
           </div>
 
-          {visibleCoupons.length === 0 ? (
+          {pageRows.length === 0 ? (
             <div className="admin-empty-box">
               <Ticket size={26} />
               <strong>Không có mã giảm giá phù hợp</strong>
@@ -278,9 +288,9 @@ export function CouponsAdmin({ data = [], reload, notify }) {
                 <span>Thao tác</span>
               </div>
               <div className="ap-rows">
-                {visibleCoupons.map((item) => {
-                  const expired = isExpiredCoupon(item);
-                  const activeNow = Boolean(item.isActive) && !expired;
+                {pageRows.map((item) => {
+                  const status = couponStatus(item);
+                  const activeNow = status.key === 'active';
                   const isBusy = busyId === item.id;
 
                   return (
@@ -329,13 +339,13 @@ export function CouponsAdmin({ data = [], reload, notify }) {
                         </div>
                         <small>
                           Đơn từ {formatCurrency(item.minimumOrderValue || 0)}
-                          {item.usageLimit ? ` · ${item.usageLimit} lượt` : ''}
+                          {item.usageLimit ? ` · ${item.usedCount || 0}/${item.usageLimit} lượt` : ` · Đã dùng ${item.usedCount || 0}`}
                         </small>
                       </div>
 
                       <div className="ap-cell-status">
-                        <span className={`status-badge ${activeNow ? 'status-badge--completed' : expired ? 'status-badge--pending' : 'status-badge--cancelled'}`}>
-                          {expired ? 'Hết hạn' : item.isActive ? 'Đang bật' : 'Đã tắt'}
+                        <span className={`status-badge ${activeNow ? 'status-badge--completed' : status.key === 'disabled' ? 'status-badge--cancelled' : 'status-badge--pending'}`}>
+                          {status.label}
                         </span>
                       </div>
 
@@ -364,6 +374,7 @@ export function CouponsAdmin({ data = [], reload, notify }) {
               </div>
             </div>
           )}
+        {pageControls}
         </section>
       </div>
 
@@ -393,13 +404,15 @@ export function CouponsAdmin({ data = [], reload, notify }) {
                 <Field label="Mã giảm giá">
                   <input
                     required
+                    maxLength={60}
                     value={form.code}
                     placeholder="VD: HAIPREMIUM10"
-                    onChange={(e) => setForm({ ...form, code: e.target.value.toUpperCase() })}
+                    onChange={(e) => setForm({ ...form, code: e.target.value.replace(/\s+/g, '').toUpperCase() })}
                   />
                 </Field>
                 <Field label="Mô tả ngắn">
                   <input
+                    maxLength={500}
                     value={form.description}
                     placeholder="VD: Giảm 10% cho đơn từ 100k..."
                     onChange={(e) => setForm({ ...form, description: e.target.value })}
@@ -407,11 +420,15 @@ export function CouponsAdmin({ data = [], reload, notify }) {
                 </Field>
               </div>
 
-              <div className="ap-inline-3">
+              <div className={form.discountType === 'PERCENTAGE' ? 'ap-inline-3' : 'ap-inline-2'}>
                 <Field label="Loại giảm">
                   <select
                     value={form.discountType}
-                    onChange={(e) => setForm({ ...form, discountType: e.target.value })}
+                    onChange={(e) => setForm({
+                      ...form,
+                      discountType: e.target.value,
+                      maximumDiscount: e.target.value === 'FIXED_AMOUNT' ? '' : form.maximumDiscount,
+                    })}
                   >
                     <option value="PERCENTAGE">Phần trăm (%)</option>
                     <option value="FIXED_AMOUNT">Số tiền cố định (VNĐ)</option>
@@ -419,20 +436,26 @@ export function CouponsAdmin({ data = [], reload, notify }) {
                 </Field>
                 <Field label={form.discountType === 'PERCENTAGE' ? 'Giá trị (%)' : 'Giá trị (VNĐ)'}>
                   <input
+                    required
                     type="number"
-                    min="0"
+                    min="0.01"
+                    max={form.discountType === 'PERCENTAGE' ? '100' : undefined}
+                    step="any"
                     value={form.discountValue}
                     onChange={(e) => setForm({ ...form, discountValue: e.target.value })}
                   />
                 </Field>
-                <Field label="Giảm tối đa (VNĐ)">
-                  <input
-                    type="number"
-                    min="0"
-                    value={form.maximumDiscount}
-                    onChange={(e) => setForm({ ...form, maximumDiscount: e.target.value })}
-                  />
-                </Field>
+                {form.discountType === 'PERCENTAGE' && (
+                  <Field label="Giảm tối đa (VNĐ, bỏ trống = không giới hạn)">
+                    <input
+                      type="number"
+                      min="0"
+                      value={form.maximumDiscount}
+                      placeholder="Không giới hạn"
+                      onChange={(e) => setForm({ ...form, maximumDiscount: e.target.value })}
+                    />
+                  </Field>
+                )}
               </div>
 
               <div className="ap-inline-3">
@@ -444,16 +467,18 @@ export function CouponsAdmin({ data = [], reload, notify }) {
                     onChange={(e) => setForm({ ...form, minimumOrderValue: e.target.value })}
                   />
                 </Field>
-                <Field label="Tổng lượt dùng">
+                <Field label="Tổng lượt dùng (bỏ trống = không giới hạn)">
                   <input
                     type="number"
                     min="0"
                     value={form.usageLimit}
+                    placeholder="Không giới hạn"
                     onChange={(e) => setForm({ ...form, usageLimit: e.target.value })}
                   />
                 </Field>
                 <Field label="Mỗi khách tối đa">
                   <input
+                    required
                     type="number"
                     min="1"
                     value={form.usageLimitPerUser}
@@ -473,6 +498,7 @@ export function CouponsAdmin({ data = [], reload, notify }) {
                 <Field label="Ngày kết thúc">
                   <input
                     type="date"
+                    min={form.startDate || undefined}
                     value={form.endDate}
                     onChange={(e) => setForm({ ...form, endDate: e.target.value })}
                   />

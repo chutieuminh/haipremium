@@ -2,6 +2,7 @@ import { body } from 'express-validator';
 
 import { validate } from "../../middleware.js";
 import { asyncHandler } from '../../common/http.js';
+import { isValidPhoneNumber, normalizeEmailAddress, normalizePhoneNumber } from '../../services/validation.js';
 
 import { getUsers, postUsers, putUsersById, putUsersByIdStatus, deleteUsersById } from "./admin.controller.js";
 
@@ -9,9 +10,10 @@ export default function registerRoutes(router) {
 router.get('/users', asyncHandler(getUsers));
 
 router.post('/users', [
-  body('fullName').trim().isLength({ min: 2, max: 120 }),
-  body('email').isEmail().normalizeEmail(),
-  body('password').isLength({ min: 8, max: 72 }),
+  body('fullName').isString().trim().isLength({ min: 2, max: 120 }),
+  body('email').isString().trim().isLength({ max: 190 }).isEmail().customSanitizer(normalizeEmailAddress),
+  body('phone').optional({ values: 'falsy' }).isString().trim().custom((value) => isValidPhoneNumber(value)).customSanitizer(normalizePhoneNumber),
+  body('password').isString().isLength({ min: 8, max: 72 }),
 ], validate, asyncHandler(postUsers));
 
 router.put('/users/:id', asyncHandler(putUsersById));

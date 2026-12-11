@@ -12,7 +12,6 @@ import {
 } from 'lucide-react';
 
 import { api } from "../../../services/api/client";
-import { TELEGRAM_CONTACT_URL } from '../../../shared/constants/contact';
 
 import { Field } from '../shared/Shared';
 
@@ -28,7 +27,13 @@ const ALLOWED_KEYS = [
 ];
 
 function isHttpUrl(value) {
-  return /^https?:\/\/[^\s]+$/i.test(String(value || '').trim());
+  const raw = String(value || '').trim();
+  if (!raw) return false;
+  try {
+    return ['http:', 'https:'].includes(new URL(raw).protocol);
+  } catch {
+    return false;
+  }
 }
 
 export function SettingsAdmin({ data, notify, reload }) {
@@ -40,9 +45,7 @@ export function SettingsAdmin({ data, notify, reload }) {
       Object.fromEntries(
         ALLOWED_KEYS.map((key) => [
           key,
-          data?.[key]?.type === 'secret'
-            ? ''
-            : data?.[key]?.value || (key === 'telegram_url' ? TELEGRAM_CONTACT_URL : ''),
+          data?.[key]?.value ?? '',
         ]),
       ),
     [data],
@@ -75,12 +78,25 @@ export function SettingsAdmin({ data, notify, reload }) {
   const submit = async (event) => {
     event.preventDefault();
     if (saving) return;
+    if (String(form.zalo_url || '').trim() && !isHttpUrl(form.zalo_url)) {
+      notify('Đường dẫn Zalo phải là URL http(s) hợp lệ.', 'error');
+      return;
+    }
+    if (String(form.telegram_url || '').trim() && !isHttpUrl(form.telegram_url)) {
+      notify('Đường dẫn Telegram phải là URL http(s) hợp lệ.', 'error');
+      return;
+    }
     setSaving(true);
     try {
       const payload = await api.put(
         '/admin/settings',
         Object.fromEntries(
-          ALLOWED_KEYS.map((key) => [key, { value: form[key] ?? '', type: data?.[key]?.type || 'text' }]),
+          ALLOWED_KEYS.map((key) => [
+            key,
+            {
+              value: ['warranty_policy', 'terms'].includes(key) ? (form[key] ?? '') : String(form[key] ?? '').trim(),
+            },
+          ]),
         ),
         { auth: true },
       );
@@ -251,6 +267,7 @@ export function SettingsAdmin({ data, notify, reload }) {
                 </div>
                 <textarea
                   rows={4}
+                  maxLength={10000}
                   value={form.warranty_policy ?? ''}
                   placeholder="Mô tả chính sách bảo hành 1 đổi 1, thời gian xử lý..."
                   onChange={(e) => updateField('warranty_policy', e.target.value)}
@@ -264,6 +281,7 @@ export function SettingsAdmin({ data, notify, reload }) {
                 </div>
                 <textarea
                   rows={4}
+                  maxLength={10000}
                   value={form.terms ?? ''}
                   placeholder="Quy định sử dụng tài khoản, phạm vi hỗ trợ và hoàn tiền..."
                   onChange={(e) => updateField('terms', e.target.value)}

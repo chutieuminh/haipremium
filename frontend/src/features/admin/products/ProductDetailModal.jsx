@@ -6,7 +6,7 @@ import { formatCurrency } from "../../catalog/productData";
 
 import { useModalFocus } from '../shared/Shared';
 
-export default function ProductDetailModal({ product, onClose, onEdit, onToggle, onDelete }) {
+export default function ProductDetailModal({ product, busy = false, onClose, onEdit, onToggle, onDelete }) {
   const modalRef = useRef(null);
   useModalFocus(modalRef, onClose, false);
 
@@ -28,7 +28,7 @@ export default function ProductDetailModal({ product, onClose, onEdit, onToggle,
       >
         <div className="admin-panel__head admin-modal-head ao-detail-modal__head">
           <div className="ap-detail-head">
-            <img src={assetUrl(product.logo)} alt="" className="ap-detail-head__logo" />
+            {product.logo && <img src={assetUrl(product.logo)} alt="" className="ap-detail-head__logo" />}
             <div className="ap-detail-head__copy">
               <div className="ao-detail-modal__code-row">
                 <h2>{product.name}</h2>
@@ -80,6 +80,16 @@ export default function ProductDetailModal({ product, onClose, onEdit, onToggle,
                 <dt>Bán chạy</dt>
                 <dd>{product.isBestSeller ? 'Có' : 'Không'}</dd>
               </div>
+              {product.category?.name && (
+                <div>
+                  <dt>Danh mục</dt>
+                  <dd>{product.category.name}</dd>
+                </div>
+              )}
+              <div>
+                <dt>Thứ tự hiển thị</dt>
+                <dd>{product.sortOrder ?? 0}</dd>
+              </div>
               {Array.isArray(product.packages) && (
                 <div>
                   <dt>Số gói dịch vụ</dt>
@@ -92,7 +102,7 @@ export default function ProductDetailModal({ product, onClose, onEdit, onToggle,
           <div className="ao-detail-card">
             <div className="ao-detail-card__head">
               <FileText size={15} />
-              <h3>Chính sách bảo hành</h3>
+              <h3>Chính sách &amp; hướng dẫn</h3>
             </div>
             {warranty && (
               <div className="ap-detail-block">
@@ -100,24 +110,36 @@ export default function ProductDetailModal({ product, onClose, onEdit, onToggle,
                 <p>{warranty}</p>
               </div>
             )}
-            {!warranty && (
-              <p className="ao-detail-empty">Chưa cập nhật chính sách bảo hành.</p>
+            {product.usageInstructions && (
+              <div className="ap-detail-block">
+                <small>Hướng dẫn sử dụng</small>
+                <p>{product.usageInstructions}</p>
+              </div>
+            )}
+            {product.terms && (
+              <div className="ap-detail-block">
+                <small>Điều khoản sử dụng</small>
+                <p>{product.terms}</p>
+              </div>
+            )}
+            {!warranty && !product.usageInstructions && !product.terms && (
+              <p className="ao-detail-empty">Chưa cập nhật chính sách bảo hành và hướng dẫn.</p>
             )}
           </div>
         </div>
 
         <div className="ao-detail-footer">
           <div className="ao-detail-footer__left">
-            <button type="button" className="ao-foot-btn ao-foot-btn--danger pressable" onClick={() => onDelete(product)}>
+            <button type="button" className="ao-foot-btn ao-foot-btn--danger pressable" disabled={busy} onClick={() => onDelete(product)}>
               <Trash2 size={14} /> Xóa sản phẩm
             </button>
           </div>
           <div className="ao-detail-footer__right">
-            <button type="button" className="ao-foot-btn ao-foot-btn--ghost pressable" onClick={() => onToggle(product)}>
+            <button type="button" className="ao-foot-btn ao-foot-btn--ghost pressable" disabled={busy} onClick={() => onToggle(product)}>
               {isActive ? <EyeOff size={14} /> : <Eye size={14} />}
               {isActive ? 'Ẩn sản phẩm' : 'Hiện sản phẩm'}
             </button>
-            <button type="button" className="ao-foot-btn ao-foot-btn--primary pressable" onClick={() => onEdit(product)}>
+            <button type="button" className="ao-foot-btn ao-foot-btn--primary pressable" disabled={busy} onClick={() => onEdit(product)}>
               <Pencil size={14} /> Chỉnh sửa
             </button>
           </div>

@@ -13,6 +13,7 @@ export const ProductPackage = sequelize.define('ProductPackage', {
   accountType: { type: DataTypes.ENUM('Tài khoản riêng', 'Tài khoản dùng chung', 'Nâng cấp chính chủ', 'Mã kích hoạt', 'Thành viên nhóm'), allowNull: false },
   description: { type: DataTypes.TEXT },
   originalPrice: { type: DataTypes.DECIMAL(12, 2), allowNull: false, defaultValue: 0 },
+  costPrice: { type: DataTypes.DECIMAL(12, 2), allowNull: true },
   salePrice: { type: DataTypes.DECIMAL(12, 2), allowNull: false, defaultValue: 0 },
   stock: { type: DataTypes.INTEGER.UNSIGNED, allowNull: false, defaultValue: 0 },
   warrantyDays: { type: DataTypes.INTEGER.UNSIGNED, allowNull: false, defaultValue: 30 },

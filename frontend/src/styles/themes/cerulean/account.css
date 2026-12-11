@@ -34,24 +34,8 @@ html.hp-user-theme .acc-header-clean__row {
 html.hp-user-theme .acc-header-clean__identity-wrap {
   display: flex;
   align-items: center;
-  gap: 14px;
   min-width: 0;
   flex: 1 1 260px;
-}
-
-html.hp-user-theme .acc-avatar-monogram {
-  width: 46px;
-  height: 46px;
-  flex: 0 0 46px;
-  border-radius: 13px;
-  background: var(--hp-brand-soft);
-  border: 1px solid var(--hp-sky-border);
-  color: var(--hp-brand-deep);
-  font-size: 15px;
-  font-weight: 850;
-  letter-spacing: 0.02em;
-  display: grid;
-  place-items: center;
 }
 
 html.hp-user-theme .acc-header-clean__identity {
@@ -133,7 +117,7 @@ html.hp-user-theme .acc-header-clean__actions .acc-quick-btn--primary:hover {
   border-color: var(--hp-brand-hover) !important;
 }
 
-/* Flush Underline Tab Bar with Icons */
+/* Flush Underline Tab Bar */
 html.hp-user-theme .acc-tabs-clean {
   display: flex;
   align-items: center;
@@ -153,7 +137,6 @@ html.hp-user-theme .acc-tabs-clean button {
   position: relative;
   display: inline-flex;
   align-items: center;
-  gap: 7px;
   height: 46px;
   padding: 0 13px;
   border: 0;
@@ -168,11 +151,6 @@ html.hp-user-theme .acc-tabs-clean button {
   transition: color 0.16s ease, border-color 0.16s ease;
 }
 
-html.hp-user-theme .acc-tabs-clean button svg {
-  flex: 0 0 auto;
-  opacity: 0.78;
-}
-
 html.hp-user-theme .acc-tabs-clean button:hover {
   color: var(--hp-ink);
 }
@@ -181,10 +159,6 @@ html.hp-user-theme .acc-tabs-clean button.is-active {
   color: var(--hp-brand);
   font-weight: 750;
   border-bottom-color: var(--hp-brand);
-}
-
-html.hp-user-theme .acc-tabs-clean button.is-active svg {
-  opacity: 1;
 }
 
 html.hp-user-theme .acc-tabs-clean button b {
@@ -900,14 +874,6 @@ html.hp-user-theme .acc-support-order-banner span {
     gap: 12px;
   }
 
-  html.hp-user-theme .acc-avatar-monogram {
-    width: 40px;
-    height: 40px;
-    flex: 0 0 40px;
-    border-radius: 11px;
-    font-size: 13.5px;
-  }
-
   html.hp-user-theme .acc-header-clean__title-line h1 {
     font-size: 17.5px;
   }
@@ -939,7 +905,6 @@ html.hp-user-theme .acc-support-order-banner span {
     height: 44px;
     padding: 0 10px;
     font-size: 12.5px;
-    gap: 6px;
   }
 
   html.hp-user-theme .acc-overview-clean {

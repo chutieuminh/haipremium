@@ -1,18 +1,25 @@
+import { ServerPagination } from '../shared/ServerPagination.jsx';
 import { useEffect, useMemo, useState } from 'react';
 
 import { CheckCircle2, Eye, EyeOff, ImagePlus, Info, Package, Plus, ShieldCheck, TrendingUp } from 'lucide-react';
 import { api, assetUrl } from "../../../services/api/client";
 import { formatCurrency } from "../../catalog/productData";
+import { extractApiError } from "../../auth/authValidation";
 
 import { confirmAction } from '../shared/confirmAction';
-import { AdminActionMenu, AdminCrudModal, Field } from '../shared/Shared';
-import { kpiTilt } from './products.helpers.js';
+import { AdminActionMenu, AdminCrudModal, AdminSearchInput, Field } from '../shared/Shared';
+import { BADGE_OPTIONS, kpiTilt } from './products.helpers.js';
 import ProductDetailModal from './ProductDetailModal.jsx';
 
-export function ProductsAdminCrud({ data = [], reload, notify, refreshBase }) {
+export function ProductsAdminCrud({ serverMeta, serverLoading, setServerPage, setServerQuery, data = [], categories = [], reload, notify }) {
   const initial = {
+    categoryId: categories[0]?.id || '',
     name: '',
+    shortDescription: '',
     logo: '',
+    badge: '',
+    isFeatured: false,
+    isBestSeller: false,
     sortOrder: 0,
     status: 'active',
     warrantyDescription: '',
@@ -28,11 +35,18 @@ export function ProductsAdminCrud({ data = [], reload, notify, refreshBase }) {
   const [logoFile, setLogoFile] = useState(null);
   const [logoPreview, setLogoPreview] = useState('');
   const [statusFilter, setStatusFilter] = useState('all');
+  const [searchQuery, setSearchQuery] = useState('');
   const [sortBy, setSortBy] = useState('sold');
   const [busyId, setBusyId] = useState(null);
 
   useEffect(() => () => { if (logoPreview) URL.revokeObjectURL(logoPreview); }, [logoPreview]);
+  useEffect(() => {
+    if (!form.categoryId && categories[0]) {
+      setForm((current) => ({ ...current, categoryId: categories[0].id }));
+    }
+  }, [categories, form.categoryId]);
   const stats = useMemo(() => {
+    if(serverMeta?.summary) return serverMeta.summary;
     let active = 0;
     let hidden = 0;
     let sold = 0;
@@ -44,22 +58,14 @@ export function ProductsAdminCrud({ data = [], reload, notify, refreshBase }) {
       if (item.isFeatured || item.featured || item.isBestSeller || item.badge) featured += 1;
     }
     return { total: data.length, active, hidden, sold, featured };
-  }, [data]);
+  }, [data,serverMeta]);
 
-  const visibleProducts = useMemo(() => {
-    let list = data;
-    if (statusFilter === 'active') list = list.filter((p) => p.status === 'active');
-    else if (statusFilter === 'inactive') list = list.filter((p) => p.status !== 'active');
-
-    const copy = [...list];
-    copy.sort((a, b) => {
-      if (sortBy === 'sold') return Number(b.soldCount || 0) - Number(a.soldCount || 0);
-      if (sortBy === 'price_desc') return Number(b.price || b.basePrice || 0) - Number(a.price || a.basePrice || 0);
-      if (sortBy === 'price_asc') return Number(a.price || a.basePrice || 0) - Number(b.price || b.basePrice || 0);
-      return String(a.name || '').localeCompare(String(b.name || ''), 'vi');
-    });
-    return copy;
-  }, [data, statusFilter, sortBy]);
+  useEffect(() => {
+    const t = setTimeout(() => setServerQuery?.(statusFilter, sortBy, searchQuery.trim()), 180);
+    return () => clearTimeout(t);
+  }, [statusFilter, sortBy, searchQuery, setServerQuery]);
+  const pageRows = data;
+  const pageControls = <ServerPagination meta={serverMeta} loading={serverLoading} onPage={setServerPage} />;
 
   const reset = () => {
     setEditing(null);
@@ -67,7 +73,7 @@ export function ProductsAdminCrud({ data = [], reload, notify, refreshBase }) {
     setFormOpen(false);
     setLogoFile(null);
     setLogoPreview('');
-    setForm({ ...initial });
+    setForm({ ...initial, categoryId: categories[0]?.id || '' });
   };
 
   const create = () => {
@@ -76,7 +82,7 @@ export function ProductsAdminCrud({ data = [], reload, notify, refreshBase }) {
     setLogoFile(null);
     setLogoPreview('');
     setFormTab('basic');
-    setForm({ ...initial });
+    setForm({ ...initial, categoryId: categories[0]?.id || '' });
     setFormOpen(true);
   };
 
@@ -94,8 +100,13 @@ export function ProductsAdminCrud({ data = [], reload, notify, refreshBase }) {
     setFormTab('basic');
     setFormOpen(true);
     setForm({
+      categoryId: product.categoryDbId || product.category?.id || categories[0]?.id || '',
       name: product.name || '',
+      shortDescription: product.shortDescription || '',
       logo: product.logo || '',
+      badge: product.badge || '',
+      isFeatured: Boolean(product.isFeatured || product.featured),
+      isBestSeller: Boolean(product.isBestSeller),
       sortOrder: product.sortOrder ?? 0,
       status: product.status || 'active',
       warrantyDescription: product.warrantyDescription || product.warranty || '',
@@ -106,11 +117,26 @@ export function ProductsAdminCrud({ data = [], reload, notify, refreshBase }) {
 
   const submit = async (event) => {
     event.preventDefault();
+    if (!String(form.name || '').trim()) {
+      setFormTab('basic');
+      notify('Vui lòng nhập tên sản phẩm.', 'error');
+      return;
+    }
     try {
-      let body = form;
+      const prepared = {
+        ...form,
+        name: String(form.name || '').trim(),
+        shortDescription: String(form.shortDescription || '').trim(),
+        logo: String(form.logo || '').trim(),
+        sortOrder: Number(form.sortOrder || 0),
+        isFeatured: Boolean(form.isFeatured),
+        isBestSeller: Boolean(form.isBestSeller),
+      };
+      if (!prepared.categoryId) delete prepared.categoryId;
+      let body = prepared;
       if (logoFile) {
         body = new FormData();
-        Object.entries(form).forEach(([key, value]) => body.append(key, value == null ? '' : String(value)));
+        Object.entries(prepared).forEach(([key, value]) => body.append(key, value == null ? '' : String(value)));
         body.append('logoFile', logoFile);
       }
       const payload = editing
@@ -118,9 +144,9 @@ export function ProductsAdminCrud({ data = [], reload, notify, refreshBase }) {
         : await api.post('/admin/products', body, { auth: true });
       notify(payload.message);
       reset();
-      await Promise.all([reload(), refreshBase?.()]);
+      await reload();
     } catch (error) {
-      notify(error.message, 'error');
+      notify(extractApiError(error), 'error');
     }
   };
 
@@ -131,9 +157,9 @@ export function ProductsAdminCrud({ data = [], reload, notify, refreshBase }) {
       const payload = await api.put(`/admin/products/${product.id}`, { status: nextStatus }, { auth: true });
       notify(payload.message);
       setViewing((current) => (current?.id === product.id ? { ...current, status: nextStatus } : current));
-      await Promise.all([reload(), refreshBase?.()]);
+      await reload();
     } catch (error) {
-      notify(error.message, 'error');
+      notify(extractApiError(error), 'error');
     } finally {
       setBusyId(null);
     }
@@ -146,9 +172,9 @@ export function ProductsAdminCrud({ data = [], reload, notify, refreshBase }) {
       const payload = await api.delete(`/admin/products/${product.id}`, { auth: true });
       notify(payload.message);
       setViewing(null);
-      await Promise.all([reload(), refreshBase?.()]);
+      await reload();
     } catch (error) {
-      notify(error.message, 'error');
+      notify(extractApiError(error), 'error');
     } finally {
       setBusyId(null);
     }
@@ -217,7 +243,7 @@ export function ProductsAdminCrud({ data = [], reload, notify, refreshBase }) {
         }}
       >
         <div className="ap-cell-product">
-          <img src={assetUrl(product.logo)} alt="" />
+          {product.logo ? <img src={assetUrl(product.logo)} alt="" /> : <Package size={22} />}
           <div className="ap-cell-product__copy">
             <div className="ap-cell-product__title">
               <strong title={product.name}>{product.name}</strong>
@@ -332,6 +358,12 @@ export function ProductsAdminCrud({ data = [], reload, notify, refreshBase }) {
             </div>
 
             <div className="ap-toolbar__right">
+              <AdminSearchInput
+                value={searchQuery}
+                onChange={setSearchQuery}
+                placeholder="Tìm tên sản phẩm, mô tả..."
+                ariaLabel="Tìm sản phẩm"
+              />
               <label className="ao-sort-select">
                 <span>Sắp xếp</span>
                 <select
@@ -348,7 +380,7 @@ export function ProductsAdminCrud({ data = [], reload, notify, refreshBase }) {
             </div>
           </div>
 
-          {visibleProducts.length === 0 ? (
+          {pageRows.length === 0 ? (
             <div className="admin-empty-box">
               <Package size={26} />
               <strong>Không có sản phẩm phù hợp</strong>
@@ -363,16 +395,18 @@ export function ProductsAdminCrud({ data = [], reload, notify, refreshBase }) {
                 <span>Thao tác</span>
               </div>
               <div className="ap-rows">
-                {visibleProducts.map(renderProductRow)}
+                {pageRows.map(renderProductRow)}
               </div>
             </div>
           )}
+        {pageControls}
         </section>
       </div>
 
       {viewing && (
         <ProductDetailModal
           product={viewing}
+          busy={busyId === viewing.id}
           onClose={() => setViewing(null)}
           onEdit={edit}
           onToggle={toggle}
@@ -427,9 +461,18 @@ export function ProductsAdminCrud({ data = [], reload, notify, refreshBase }) {
                         type="file"
                         accept="image/jpeg,image/png,image/webp"
                         onChange={(event) => {
-                          const file = event.target.files?.[0] || null;
+                          const file = event.target.files?.[0];
+                          if (!file) return;
+                          if (!['image/jpeg', 'image/png', 'image/webp'].includes(file.type)) {
+                            notify('Chỉ chấp nhận ảnh JPEG, PNG hoặc WEBP.', 'error');
+                            return;
+                          }
+                          if (file.size > 5 * 1024 * 1024) {
+                            notify('Ảnh tải lên không được vượt quá 5 MB.', 'error');
+                            return;
+                          }
                           setLogoFile(file);
-                          setLogoPreview(file ? URL.createObjectURL(file) : '');
+                          setLogoPreview(URL.createObjectURL(file));
                         }}
                       />
                     </label>
@@ -440,6 +483,7 @@ export function ProductsAdminCrud({ data = [], reload, notify, refreshBase }) {
                     <Field label="Tên sản phẩm">
                       <input
                         required
+                        maxLength={180}
                         value={form.name}
                         placeholder="VD: Canva Pro, ChatGPT Plus..."
                         onChange={(e) => setForm({ ...form, name: e.target.value })}
@@ -448,6 +492,7 @@ export function ProductsAdminCrud({ data = [], reload, notify, refreshBase }) {
                     <Field label="Đường dẫn ảnh (URL)">
                       <input
                         type="text"
+                        maxLength={255}
                         value={form.logo}
                         onChange={(event) => setForm({ ...form, logo: event.target.value })}
                         placeholder="/logo/chatgpt-logo.jpg"
@@ -456,10 +501,45 @@ export function ProductsAdminCrud({ data = [], reload, notify, refreshBase }) {
                   </div>
                 </div>
 
-                <div className="ap-inline-2">
-                  <Field label="Thứ tự hiển thị (số nhỏ đứng trước)">
-                    <input type="number" min="0" step="1" required value={form.sortOrder} onChange={e=>setForm({...form,sortOrder:e.target.value})}/>
+                <Field label="Mô tả ngắn">
+                  <input
+                    type="text"
+                    maxLength={500}
+                    value={form.shortDescription}
+                    placeholder="Tóm tắt ngắn hiển thị ở thẻ sản phẩm..."
+                    onChange={(e) => setForm({ ...form, shortDescription: e.target.value })}
+                  />
+                </Field>
+
+                <div className="ap-inline-3">
+                  {categories.length > 0 && (
+                    <Field label="Danh mục">
+                      <select
+                        value={form.categoryId}
+                        onChange={(e) => setForm({ ...form, categoryId: e.target.value })}
+                      >
+                        {categories.map((cat) => (
+                          <option key={cat.id} value={cat.id}>{cat.name}</option>
+                        ))}
+                      </select>
+                    </Field>
+                  )}
+                  <Field label="Nhãn nổi bật">
+                    <select
+                      value={form.badge}
+                      onChange={(e) => setForm({ ...form, badge: e.target.value })}
+                    >
+                      {BADGE_OPTIONS.map(([val, label]) => (
+                        <option key={val || 'none'} value={val}>{label}</option>
+                      ))}
+                    </select>
                   </Field>
+                  <Field label="Thứ tự hiển thị">
+                    <input type="number" min="0" max="4294967295" step="1" required value={form.sortOrder} onChange={(e) => setForm({ ...form, sortOrder: e.target.value })} />
+                  </Field>
+                </div>
+
+                <div className="ap-inline-3">
                   <Field label="Trạng thái">
                     <select
                       value={form.status}
@@ -469,6 +549,20 @@ export function ProductsAdminCrud({ data = [], reload, notify, refreshBase }) {
                       <option value="inactive">Tạm ẩn</option>
                     </select>
                   </Field>
+                  <div className="form-field">
+                    <span>Nổi bật</span>
+                    <label className={`ap-toggle-pill apk-full-toggle ${form.isFeatured ? 'is-on' : ''}`}>
+                      <input type="checkbox" checked={form.isFeatured} onChange={(e) => setForm({ ...form, isFeatured: e.target.checked })} />
+                      <span>{form.isFeatured ? 'Có' : 'Không'}</span>
+                    </label>
+                  </div>
+                  <div className="form-field">
+                    <span>Bán chạy</span>
+                    <label className={`ap-toggle-pill apk-full-toggle ${form.isBestSeller ? 'is-on' : ''}`}>
+                      <input type="checkbox" checked={form.isBestSeller} onChange={(e) => setForm({ ...form, isBestSeller: e.target.checked })} />
+                      <span>{form.isBestSeller ? 'Có' : 'Không'}</span>
+                    </label>
+                  </div>
                 </div>
 
                 <p className="ap-field-hint">Giá tự động lấy từ gói đang mở bán có giá thấp nhất. Thiết lập giá tại mục Gói sản phẩm.</p>

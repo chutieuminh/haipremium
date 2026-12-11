@@ -271,6 +271,26 @@
   font-size: 12.5px;
 }
 
+.auth-form-error {
+  display: flex;
+  align-items: flex-start;
+  gap: 8px;
+  padding: 10px 12px;
+  margin-bottom: 12px;
+  border-radius: 10px;
+  border: 1px solid #fecaca;
+  background: #fef2f2;
+  color: #b91c1c;
+  font-size: 13px;
+  line-height: 1.45;
+  font-weight: 500;
+}
+
+.auth-form-error svg {
+  flex: 0 0 auto;
+  margin-top: 2px;
+}
+
 @media (max-width: 820px) {
   .auth-modal-dialog {
     width: min(460px, 100%);

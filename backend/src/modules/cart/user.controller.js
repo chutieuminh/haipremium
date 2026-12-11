@@ -1,3 +1,4 @@
+import { assertAvailableComponents } from '../../services/packageAvailability.js';
 import { Op } from 'sequelize';
 import { sequelize } from "../../config.js";
 import { Cart, CartItem, Category, Product, ProductPackage } from "../../models.js";
@@ -19,7 +20,8 @@ export const handlePostCartItems = async (req, res) => {
     const pkg = await ProductPackage.findOne({ where: { id: req.body.packageId, isActive: true }, include: [{ model: Product, as: 'product', where: { status: 'active' }, include: [{ model: Category, as: 'category', required: true, where: { isActive: true } }] }], transaction });
     if (!pkg) throw new AppError('Gói sản phẩm không tồn tại.', 404);
     const item = await CartItem.findOne({ where: { cartId: cart.id, packageId: pkg.id }, transaction, lock: transaction.LOCK.UPDATE });
-    const newQuantity = (item?.quantity || 0) + quantity;
+    await assertAvailableComponents(pkg, transaction);
+    const newQuantity = quantity;
     if (newQuantity > 99) throw new AppError('Số lượng vượt quá tồn kho hoặc giới hạn cho phép.', 422);
     await CartItem.destroy({ where: { cartId: cart.id, packageId: { [Op.ne]: pkg.id } }, transaction });
     if (item) {
@@ -39,6 +41,7 @@ export const handlePutCartItemsById = async (req, res) => {
     if (!item) throw new AppError('Không tìm thấy gói đã chọn.', 404);
     const pkg = await ProductPackage.findOne({ where: { id: item.packageId, isActive: true }, include: [{ model: Product, as: 'product', required: true, where: { status: 'active' }, include: [{ model: Category, as: 'category', required: true, where: { isActive: true } }] }], transaction });
     if (!pkg || Number(req.body.quantity) > 99) throw new AppError('Gói không khả dụng hoặc số lượng vượt tồn kho.', 422);
+    await assertAvailableComponents(pkg, transaction);
     item.quantity = Number(req.body.quantity);
     await item.save({ transaction });
   });

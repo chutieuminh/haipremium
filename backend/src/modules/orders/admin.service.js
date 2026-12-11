@@ -1,5 +1,6 @@
 import { sequelize } from '../../config.js';
-import { Order, OrderItem, Product, ProductPackage, User } from '../../models.js';
+import { Category, Order, OrderItem, Product, ProductPackage, User } from '../../models.js';
+import { assertAvailableComponents, packageSnapshot } from '../../services/packageAvailability.js';
 import { AppError } from '../../common/http.js';
 import { numberValue } from '../../common/serializers.js';
 import { validateMoney } from '../../services/validation.js';
@@ -10,14 +11,15 @@ export async function createAdminOrder(body, code) {
   return sequelize.transaction(async (transaction) => {
     const user = await User.findOne({ where: { id: body.userId, role: 'customer', status: 'active' }, transaction, lock:transaction.LOCK.UPDATE });
     if (!user) throw new AppError('Không tìm thấy khách hàng.', 404);
-    const previous=await Order.findOne({where:{orderCode:code},include:[{model:OrderItem,as:'items'}],transaction,lock:transaction.LOCK.UPDATE});
+    const previous=await Order.findOne({where:{orderCode:code},include:orderInclude,transaction,lock:transaction.LOCK.UPDATE});
     if(previous){const item=previous.items?.[0];if(Number(previous.userId)!==Number(user.id)||Number(item?.packageId)!==Number(body.packageId)||Number(item?.quantity)!==Number(body.quantity||1))throw new AppError('Mã yêu cầu đã được dùng cho đơn khác.',409);return previous;}
     const pkg = await ProductPackage.findByPk(body.packageId, {
-      include: [{ model: Product, as: 'product' }],
+      include: [{ model: Product, as: 'product', required: true, where: { status: 'active' }, include: [{ model: Category, as: 'category', required: true, where: { isActive: true } }] }],
       transaction,
       lock: transaction.LOCK.UPDATE,
     });
     if (!pkg || !pkg.product || !pkg.isActive || pkg.product.status !== 'active') throw new AppError('Không tìm thấy gói sản phẩm.', 404);
+    await assertAvailableComponents(pkg, transaction);
     const quantity = Math.max(1, Number(body.quantity || 1));
     const unitPrice = numberValue(pkg.salePrice);
     const subtotal = Math.round(unitPrice * quantity * 100) / 100;
@@ -47,6 +49,7 @@ export async function createAdminOrder(body, code) {
       packageName: pkg.name,
       accountType: pkg.components?.length ? 'Combo nhiều sản phẩm' : pkg.accountType,
       components: pkg.components || [],
+      ...packageSnapshot(pkg),
       unitPrice,
       quantity,
       lineTotal: subtotal,

@@ -17,7 +17,16 @@ const unsafeProductionValues = [
 if (isProduction) {
   const missing = unsafeProductionValues.filter(([, value]) => !value || value.length < 32).map(([name]) => name);
   if (missing.length) throw new Error(`Thiếu biến môi trường production an toàn: ${missing.join(', ')}`);
+  if (process.env.JWT_ACCESS_SECRET === process.env.JWT_REFRESH_SECRET) {
+    throw new Error('JWT_ACCESS_SECRET và JWT_REFRESH_SECRET phải khác nhau trong môi trường production.');
+  }
 }
+
+const rawSameSite = String(process.env.COOKIE_SAMESITE || 'lax').trim().toLowerCase();
+const cookieSameSite = ['lax', 'strict', 'none'].includes(rawSameSite) ? rawSameSite : 'lax';
+const cookieSecure = process.env.COOKIE_SECURE !== undefined
+  ? process.env.COOKIE_SECURE === 'true'
+  : (isProduction || cookieSameSite === 'none');
 
 export const env = {
   nodeEnv: process.env.NODE_ENV || 'development',
@@ -27,6 +36,8 @@ export const env = {
   jwtRefreshSecret: process.env.JWT_REFRESH_SECRET || 'development-refresh-secret-change-me',
   jwtAccessExpiresIn: process.env.JWT_ACCESS_EXPIRES_IN || '15m',
   jwtRefreshExpiresIn: process.env.JWT_REFRESH_EXPIRES_IN || '7d',
+  cookieSameSite,
+  cookieSecure,
   inventoryKey: process.env.INVENTORY_ENCRYPTION_KEY || '',
   uploadDir: path.resolve(backendRoot, process.env.UPLOAD_DIR || 'uploads'),
 };

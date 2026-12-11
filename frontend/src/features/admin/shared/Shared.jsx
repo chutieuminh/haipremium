@@ -1,7 +1,7 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
 
-import { ChevronDown, Eye, EyeOff, Pencil, SlidersHorizontal, Trash2, X } from "lucide-react";
+import { ChevronDown, Eye, EyeOff, Pencil, Search, SlidersHorizontal, Trash2, X } from "lucide-react";
 
 export function AdminActionMenu({ items, triggerLabel }) {
   const [open, setOpen] = useState(false);
@@ -94,9 +94,12 @@ export function useModalFocus(ref, onClose, locked) {
     const prior = document.activeElement;
     const node = ref.current; node?.focus();
     const listener = event => {
-      if (event.key === 'Escape' && !latest.current.locked) latest.current.onClose();
+      if (event.key === 'Escape') {
+        if (document.querySelector('dialog[open]')) return;
+        if (!latest.current.locked) latest.current.onClose();
+      }
       if (event.key !== 'Tab' || !node) return;
-      const list = [...node.querySelectorAll('button:not([disabled]), input:not([disabled]), select:not([disabled]), textarea:not([disabled]), a[href]')];
+      const list = [...node.querySelectorAll('button:not([disabled]), input:not([disabled]), select:not([disabled]), textarea:not([disabled]), a[href], [tabindex]:not([tabindex="-1"])')];
       if (!list.length) { event.preventDefault(); return; }
       if (event.shiftKey && (document.activeElement === list[0] || document.activeElement === node)) { event.preventDefault(); list.at(-1).focus(); }
       else if (!event.shiftKey && document.activeElement === list.at(-1)) { event.preventDefault(); list[0].focus(); }
@@ -109,6 +112,7 @@ export function AdminCrudModal({ title, description, submitLabel, onClose, onSub
   const [saving, setSaving] = useState(false);
   const locked = useRef(false);
   const modal = useRef(null);
+  const backdropPressed = useRef(false);
   useModalFocus(modal, onClose, saving);
   const submit = async event => {
     event.preventDefault();
@@ -117,7 +121,14 @@ export function AdminCrudModal({ title, description, submitLabel, onClose, onSub
     try { await onSubmit(event); } finally { locked.current = false; setSaving(false); }
   };
   return createPortal(
-    <div className="admin-modal-backdrop" onClick={() => { if (!saving) onClose(); }}>
+    <div
+      className="admin-modal-backdrop"
+      onMouseDown={(event) => { backdropPressed.current = event.target === event.currentTarget; }}
+      onClick={(event) => {
+        if (backdropPressed.current && event.target === event.currentTarget && !saving) onClose();
+        backdropPressed.current = false;
+      }}
+    >
       <section ref={modal} role="dialog" aria-modal="true" aria-label={title} tabIndex={-1} className={`admin-panel admin-order-modal admin-crud-modal ${className}`.trim()} onClick={(event) => event.stopPropagation()}>
         <div className="admin-panel__head admin-modal-head">
           <div><h2>{title}</h2>{description && <p>{description}</p>}</div>
@@ -138,14 +149,31 @@ export function AdminCrudModal({ title, description, submitLabel, onClose, onSub
   );
 }
 
-
-
 export function Field({ label, className = '', children }) {
-  if (label === 'Badge') {
-    const value = children.props.value;
-    const onChange = children.props.onChange;
-    const options = ['Bán chạy', 'Hot', 'Mới'];
-    return <fieldset className="form-field badge-selector"><span>Phân loại sản phẩm</span><div className="badge-selector__options">{options.map((option) => <label className="check-row" key={option}><input type="checkbox" checked={value === option} onChange={() => onChange({ target: { value: option } })} /> {option === 'Hot' ? 'HOT' : option}</label>)}<label className="check-row badge-selector__none"><input type="checkbox" checked={!value} onChange={() => onChange({ target: { value: '' } })} /> Không gắn nhãn</label></div></fieldset>;
-  }
   return <label className={className ? `form-field ${className}` : 'form-field'}><span>{label}</span>{children}</label>;
+}
+
+export function AdminSearchInput({ value, onChange, placeholder = 'Tìm kiếm...', ariaLabel = 'Tìm kiếm', className = '' }) {
+  return (
+    <div className={`apk-inline-search admin-inline-search ${className}`.trim()}>
+      <Search size={15} aria-hidden="true" />
+      <input
+        type="search"
+        value={value}
+        onChange={(event) => onChange(event.target.value)}
+        placeholder={placeholder}
+        aria-label={ariaLabel}
+      />
+      {value && (
+        <button
+          type="button"
+          className="admin-inline-search__clear"
+          onClick={() => onChange('')}
+          aria-label="Xóa từ khóa tìm kiếm"
+        >
+          <X size={13} />
+        </button>
+      )}
+    </div>
+  );
 }

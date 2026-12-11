@@ -16,6 +16,7 @@ export function validatePackage(data) {
   if(data.warrantyMode === 'days' && !(Number(data.warrantyDays) > 0)) throw new AppError('Số ngày bảo hành phải lớn hơn 0.',422);
   if(data.warrantyMode === 'none' && Number(data.warrantyDays || 0) !== 0) throw new AppError('Gói không bảo hành phải có 0 ngày.',422);
   if(data.sharedUsers != null && (typeof data.sharedUsers !== 'string' || data.sharedUsers.length > 40)) throw new AppError('Số người dùng chung không hợp lệ.',422);
+  if (data.costPrice != null) validateMoney(data.costPrice,'costPrice');
   for (const key of ['originalPrice', 'salePrice']) if (data[key] !== undefined) validateMoney(data[key], key);
   for (const key of ['stock','warrantyDays','sortOrder']) if (data[key] !== undefined && (data[key] === null || data[key] === '' || !Number.isSafeInteger(Number(data[key])) || Number(data[key]) < 0 || Number(data[key]) > 4294967295))
     throw new AppError('Số lượng không hợp lệ: ' + key, 422);
@@ -25,3 +26,34 @@ export function validatePackage(data) {
     throw new AppError('Giá gốc không được nhỏ hơn giá bán.', 422);
 }
 export const pick = (input, keys) => Object.fromEntries(keys.filter(key => input[key] !== undefined).map(key => [key, input[key]]));
+
+export const normalizeEmailAddress = (value) => String(value ?? '').trim().toLowerCase();
+
+export const isValidEmailAddress = (value) => {
+  const email = normalizeEmailAddress(value);
+  return email.length > 0 && email.length <= 190 && /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email);
+};
+
+export const normalizePhoneNumber = (value) => String(value ?? '').trim().replace(/\s+/g, ' ');
+
+export const isValidPhoneNumber = (value) => {
+  const phone = normalizePhoneNumber(value);
+  if (!phone || phone.length < 8 || phone.length > 30) return false;
+  if (!/^\+?[\d\s().-]+$/.test(phone)) return false;
+  const digits = phone.replace(/\D/g, '');
+  return digits.length >= 8 && digits.length <= 15;
+};
+
+export const isWithinBcryptLimit = (password) =>
+  typeof password === 'string' && Buffer.byteLength(password) <= 72;
+
+export const escapeLike = (value, maxLength = 150) =>
+  String(value ?? '').trim().slice(0, maxLength).replace(/[\\%_]/g, '\\$&');
+
+export const parsePositiveId = (value, label = 'ID') => {
+  const id = Number(value);
+  if (!Number.isSafeInteger(id) || id < 1 || !/^\d+$/.test(String(value ?? '').trim())) {
+    throw new AppError(`${label} không hợp lệ.`, 422);
+  }
+  return id;
+};

@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import {
+  AlertCircle,
   ArrowRight,
   Eye,
   EyeOff,
@@ -13,11 +14,28 @@ import {
 import { useAuth } from "../AuthContext";
 import { useNotify } from "../../checkout/StoreContext";
 import { useCatalog } from "../../catalog/CatalogContext";
+import {
+  extractApiError,
+  normalizeEmail,
+  normalizePhone,
+  validateLoginForm,
+  validateRegisterForm,
+} from "../authValidation";
 
 const prefersReducedMotion = () =>
   typeof window !== 'undefined'
   && typeof window.matchMedia === 'function'
   && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+const INITIAL_LOGIN_FORM = { email: '', password: '' };
+const INITIAL_REGISTER_FORM = {
+  fullName: '',
+  email: '',
+  phone: '',
+  password: '',
+  confirmPassword: '',
+  agreed: false,
+};
 
 export default function AuthModal() {
   const { authModal, closeAuthModal, login, register, loading } = useAuth();
@@ -29,8 +47,11 @@ export default function AuthModal() {
   const [tab, setTab] = useState('login');
   const [showLoginPassword, setShowLoginPassword] = useState(false);
   const [showRegisterPassword, setShowRegisterPassword] = useState(false);
+  const [showRegisterConfirm, setShowRegisterConfirm] = useState(false);
   const [submitting, setSubmitting] = useState(false);
-  const [form, setForm] = useState({ fullName: '', email: '', phone: '', password: '' });
+  const [loginForm, setLoginForm] = useState(INITIAL_LOGIN_FORM);
+  const [registerForm, setRegisterForm] = useState(INITIAL_REGISTER_FORM);
+  const [formError, setFormError] = useState('');
   const [cardHeight, setCardHeight] = useState(null);
 
   const frontRef = useRef(null);
@@ -44,6 +65,16 @@ export default function AuthModal() {
       setTab(authModal.tab === 'register' ? 'register' : 'login');
       setShowLoginPassword(false);
       setShowRegisterPassword(false);
+      setShowRegisterConfirm(false);
+      setFormError('');
+    } else {
+      // Clear sensitive fields whenever the dialog closes.
+      setLoginForm(INITIAL_LOGIN_FORM);
+      setRegisterForm(INITIAL_REGISTER_FORM);
+      setShowLoginPassword(false);
+      setShowRegisterPassword(false);
+      setShowRegisterConfirm(false);
+      setFormError('');
     }
   }, [isOpen, authModal.tab]);
 
@@ -72,13 +103,26 @@ export default function AuthModal() {
     };
     const raf = requestAnimationFrame(syncHeight);
     window.addEventListener('resize', syncHeight);
+    let observer = null;
+    const targetEl = isRegister ? backRef.current : frontRef.current;
+    if (targetEl && typeof window.ResizeObserver === 'function') {
+      observer = new window.ResizeObserver(syncHeight);
+      observer.observe(targetEl);
+    }
     return () => {
       if (window.cancelAnimationFrame) window.cancelAnimationFrame(raf);
       window.removeEventListener('resize', syncHeight);
+      observer?.disconnect();
     };
-  }, [isOpen, isRegister]);
+  }, [isOpen, isRegister, formError]);
 
   if (!isOpen) return null;
+
+  const switchTab = (nextTab) => {
+    if (submitting || nextTab === tab) return;
+    setTab(nextTab);
+    setFormError('');
+  };
 
   const handleFaceSpotlight = (event) => {
     if (event.pointerType === 'touch' || prefersReducedMotion()) return;
@@ -93,22 +137,46 @@ export default function AuthModal() {
   const submitAuth = async (mode, event) => {
     event.preventDefault();
     if (submitting || loading) return;
+
+    const validationError = mode === 'login'
+      ? validateLoginForm(loginForm)
+      : validateRegisterForm(registerForm);
+    if (validationError) {
+      setFormError(validationError);
+      notify(validationError, 'error');
+      return;
+    }
+
+    setFormError('');
     setSubmitting(true);
     try {
       const user = mode === 'login'
-        ? await login({ email: form.email, password: form.password })
-        : await register(form);
+        ? await login({
+          email: normalizeEmail(loginForm.email),
+          password: loginForm.password,
+        })
+        : await register({
+          fullName: registerForm.fullName.trim(),
+          email: normalizeEmail(registerForm.email),
+          phone: normalizePhone(registerForm.phone),
+          password: registerForm.password,
+          confirmPassword: registerForm.confirmPassword,
+        });
       const target = authModal.redirectTo;
+      const shouldRedirectAdmin = authModal.redirectAdminToDashboard;
       notify(mode === 'login' ? 'Đăng nhập thành công.' : 'Tạo tài khoản thành công.');
       closeAuthModal();
-      setForm({ fullName: '', email: '', phone: '', password: '' });
+      setLoginForm(INITIAL_LOGIN_FORM);
+      setRegisterForm(INITIAL_REGISTER_FORM);
       if (target) {
         navigate(target, { replace: true });
-      } else if (user.role === 'admin' && window.location.pathname === '/login') {
+      } else if (user.role === 'admin' && shouldRedirectAdmin) {
         navigate('/admin', { replace: true });
       }
     } catch (error) {
-      notify(error.message, 'error');
+      const message = extractApiError(error);
+      setFormError(message);
+      notify(message, 'error');
     } finally {
       setSubmitting(false);
     }
@@ -151,7 +219,7 @@ export default function AuthModal() {
               role="tab"
               aria-selected={!isRegister}
               className={!isRegister ? 'active' : ''}
-              onClick={() => setTab('login')}
+              onClick={() => switchTab('login')}
             >
               Đăng nhập
             </button>
@@ -160,7 +228,7 @@ export default function AuthModal() {
               role="tab"
               aria-selected={isRegister}
               className={isRegister ? 'active' : ''}
-              onClick={() => setTab('register')}
+              onClick={() => switchTab('register')}
             >
               Đăng ký
             </button>
@@ -184,18 +252,29 @@ export default function AuthModal() {
                   <p>Đăng nhập để đặt hàng và theo dõi bảo hành.</p>
                 </div>
 
-                <form onSubmit={(event) => submitAuth('login', event)}>
+                {!isRegister && formError && (
+                  <div className="auth-form-error" role="alert">
+                    <AlertCircle size={15} />
+                    <span>{formError}</span>
+                  </div>
+                )}
+
+                <form onSubmit={(event) => submitAuth('login', event)} noValidate>
                   <label className="form-field">
                     <span>Email</span>
                     <div className="input-with-icon">
                       <Mail size={16} />
                       <input
                         type="email"
+                        maxLength={190}
                         autoComplete="email"
                         required={!isRegister}
                         tabIndex={isRegister ? -1 : 0}
-                        value={form.email}
-                        onChange={(event) => setForm({ ...form, email: event.target.value })}
+                        value={loginForm.email}
+                        onChange={(event) => {
+                          setFormError('');
+                          setLoginForm({ ...loginForm, email: event.target.value });
+                        }}
                         placeholder="email@example.com"
                       />
                     </div>
@@ -207,13 +286,15 @@ export default function AuthModal() {
                       <LockKeyhole size={16} />
                       <input
                         type={showLoginPassword ? 'text' : 'password'}
-                        minLength={8}
                         maxLength={72}
                         autoComplete="current-password"
                         required={!isRegister}
                         tabIndex={isRegister ? -1 : 0}
-                        value={form.password}
-                        onChange={(event) => setForm({ ...form, password: event.target.value })}
+                        value={loginForm.password}
+                        onChange={(event) => {
+                          setFormError('');
+                          setLoginForm({ ...loginForm, password: event.target.value });
+                        }}
                         placeholder="Nhập mật khẩu của bạn"
                       />
                       <button
@@ -253,7 +334,7 @@ export default function AuthModal() {
 
                 <div className="auth-face-switch">
                   <span>Chưa có tài khoản?</span>
-                  <button type="button" tabIndex={isRegister ? -1 : 0} onClick={() => setTab('register')}>
+                  <button type="button" tabIndex={isRegister ? -1 : 0} onClick={() => switchTab('register')}>
                     Tạo tài khoản mới →
                   </button>
                 </div>
@@ -267,22 +348,34 @@ export default function AuthModal() {
                 onPointerMove={handleFaceSpotlight}
               >
                 <div className="auth-card__heading">
-                  <h3>Tham gia Hải Premium</h3>
+                  <h3>Tham gia {siteName}</h3>
                   <p>Tạo tài khoản miễn phí trong 30 giây.</p>
                 </div>
 
-                <form onSubmit={(event) => submitAuth('register', event)}>
+                {isRegister && formError && (
+                  <div className="auth-form-error" role="alert">
+                    <AlertCircle size={15} />
+                    <span>{formError}</span>
+                  </div>
+                )}
+
+                <form onSubmit={(event) => submitAuth('register', event)} noValidate>
                   <label className="form-field">
                     <span>Họ và tên</span>
                     <div className="input-with-icon">
                       <UserRound size={16} />
                       <input
                         type="text"
+                        minLength={2}
+                        maxLength={120}
                         autoComplete="name"
                         required={isRegister}
                         tabIndex={isRegister ? 0 : -1}
-                        value={form.fullName}
-                        onChange={(event) => setForm({ ...form, fullName: event.target.value })}
+                        value={registerForm.fullName}
+                        onChange={(event) => {
+                          setFormError('');
+                          setRegisterForm({ ...registerForm, fullName: event.target.value });
+                        }}
                         placeholder="Nguyễn Văn A"
                       />
                     </div>
@@ -294,11 +387,15 @@ export default function AuthModal() {
                       <Mail size={16} />
                       <input
                         type="email"
+                        maxLength={190}
                         autoComplete="email"
                         required={isRegister}
                         tabIndex={isRegister ? 0 : -1}
-                        value={form.email}
-                        onChange={(event) => setForm({ ...form, email: event.target.value })}
+                        value={registerForm.email}
+                        onChange={(event) => {
+                          setFormError('');
+                          setRegisterForm({ ...registerForm, email: event.target.value });
+                        }}
                         placeholder="email@example.com"
                       />
                     </div>
@@ -315,8 +412,11 @@ export default function AuthModal() {
                         autoComplete="tel"
                         required={isRegister}
                         tabIndex={isRegister ? 0 : -1}
-                        value={form.phone}
-                        onChange={(event) => setForm({ ...form, phone: event.target.value })}
+                        value={registerForm.phone}
+                        onChange={(event) => {
+                          setFormError('');
+                          setRegisterForm({ ...registerForm, phone: event.target.value });
+                        }}
                         placeholder="0901 234 567"
                       />
                     </div>
@@ -333,8 +433,11 @@ export default function AuthModal() {
                         autoComplete="new-password"
                         required={isRegister}
                         tabIndex={isRegister ? 0 : -1}
-                        value={form.password}
-                        onChange={(event) => setForm({ ...form, password: event.target.value })}
+                        value={registerForm.password}
+                        onChange={(event) => {
+                          setFormError('');
+                          setRegisterForm({ ...registerForm, password: event.target.value });
+                        }}
                         placeholder="Tối thiểu 8 ký tự"
                       />
                       <button
@@ -348,8 +451,46 @@ export default function AuthModal() {
                     </div>
                   </label>
 
+                  <label className="form-field">
+                    <span>Nhập lại mật khẩu</span>
+                    <div className="input-with-icon">
+                      <LockKeyhole size={16} />
+                      <input
+                        type={showRegisterConfirm ? 'text' : 'password'}
+                        minLength={8}
+                        maxLength={72}
+                        autoComplete="new-password"
+                        required={isRegister}
+                        tabIndex={isRegister ? 0 : -1}
+                        value={registerForm.confirmPassword}
+                        onChange={(event) => {
+                          setFormError('');
+                          setRegisterForm({ ...registerForm, confirmPassword: event.target.value });
+                        }}
+                        placeholder="Nhập lại mật khẩu"
+                      />
+                      <button
+                        type="button"
+                        tabIndex={isRegister ? 0 : -1}
+                        aria-label={showRegisterConfirm ? 'Ẩn mật khẩu nhập lại' : 'Hiện mật khẩu nhập lại'}
+                        onClick={() => setShowRegisterConfirm((prev) => !prev)}
+                      >
+                        {showRegisterConfirm ? <EyeOff size={16} /> : <Eye size={16} />}
+                      </button>
+                    </div>
+                  </label>
+
                   <label className="check-row auth-agree">
-                    <input type="checkbox" required={isRegister} tabIndex={isRegister ? 0 : -1} />
+                    <input
+                      type="checkbox"
+                      checked={registerForm.agreed}
+                      onChange={(event) => {
+                        setFormError('');
+                        setRegisterForm({ ...registerForm, agreed: event.target.checked });
+                      }}
+                      required={isRegister}
+                      tabIndex={isRegister ? 0 : -1}
+                    />
                     <span>Tôi đồng ý với điều khoản sử dụng và chính sách bảo mật.</span>
                   </label>
 
@@ -369,7 +510,7 @@ export default function AuthModal() {
 
                 <div className="auth-face-switch">
                   <span>Đã có tài khoản?</span>
-                  <button type="button" tabIndex={isRegister ? 0 : -1} onClick={() => setTab('login')}>
+                  <button type="button" tabIndex={isRegister ? 0 : -1} onClick={() => switchTab('login')}>
                     ← Quay lại đăng nhập
                   </button>
                 </div>

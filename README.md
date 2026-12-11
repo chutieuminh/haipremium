@@ -110,3 +110,21 @@ npm --prefix frontend test    # kiểm tra frontend
 ```
 
 Không commit file `.env`/`.env.local`, thông tin đăng nhập MySQL, khóa bí mật hoặc dữ liệu khách hàng.
+
+
+### Production data and notifications
+
+- Existing databases receive additive order-item snapshot and Telegram queue columns automatically on backend startup. Existing orders remain intact; old orders without snapshots use their original package name and available historical metadata as a best-effort fallback.
+- On Railway, mount a persistent volume (for example at /data), then configure UPLOAD_DIR=/data/uploads. Keep the same volume across deployments. Existing images in ephemeral storage must be copied before switching storage; do not delete historic uploads blindly.
+- Customer order Telegram alerts are persisted with the order and retried with exponential backoff; configure TELEGRAM_BOT_TOKEN and TELEGRAM_CHAT_ID. Delivery is at-least-once, so rare duplicate notifications may occur after a network timeout. Admin can identify duplicates by order code.
+- Admin tables use server-side filtering, sorting, aggregate counts and 30-row pagination. Product/package lists needed by the creation forms are loaded separately.
+
+- New deliveries persist activatedAt, expiresAt and warrantyExpiresAt per order item. Administrators may enter the actual provider expiry at delivery; renewal defaults to adding the new term to the later of activation or the previous expiry. Previously completed orders without official dates use estimated historical terms (no destructive backfill).
+
+
+### Admin operations
+
+- The admin services workspace lists current completed service items, official expiry, warranty and pending renewals. Old items without confirmed dates are marked unknown rather than counted as active.
+- Package costPrice is optional and copied into unitCostSnapshot on new orders. Finance reports include only completed orders, distinguish unknown costs, support additional expenses and CSV export. Cost fields and internal customer notes are never exposed to customer/public responses.
+- Admin settings include audit logs and current session management; revoking other sessions does not revoke the current one.
+- All new database fields and indexes are additive on startup. Keep a backup before production deployment; do not recreate the database.

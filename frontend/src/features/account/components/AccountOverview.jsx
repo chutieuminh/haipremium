@@ -6,6 +6,8 @@ import { displayDate, orderLabel, orderState } from "../../orders/orderHistory";
 import { assetUrl } from "../../../services/api/client";
 import { TAB_LABELS } from "../accountTabs";
 
+import { formatServiceDate, remainingTimeLabel } from "../../services/serviceRecords";
+
 function summarizeOrder(order) {
   const items = Array.isArray(order?.items) ? order.items : [];
   if (!items.length) return "Đơn hàng dịch vụ số";
@@ -18,9 +20,9 @@ function summarizeOrder(order) {
 function serviceTimeNote(svc) {
   if (svc.state === "pending") return "Đang chờ bàn giao";
   if (svc.state === "expired") {
-    return `Hết hạn ${svc.endDate.toLocaleDateString("vi-VN")}`;
+    return `Hết hạn ${formatServiceDate(svc.endDate)}`;
   }
-  return `Còn ${svc.daysLeft} ngày · đến ${svc.endDate.toLocaleDateString("vi-VN")}`;
+  return svc.endDate ? `${remainingTimeLabel(svc.remainingMs)} · đến ${formatServiceDate(svc.endDate)}` : remainingTimeLabel(null);
 }
 
 export default function AccountOverview({

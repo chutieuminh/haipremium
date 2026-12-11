@@ -25,11 +25,26 @@ export function publishSession(payload, reset = false) {
   sessionData = payload;
   setAccessToken(payload?.accessToken);
   emitSession(payload);
-  channel?.postMessage({ payload, reset });
+  channel?.postMessage({ type: "session", payload, reset });
+}
+export function updateSessionUser(user) {
+  if (!user) return;
+  sessionData = sessionData
+    ? { ...sessionData, user }
+    : { user, accessToken };
+  emitSession(sessionData);
+  channel?.postMessage({ type: "user", user });
 }
 if (channel)
   channel.onmessage = ({ data }) => {
-    if (!data || !Object.hasOwn(data, "payload")) return;
+    if (!data) return;
+    if (data.type === "user" && data.user) {
+      if (sessionData?.user?.id != null && data.user.id !== sessionData.user.id) return;
+      sessionData = sessionData ? { ...sessionData, user: data.user } : { user: data.user, accessToken };
+      emitSession(sessionData);
+      return;
+    }
+    if (!Object.hasOwn(data, "payload")) return;
     const payload = data.payload;
     const changed =
       data.reset ||
@@ -57,8 +72,12 @@ export const refreshAccessToken = async () => {
   if (!refreshPromise) {
     const version = sessionVersion;
     const originalToken = accessToken;
+    const waitStart = Date.now();
     const pending = Promise.resolve(
       withAuthLock(async () => {
+        if (Date.now() - waitStart > 10 && channel) {
+          await new Promise((resolve) => setTimeout(resolve, 25));
+        }
         if (version !== sessionVersion)
           throw new Error("Phiên đăng nhập đã thay đổi.");
         // A different tab may have refreshed while this tab was waiting for the lock.

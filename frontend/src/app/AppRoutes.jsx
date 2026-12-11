@@ -44,7 +44,7 @@ export default function AppRoutes() {
           <Route path="/guide" element={<GuidePage />} />
           <Route path="/faq" element={<FaqPage />} />
           <Route path="/support" element={<Navigate to="/faq#contact" replace />} />
-          <Route path="/login" element={<AuthPromptRedirect />} />
+          <Route path="/login" element={<AuthPromptRedirect fromLogin />} />
           <Route path="/admin" element={<ProtectedRoute admin><AdminPage /></ProtectedRoute>} />
           <Route path="*" element={<NotFoundPage />} />
         </Route>

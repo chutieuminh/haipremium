@@ -1,5 +1,5 @@
 const secretFields = new Set([
-  'password', 'currentPassword', 'newPassword', 'activationCode', 'recoveryInfo',
+  'password', 'confirmPassword', 'currentPassword', 'newPassword', 'activationCode', 'recoveryInfo',
 ]);
 
 function sanitize(value, key = '') {
@@ -23,7 +23,8 @@ export function sanitizeRequestBody(req, _res, next) {
   next();
 }
 
-export function addServerTiming(_req, res, next) {
+export function addServerTiming(req, res, next) {
+  if (req.path.startsWith('/auth')) return next();
   const start = process.hrtime.bigint();
   const json = res.json.bind(res);
   res.json = (body) => {

@@ -25,7 +25,7 @@ export function useCheckout() {
   const navigate = useNavigate();
   const location = useLocation();
   const renewal = location.state?.renewal;
-  const renewalMismatch = Boolean(renewal && String(cart[0]?.packageId) !== String(renewal.packageId));
+  const renewalMismatch = Boolean(renewal && (String(cart[0]?.packageId) !== String(renewal.packageId) || (renewal.quantity != null && Number(cart[0]?.quantity) !== Number(renewal.quantity))));
 
   const {
     couponInput, setCouponInput, appliedCode, discount, validCoupon, couponError,
