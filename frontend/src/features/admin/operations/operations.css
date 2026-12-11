@@ -3727,5 +3727,621 @@
 .hp-integration-field {display:grid;gap:6px;font-size:13px}
 .hp-integration-field input {width:100%;padding:10px;border:1px solid var(--adm-border,#dcdfe5);border-radius:8px}
 
-.as-config-layout{display:grid;grid-template-columns:190px minmax(0,1fr);gap:16px;align-items:start}.as-config-nav{display:grid;gap:4px}.as-config-nav button{text-align:left;padding:11px;border:1px solid transparent;border-radius:8px;background:transparent;color:inherit;cursor:pointer;font-weight:600}.as-config-nav button.is-active{background:var(--adm-accent,#1f2328);color:white}.as-option{display:flex;align-items:center;justify-content:space-between;padding:12px;border:1px solid var(--adm-border,#dcdfe5);border-radius:8px;gap:12px}.as-option input{width:18px;height:18px;accent-color:#1f2328}.as-days,.as-list-editor{display:flex;gap:8px;flex-wrap:wrap}.as-days label{display:flex;gap:4px;align-items:center}.as-list-editor{display:grid}.as-list-row{border:1px solid #dcdfe5;border-radius:10px;padding:12px;display:grid;gap:10px}.as-image-edit{display:grid;gap:8px}.as-image-edit img{max-width:160px;max-height:100px;object-fit:contain}.as-seo-preview{padding:16px;border:1px solid #dcdfe5;border-radius:8px;margin-top:16px;display:grid;gap:4px}.as-seo-preview strong{color:#1a0dab}.as-seo-preview small{color:#137333}@media(max-width:760px){.as-config-layout{grid-template-columns:1fr}.as-config-nav{display:flex;overflow:auto}.as-config-nav button{white-space:nowrap}}
+/* ==========================================================================
+   Website Settings Workspace (.as-*) — Clean Shopify-Slate Desktop & Mobile
+   ========================================================================== */
+.as-workspace {
+  display: grid;
+  gap: 14px;
+}
+
+.as-topbar {
+  position: sticky;
+  top: 72px;
+  z-index: 6;
+  padding: 11px 15px;
+  border-radius: 12px;
+  border: 1px solid var(--adm-border, #e5e7eb);
+  background: rgba(255, 255, 255, 0.96);
+  backdrop-filter: blur(8px);
+}
+
+.as-tabs {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  flex-wrap: wrap;
+  padding: 6px;
+  background: var(--adm-surface, #ffffff);
+  border: 1px solid var(--adm-border, #e5e7eb);
+  border-radius: 12px;
+}
+
+.as-tab {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  height: 34px;
+  padding: 0 13px;
+  border: 1px solid transparent;
+  border-radius: 8px;
+  background: transparent;
+  color: #4b5563;
+  font-size: 13px;
+  font-weight: 500;
+  cursor: pointer;
+  white-space: nowrap;
+  transition: background-color 140ms ease, color 140ms ease, border-color 140ms ease;
+}
+
+.as-tab:hover {
+  background: #f3f4f6;
+  color: #111827;
+}
+
+.as-tab.is-active {
+  background: #111827;
+  color: #ffffff;
+  font-weight: 600;
+}
+
+.as-tab__dot {
+  display: inline-block;
+  width: 6px;
+  height: 6px;
+  border-radius: 999px;
+  background: #f59e0b;
+}
+
+.as-cards-stack {
+  display: grid;
+  gap: 14px;
+}
+
+.as-grid-3 {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 14px;
+}
+
+.as-grid-faq-meta {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 210px;
+  gap: 12px;
+}
+
+/* Fix select & neutralize base input rules for checkbox/file inside .as-card */
+.as-card select {
+  width: 100%;
+  min-height: 40px;
+  padding: 0 12px;
+  border-radius: 9px;
+  border: 1px solid var(--adm-border, #d1d5db);
+  background: #ffffff;
+  color: #111827;
+  font-size: 13.5px;
+  font-weight: 500;
+}
+
+.as-card input:not([type="checkbox"]):not([type="file"]),
+.as-card textarea {
+  min-height: 40px;
+  border-radius: 9px;
+  border-color: var(--adm-border, #d1d5db);
+}
+
+.as-card select:focus,
+.as-card input:not([type="checkbox"]):not([type="file"]):focus,
+.as-card textarea:focus {
+  outline: none;
+  border-color: #111827;
+  box-shadow: 0 0 0 3px rgba(17, 24, 39, 0.08);
+}
+
+.as-card input[type="checkbox"],
+.as-card input[type="file"] {
+  width: auto;
+  min-height: 0;
+  padding: 0;
+  border: 0;
+  box-shadow: none;
+}
+
+/* Toggle Switch Rows */
+.as-switch-list {
+  display: grid;
+  gap: 8px;
+}
+
+.as-switch-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  padding: 12px 14px;
+  border: 1px solid #e5e7eb;
+  border-radius: 10px;
+  background: #fafafa;
+  cursor: pointer;
+  transition: border-color 140ms ease, background-color 140ms ease;
+}
+
+.as-switch-row:hover {
+  border-color: #d1d5db;
+  background: #f9fafb;
+}
+
+.as-switch-row__copy {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  min-width: 0;
+}
+
+.as-switch-row__copy span {
+  font-size: 13.5px;
+  font-weight: 600;
+  color: #111827;
+}
+
+.as-switch-row__copy small {
+  font-size: 12px;
+  color: var(--adm-muted, #6b7280);
+  line-height: 1.4;
+}
+
+.as-switch {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  width: 40px;
+  height: 22px;
+  flex-shrink: 0;
+  border-radius: 999px;
+  background: #d1d5db;
+  transition: background-color 160ms ease;
+}
+
+.as-switch.is-on {
+  background: #111827;
+}
+
+.as-switch__input {
+  position: absolute;
+  inset: 0;
+  opacity: 0;
+  margin: 0;
+  cursor: pointer;
+}
+
+.as-switch__thumb {
+  width: 18px;
+  height: 18px;
+  border-radius: 999px;
+  background: #ffffff;
+  box-shadow: 0 1px 2px rgba(15, 23, 42, 0.25);
+  transform: translateX(2px);
+  transition: transform 160ms ease;
+  pointer-events: none;
+}
+
+.as-switch.is-on .as-switch__thumb {
+  transform: translateX(20px);
+}
+
+.as-switch:has(.as-switch__input:focus-visible) {
+  box-shadow: 0 0 0 3px rgba(17, 24, 39, 0.16);
+}
+
+/* Clean Image Uploader (no ugly raw file input) */
+.as-upload-field {
+  display: grid;
+  gap: 7px;
+  min-width: 0;
+}
+
+.as-upload-box {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 12px;
+  border: 1px solid #e5e7eb;
+  border-radius: 10px;
+  background: #fafafa;
+}
+
+.as-upload-preview {
+  width: 64px;
+  height: 64px;
+  flex: 0 0 64px;
+  border-radius: 9px;
+  border: 1px solid #e5e7eb;
+  background: #ffffff;
+  display: grid;
+  place-items: center;
+  overflow: hidden;
+  padding: 6px;
+}
+
+.as-upload-preview.is-wide {
+  width: 120px;
+  height: 64px;
+  flex: 0 0 120px;
+  padding: 0;
+}
+
+.as-upload-preview img {
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+  display: block;
+}
+
+.as-upload-preview.is-wide img {
+  object-fit: cover;
+}
+
+.as-upload-preview span {
+  font-size: 11px;
+  color: #9ca3af;
+  text-align: center;
+  line-height: 1.25;
+}
+
+.as-upload-controls {
+  flex: 1;
+  min-width: 0;
+  display: grid;
+  gap: 8px;
+}
+
+.as-upload-actions {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+.as-upload-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  height: 32px;
+  padding: 0 12px;
+  border-radius: 8px;
+  border: 1px solid #d1d5db;
+  background: #ffffff;
+  color: #111827;
+  font-size: 12.5px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: background-color 140ms ease, border-color 140ms ease;
+}
+
+.as-upload-btn:hover {
+  background: #f3f4f6;
+  border-color: #9ca3af;
+}
+
+.as-upload-btn.is-disabled {
+  opacity: 0.6;
+  cursor: not-allowed;
+}
+
+.as-upload-btn input[type="file"] {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  opacity: 0;
+  overflow: hidden;
+  pointer-events: none;
+}
+
+.as-upload-clear {
+  height: 32px;
+  padding: 0 10px;
+  border-radius: 8px;
+  border: 1px solid transparent;
+  background: transparent;
+  color: #b91c1c;
+  font-size: 12.5px;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.as-upload-clear:hover {
+  background: #fef2f2;
+}
+
+.as-upload-url {
+  min-height: 34px !important;
+  height: 34px;
+  font-size: 12.5px !important;
+  padding: 0 10px !important;
+}
+
+/* Inline Brand Preview Strip */
+.as-brand-strip {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  flex-wrap: wrap;
+  padding: 12px 14px;
+  border-radius: 10px;
+  border: 1px dashed #d1d5db;
+  background: #f9fafb;
+}
+
+.as-brand-strip__eyebrow {
+  font-size: 11.5px;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  color: var(--adm-muted, #6b7280);
+}
+
+.as-brand-strip__body {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.as-brand-strip__body img {
+  width: 34px;
+  height: 34px;
+  border-radius: 8px;
+  object-fit: contain;
+  background: #ffffff;
+  border: 1px solid #e5e7eb;
+  padding: 3px;
+}
+
+.as-brand-strip__body strong {
+  display: block;
+  font-size: 14px;
+  color: #111827;
+  line-height: 1.2;
+}
+
+.as-brand-strip__body small {
+  font-size: 12px;
+  color: var(--adm-muted, #6b7280);
+}
+
+/* Paired Contact Channels */
+.as-channels-list {
+  display: grid;
+  gap: 10px;
+}
+
+.as-channel-row {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 136px;
+  align-items: end;
+  gap: 12px;
+  padding: 12px 14px;
+  border: 1px solid #e5e7eb;
+  border-radius: 10px;
+  background: #fafafa;
+  transition: opacity 140ms ease;
+}
+
+.as-channel-row.is-muted {
+  opacity: 0.72;
+}
+
+.as-channel-row__input {
+  display: grid;
+  gap: 6px;
+  min-width: 0;
+}
+
+.as-channel-row__toggle {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 8px;
+  height: 40px;
+  cursor: pointer;
+}
+
+.as-channel-row__toggle > span:first-child {
+  font-size: 12px;
+  font-weight: 600;
+  color: #4b5563;
+  white-space: nowrap;
+}
+
+/* Weekday Pill Chips */
+.as-days {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+.as-day-chip {
+  min-width: 46px;
+  height: 34px;
+  padding: 0 12px;
+  border-radius: 8px;
+  border: 1px solid #d1d5db;
+  background: #ffffff;
+  color: #374151;
+  font-size: 12.5px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: background-color 140ms ease, border-color 140ms ease, color 140ms ease;
+}
+
+.as-day-chip:hover {
+  background: #f3f4f6;
+}
+
+.as-day-chip.is-active {
+  background: #111827;
+  border-color: #111827;
+  color: #ffffff;
+}
+
+/* Structured List Editor (FAQ & Guide Steps) */
+.as-list-editor {
+  display: grid;
+  gap: 12px;
+}
+
+.as-list-row {
+  display: grid;
+  gap: 12px;
+  padding: 14px;
+  border: 1px solid #e5e7eb;
+  border-radius: 11px;
+  background: #fafafa;
+}
+
+.as-list-row__head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  padding-bottom: 10px;
+  border-bottom: 1px solid #e5e7eb;
+}
+
+.as-list-row__index {
+  font-size: 12.5px;
+  font-weight: 700;
+  color: #111827;
+}
+
+.as-list-row__actions {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.as-mini-btn {
+  height: 28px;
+  padding: 0 10px;
+  border-radius: 7px;
+  border: 1px solid #d1d5db;
+  background: #ffffff;
+  color: #374151;
+  font-size: 12px;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.as-mini-btn:hover:not(:disabled) {
+  background: #f3f4f6;
+}
+
+.as-mini-btn:disabled {
+  opacity: 0.42;
+  cursor: not-allowed;
+}
+
+.as-mini-btn.is-danger {
+  color: #b91c1c;
+  border-color: #fecaca;
+  background: #fff5f5;
+}
+
+.as-mini-btn.is-danger:hover {
+  background: #fee2e2;
+}
+
+/* Google SERP Preview */
+.as-seo-preview {
+  display: grid;
+  gap: 4px;
+  padding: 16px;
+  border-radius: 10px;
+  border: 1px solid #e5e7eb;
+  background: #ffffff;
+  max-width: 640px;
+}
+
+.as-seo-preview small {
+  font-size: 12.5px;
+  color: #166534;
+  overflow-wrap: anywhere;
+}
+
+.as-seo-preview strong {
+  font-size: 18px;
+  font-weight: 600;
+  color: #1a0dab;
+  line-height: 1.3;
+}
+
+.as-seo-preview p {
+  margin: 2px 0 0;
+  font-size: 13.5px;
+  color: #4b5563;
+  line-height: 1.5;
+}
+
+@media (max-width: 900px) {
+  .as-grid-3 {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+@media (max-width: 760px) {
+  .as-topbar {
+    position: static;
+  }
+
+  .as-tabs {
+    flex-wrap: nowrap;
+    overflow-x: auto;
+    padding: 5px;
+    scrollbar-width: none;
+  }
+
+  .as-tabs::-webkit-scrollbar {
+    display: none;
+  }
+
+  .as-grid-2,
+  .as-grid-3,
+  .as-grid-faq-meta {
+    grid-template-columns: 1fr;
+  }
+
+  .as-upload-box {
+    flex-direction: column;
+    align-items: stretch;
+  }
+
+  .as-upload-preview {
+    width: 72px;
+    height: 72px;
+    flex: none;
+  }
+
+  .as-upload-preview.is-wide {
+    width: 100%;
+    height: 120px;
+  }
+
+  .as-channel-row {
+    grid-template-columns: 1fr;
+    gap: 8px;
+  }
+
+  .as-channel-row__toggle {
+    justify-content: space-between;
+    height: auto;
+    padding-top: 8px;
+    border-top: 1px dashed #e5e7eb;
+  }
+
+  .as-brand-strip {
+    flex-direction: column;
+    align-items: flex-start;
+  }
+}
 
