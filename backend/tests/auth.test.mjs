@@ -3,8 +3,11 @@ import assert from 'node:assert/strict';
 import bcrypt from 'bcryptjs';
 import app from '../src/app.js';
 import { sequelize } from '../src/config.js';
-import { AuditLog, Cart, RefreshToken, User } from '../src/models.js';
+import { AuditLog, Cart, RefreshToken, User, Setting } from '../src/models.js';
+import { invalidateSystemControlsCache } from '../src/services/systemControls.js';
+test.beforeEach(t => { invalidateSystemControlsCache(); t.mock.method(Setting, 'findAll', async () => []); t.mock.method(Setting, 'findOne', async () => null); });
 import { hashToken, signAccessToken, signRefreshToken } from '../src/common/tokens.js';
+import { canonicalPhoneNumber, phoneDuplicateCandidates } from '../src/services/validation.js';
 
 let server;
 let base;
@@ -331,4 +334,76 @@ test('change-password rejects same password, mismatched confirmPassword, and rev
   assert.equal(revokedAll, true);
   assert.ok(await bcrypt.compare('NewPassword123', userRecord.passwordHash));
   assert.ok(ok.setCookie.some((c) => c.startsWith('hp_refresh=;') || c.includes('Expires=Thu, 01 Jan 1970')));
+});
+
+test('canonicalPhoneNumber normalizes VN and international formats and blocks duplicate phones on register and profile update', async (t) => {
+  for (const variant of [
+    '0901234567',
+    '0901 234 567',
+    '0901-234-567',
+    '(0901) 234.567',
+    '+84 901 234 567',
+    '+84 0901 234 567',
+    '84901234567',
+  ]) {
+    assert.equal(canonicalPhoneNumber(variant), '0901234567');
+    assert.deepEqual(phoneDuplicateCandidates(variant), ['0901234567', '84901234567', '840901234567']);
+  }
+  assert.equal(canonicalPhoneNumber('+1 (415) 555-0199'), '+14155550199');
+  assert.deepEqual(phoneDuplicateCandidates('+1 (415) 555-0199'), ['14155550199']);
+
+  // Duplicate phone during register -> 409
+  t.mock.method(User, 'findOne', async ({ where }) => {
+    if (where.email) return null;
+    if (where.phone) return { id: 99, phone: '0901234567' };
+    return null;
+  });
+  const dupReg = await request('/auth/register', {
+    body: {
+      fullName: 'Người Dùng Mới',
+      email: 'fresh@gmail.com',
+      phone: '+84 901 234 567',
+      password: 'Password123',
+      confirmPassword: 'Password123',
+    },
+  });
+  assert.equal(dupReg.status, 409);
+  assert.match(dupReg.data.message, /Số điện thoại/i);
+
+  // Profile update: rejects clearing customer phone (422) and rejects duplicate phone (409)
+  const sessionHash = hashToken('profile-refresh-token');
+  const userRecord = {
+    id: 5,
+    fullName: 'Khách Cũ',
+    email: 'khach@gmail.com',
+    phone: '0911111111',
+    role: 'customer',
+    status: 'active',
+    async save() {},
+  };
+  const accessToken = signAccessToken(userRecord, 71, sessionHash);
+  t.mock.method(RefreshToken, 'findOne', async () => ({
+    id: 71,
+    userId: 5,
+    tokenHash: sessionHash,
+    expiresAt: new Date(Date.now() + 60_000),
+    revokedAt: null,
+  }));
+  t.mock.method(User, 'findByPk', async () => userRecord);
+  t.mock.method(sequelize, 'transaction', async (cb) => cb({ LOCK: { UPDATE: 'UPDATE' } }));
+
+  const clearPhone = await request('/auth/profile', {
+    method: 'PUT',
+    bearer: accessToken,
+    body: { fullName: 'Khách Cũ', phone: '' },
+  });
+  assert.equal(clearPhone.status, 422);
+
+  const dupProfile = await request('/auth/profile', {
+    method: 'PUT',
+    bearer: accessToken,
+    body: { fullName: 'Khách Cũ', phone: '0901 234 567' },
+  });
+  assert.equal(dupProfile.status, 409);
+  assert.match(dupProfile.data.message, /Số điện thoại/i);
 });

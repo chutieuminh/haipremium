@@ -1,3 +1,4 @@
+import { useCatalog } from '../CatalogContext';
 import { ShoppingCart } from 'lucide-react';
 import { Link, useNavigate } from 'react-router-dom';
 import { formatCurrency } from "../productData";
@@ -19,6 +20,7 @@ function getBadge(product) {
 }
 
 export default function ProductCard({ product }) {
+  const { settings }=useCatalog();
   const { addToCart, syncing } = useStore();
   const navigate = useNavigate();
   const originalPrice = Number(product.originalPrice || product.price || 0);
@@ -44,13 +46,14 @@ export default function ProductCard({ product }) {
       </div>
       <div className="product-card__body">
         <Link className="product-card__name" to={`/products/${product.slug}`}>{product.name}</Link>
+        {settings.sales_visible!=='false'&&Number.isFinite(Number(product.soldCount))&&<small>{Number(product.soldCount)} lượt bán</small>}
         <div className="product-card__price">
           <div><strong>{product.packages?.length?formatCurrency(price):'Tạm ngừng bán'}</strong>{product.packages?.length>0&&originalPrice > price && <del>{formatCurrency(originalPrice)}</del>}</div>
           {product.packages?.length>0&&discount > 0 && <span>-{discount}%</span>}
         </div>
         <div className="product-card__actions">
           <Link className="button button--soft" to={`/products/${product.slug}`}>Chi tiết</Link>
-          <button className="button button--primary icon-only" onClick={async () => { if (await addToCart(product)) navigate('/checkout'); }} aria-label="Chọn gói đặt hàng" disabled={syncing || !product.packages?.length}>
+          <button className="button button--primary icon-only" onClick={async () => { if (await addToCart(product)) navigate('/checkout'); }} aria-label="Chọn gói đặt hàng" disabled={syncing || !product.packages?.length || settings.orders_enabled==='false'}>
             <ShoppingCart size={18} />
           </button>
         </div>

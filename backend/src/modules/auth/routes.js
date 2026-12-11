@@ -10,7 +10,7 @@ import {
   normalizeEmailAddress,
   normalizePhoneNumber,
 } from '../../services/validation.js';
-import { register, login, refreshSession, logout, getCurrentUser, updateProfile, changePassword } from './controller.js';
+import { register, login, loginGoogle, refreshSession, logout, getCurrentUser, updateProfile, changePassword } from './controller.js';
 
 const router = express.Router();
 
@@ -41,6 +41,13 @@ const loginLimiter = createAuthLimiter({
   devLimit: 100,
   skipSuccessfulRequests: true,
   message: 'Đăng nhập thất bại quá nhiều lần. Vui lòng thử lại sau 15 phút.',
+});
+
+const googleAuthLimiter = createAuthLimiter({
+  windowMs: 15 * 60 * 1000,
+  prodLimit: 30,
+  devLimit: 200,
+  message: 'Bạn thao tác đăng nhập Google quá nhiều lần. Vui lòng thử lại sau ít phút.',
 });
 
 const passwordLimiter = createAuthLimiter({
@@ -95,6 +102,8 @@ router.post('/login', loginLimiter, [
     .notEmpty().withMessage('Vui lòng nhập mật khẩu.'),
 ], validate, asyncHandler(login));
 
+router.post('/google', googleAuthLimiter, loginLimiter, asyncHandler(loginGoogle));
+
 router.post('/refresh', sessionLimiter, asyncHandler(refreshSession));
 
 router.post('/logout', sessionLimiter, asyncHandler(logout));
@@ -117,8 +126,13 @@ router.put('/profile', sessionLimiter, authenticate, [
 
 router.put('/change-password', passwordLimiter, authenticate, [
   body('currentPassword')
+    .if((_value, { req }) => !req.body?.googleCredential)
     .isString().withMessage('Vui lòng nhập mật khẩu hiện tại.')
     .notEmpty().withMessage('Vui lòng nhập mật khẩu hiện tại.'),
+  body('googleCredential')
+    .optional()
+    .isString().withMessage('Xác thực Google không hợp lệ.')
+    .notEmpty().withMessage('Xác thực Google không hợp lệ.'),
   body('newPassword')
     .isString().withMessage('Vui lòng nhập mật khẩu mới.')
     .isLength({ min: 8 }).withMessage('Mật khẩu mới phải có ít nhất 8 ký tự.')

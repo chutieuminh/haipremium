@@ -541,13 +541,12 @@
   display: inline-grid;
   place-items: center;
   border-radius: 9px !important;
-  border: 1px solid var(--hp-border, #e2e8f2) !important;
-  background: #ffffff !important;
-  color: var(--hp-ink-2, #374151) !important;
-  transition:
-    border-color 0.16s ease,
-    background-color 0.16s ease,
-    color 0.16s ease;
+  border: 0 !important;
+  background: transparent !important;
+  box-shadow: none !important;
+  color: var(--hp-muted, #64748b) !important;
+  cursor: pointer;
+  transition: color 0.16s ease;
 }
 
 .admin-action-menu__trigger--label {
@@ -556,12 +555,22 @@
   display: inline-flex;
   align-items: center;
   gap: 6px;
+  border: 1px solid var(--hp-border, #e2e8f2) !important;
+  background: #ffffff !important;
+  color: var(--hp-ink-2, #374151) !important;
 }
 
 .admin-action-menu__trigger:hover {
-  border-color: var(--hp-brand, #2445b5) !important;
-  color: var(--hp-brand, #2445b5) !important;
-  background: var(--hp-surface-active, #f6f9ff) !important;
+  border: 0 !important;
+  background: transparent !important;
+  box-shadow: none !important;
+  color: var(--hp-ink, #0f172a) !important;
+}
+
+.admin-action-menu__trigger--label:hover {
+  border: 1px solid var(--hp-brand, #0284c7) !important;
+  color: var(--hp-brand, #0284c7) !important;
+  background: var(--hp-surface-active, #eff8ff) !important;
 }
 
 .admin-action-menu__panel {

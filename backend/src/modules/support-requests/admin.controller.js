@@ -6,7 +6,7 @@ import { sequelize } from "../../config.js";
 import { Order, OrderItem, SupportRequest, User } from "../../models.js";
 
 import { AppError, success } from '../../common/http.js';
-import { audit } from '../../common/audit.js';
+import { audit, buildFieldChanges, toPlainAuditRecord } from '../../common/audit.js';
 
 import { escapeLike } from "../../services/validation.js";
 import { optionalPage, pageMeta } from "../admin-shared.js";
@@ -42,9 +42,10 @@ export const getSupportRequests = async (req,res)=>{
 };
 
 export const putSupportRequestsById = async (req, res) => {
-  const request = await sequelize.transaction(async transaction => {
+  const { request, changes } = await sequelize.transaction(async transaction => {
     const current = await SupportRequest.findByPk(req.params.id,{transaction,lock:transaction.LOCK.UPDATE});
     if (!current) throw new AppError('Không tìm thấy yêu cầu hỗ trợ.',404);
+    const before = toPlainAuditRecord(current);
     const priorStatus=current.status,priorReply=current.adminReply || '';
     if (req.body.status !== undefined) {
       if (!['open','in_progress','resolved','closed'].includes(req.body.status)) throw new AppError('Trạng thái hỗ trợ không hợp lệ.',422);
@@ -56,8 +57,14 @@ export const putSupportRequestsById = async (req, res) => {
     }
     await current.save({transaction});
     if(priorStatus!==current.status||priorReply!==(current.adminReply || ''))await notifySupport(current,transaction);
-    return current;
+    return {
+      request: current,
+      changes: buildFieldChanges(before, current, ['status', 'adminReply']),
+    };
   });
-  await audit(req, 'SUPPORT_REQUEST_UPDATED', 'SupportRequest', request.id);
+  await audit(req, 'SUPPORT_REQUEST_UPDATED', 'SupportRequest', request.id, {
+    targetLabel: request.subject || `Phiếu #${request.id}`,
+    changes,
+  });
   return success(res, request, 'Đã cập nhật yêu cầu hỗ trợ.');
 };

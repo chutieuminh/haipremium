@@ -1,13 +1,16 @@
 // Optional admin alerts. Never log the token, request URL or customer secrets.
-export async function sendTelegram(text, { token = process.env.TELEGRAM_BOT_TOKEN, chatId = process.env.TELEGRAM_CHAT_ID, fetcher = globalThis.fetch, html = false, adminUrl } = {}) {
+export async function sendTelegram(text, { token = process.env.TELEGRAM_BOT_TOKEN, chatId = process.env.TELEGRAM_CHAT_ID, fetcher = globalThis.fetch, html = false, adminUrl, onResult } = {}) {
+  const report = result => { try { onResult?.(result); } catch {} };
   token = token?.trim();
   chatId = chatId?.trim();
   if (!token || !chatId) {
     console.warn('[Telegram] Missing TELEGRAM_BOT_TOKEN or TELEGRAM_CHAT_ID.');
+    report({reason:'missing_config'});
     return false;
   }
   if (!/^\d+:[\w-]+$/.test(token) || !/^-?\d+$/.test(chatId)) {
     console.warn('[Telegram] Invalid token or chat ID format.');
+    report({reason:'invalid_config'});
     return false;
   }
   try {
@@ -22,14 +25,17 @@ export async function sendTelegram(text, { token = process.env.TELEGRAM_BOT_TOKE
       signal: AbortSignal.timeout(10000),
     });
     if (response.ok && (await response.json()).ok) {
+      report({reason:'sent'});
       console.info('[Telegram] Admin notification sent.');
       return true;
     }
+    report({reason:'rejected',statusCode:response.status});
     console.warn(`[Telegram] Admin notification rejected (HTTP ${response.status ?? 'unknown'}).`);
   } catch (error) {
     const code = error?.cause?.code;
     const reason = error?.name === 'TimeoutError' ? 'timeout' :
       ['ENOTFOUND', 'EAI_AGAIN', 'ECONNREFUSED', 'ECONNRESET', 'ETIMEDOUT', 'UND_ERR_CONNECT_TIMEOUT'].includes(code) ? code : 'network error';
+    report({reason:reason==='timeout'?'timeout':'network'});
     console.warn(`[Telegram] Admin notification unavailable (${reason}).`);
   }
   return false;
@@ -50,7 +56,7 @@ export function telegramAdminUrl(frontendUrl = process.env.FRONTEND_URL) {
   } catch { return undefined; }
 }
 
-export function orderTelegramText(order) {
+export function orderTelegramText(order, heading = "") {
   const items = (order.items || []).slice(0, 5).flatMap(item => [
     `<b>Sản phẩm:</b> ${safe(item.productName, 120)}`,
     `<b>Gói:</b> ${safe(item.packageName, 180)}`,
@@ -62,7 +68,7 @@ export function orderTelegramText(order) {
   const time = validDate.toLocaleTimeString('vi-VN', { timeZone: 'Asia/Ho_Chi_Minh', hour: '2-digit', minute: '2-digit', hourCycle: 'h23' });
   const day = validDate.toLocaleDateString('vi-VN', { timeZone: 'Asia/Ho_Chi_Minh', day: '2-digit', month: '2-digit', year: 'numeric' });
   return [
-    '<b>🔔 HẢI PREMIUM — ĐƠN HÀNG MỚI</b>',
+    heading ? `<b>${safe(heading,120)}</b>` : '<b>HẢI PREMIUM - ĐƠN HÀNG MỚI</b>',
     '━━━━━━━━━━━━━━━',
     `<b>Mã đơn:</b> ${safe(order.orderCode, 40)}`,
     ...(order.renewalOrderCode ? [`<b>Gia hạn từ đơn:</b> ${safe(order.renewalOrderCode, 40)}`] : []),
@@ -78,7 +84,7 @@ export function orderTelegramText(order) {
   ].join('\n');
 }
 
-export function supportTelegramText(request) {
-  return [`💬 HẢI PREMIUM — YÊU CẦU HỖ TRỢ MỚI`, `Mã yêu cầu: #${request.id}`,
+export function supportTelegramText(request, heading = "") {
+  return [heading || `HẢI PREMIUM - YÊU CẦU HỖ TRỢ MỚI`, `Mã yêu cầu: #${request.id}`,
     'Vào trang quản trị để xem nội dung và phản hồi.'].join('\n');
 }

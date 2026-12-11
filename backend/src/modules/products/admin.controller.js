@@ -8,7 +8,7 @@ import { assertNoActiveComboDependencies, assertAvailableComponents } from '../.
 import { actualSalesAttributes, completedSales } from "../../services/productSales.js";
 import { Category, Product, ProductPackage } from "../../models.js";
 import { AppError, success } from '../../common/http.js';
-import { audit } from '../../common/audit.js';
+import { audit, buildFieldChanges, pickAuditSnapshot, toPlainAuditRecord } from '../../common/audit.js';
 import { serializeProduct } from '../../common/serializers.js';
 import { escapeLike, pageParams, validateMoney } from "../../services/validation.js";
 import { productInclude } from "../admin-shared.js";
@@ -128,7 +128,10 @@ export const postProducts = async (req, res) => {
   });
   req.uploadCommitted = Boolean(req.file);
   const fresh = await Product.findByPk(product.id, { attributes: actualSalesAttributes, include: productInclude });
-  await audit(req, 'PRODUCT_CREATED', 'Product', product.id);
+  await audit(req, 'PRODUCT_CREATED', 'Product', product.id, {
+    targetLabel: product.name,
+    snapshot: pickAuditSnapshot(product, ['name', 'slug', 'basePrice', 'originalPrice', 'status', 'isFeatured', 'isBestSeller', 'badge', 'sortOrder']),
+  });
   return success(res, serializeProduct(fresh), 'Đã thêm sản phẩm.', 201);
 };
 
@@ -142,9 +145,16 @@ export const putProductsById = async (req, res) => {
   validateProductTextLimits(payload);
   const nextLogo = req.file ? `/uploads/products/${path.basename(req.file.path)}` : (payload.logo !== undefined ? validateLogoValue(payload.logo) : undefined);
 
-  const { product, replacedLogo } = await sequelize.transaction(async (transaction) => {
+  const PRODUCT_AUDIT_FIELDS = [
+    'name', 'slug', 'categoryId', 'status', 'basePrice', 'originalPrice',
+    'sortOrder', 'isFeatured', 'isBestSeller', 'badge', 'logo',
+    'shortDescription', 'description', 'warrantyDescription', 'usageInstructions', 'terms',
+  ];
+
+  const { product, replacedLogo, changes } = await sequelize.transaction(async (transaction) => {
     const locked = await Product.findByPk(req.params.id, { transaction, lock: transaction.LOCK.UPDATE });
     if (!locked) throw new AppError('Không tìm thấy sản phẩm.', 404);
+    const before = toPlainAuditRecord(locked);
     const oldLogo = locked.logo;
     const textFields = ['shortDescription', 'description', 'status', 'warrantyDescription', 'usageInstructions', 'terms', 'seoTitle', 'seoDescription'];
     for (const field of textFields) if (payload[field] !== undefined) locked[field] = payload[field];
@@ -171,13 +181,21 @@ export const putProductsById = async (req, res) => {
       for (const pkg of packages) await assertAvailableComponents(pkg, transaction);
     }
     await locked.save({ transaction });
-    return { product: locked, replacedLogo: nextLogo !== undefined && oldLogo && oldLogo !== nextLogo ? oldLogo : null };
+    const after = toPlainAuditRecord(locked);
+    return {
+      product: locked,
+      replacedLogo: nextLogo !== undefined && oldLogo && oldLogo !== nextLogo ? oldLogo : null,
+      changes: buildFieldChanges(before, after, PRODUCT_AUDIT_FIELDS),
+    };
   });
 
   req.uploadCommitted = Boolean(req.file);
   if (replacedLogo) void removeUploadedLogo(replacedLogo);
   const fresh = await Product.findByPk(product.id, { attributes: actualSalesAttributes, include: productInclude, paranoid: false });
-  await audit(req, 'PRODUCT_UPDATED', 'Product', product.id);
+  await audit(req, 'PRODUCT_UPDATED', 'Product', product.id, {
+    targetLabel: product.name,
+    changes,
+  });
   return success(res, serializeProduct(fresh), 'Đã cập nhật sản phẩm.');
 };
 
@@ -194,6 +212,9 @@ export const deleteProductsById = async (req, res) => {
     await locked.destroy({ transaction });
     return locked;
   });
-  await audit(req, 'PRODUCT_DELETED', 'Product', product.id);
+  await audit(req, 'PRODUCT_DELETED', 'Product', product.id, {
+    targetLabel: product.name,
+    snapshot: pickAuditSnapshot(product, ['name', 'slug', 'basePrice', 'status']),
+  });
   return success(res, null, 'Đã xóa mềm sản phẩm.');
 };

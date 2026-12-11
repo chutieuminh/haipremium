@@ -1,6 +1,7 @@
 import { useEffect } from 'react';
 import AuthModal from '../features/auth/components/AuthModal';
 import ContactWidget from '../shared/components/ContactWidget';
+import MaintenanceGate from '../shared/components/MaintenanceGate';
 import Toast from '../shared/components/Toast';
 import AppRoutes from './AppRoutes';
 import { ScrollToTop, ScrollToTopButton } from './RouteScroll';
@@ -17,7 +18,9 @@ export default function App() {
   return (
     <>
       <ScrollToTop />
-      <AppRoutes />
+      <MaintenanceGate>
+        <AppRoutes />
+      </MaintenanceGate>
       <AuthModal />
       <ContactWidget />
       <ScrollToTopButton />

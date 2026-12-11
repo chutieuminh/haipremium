@@ -175,14 +175,14 @@ export default function RenewalPanel({
           <Link className="rnw-v2-btn rnw-v2-btn--subtle pressable" to="/services">
             <Layers size={14} /> Gói đang dùng
           </Link>
-          <a
+          {zaloUrl&&<a
             className="rnw-v2-btn rnw-v2-btn--white pressable"
             href={zaloUrl}
             target="_blank"
             rel="noreferrer"
           >
             <img src="/assets/zalo_icon.svg" alt="" /> Gia hạn qua Zalo
-          </a>
+          </a>}
         </div>
       </header>
 

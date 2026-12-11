@@ -16,3 +16,5 @@
 @import "./shared/styles/error-boundary.css";
 @import "./shared/styles/preloader.css";
 @import "./styles/themes/user-cerulean-light.css";
+
+.hp-site-banner,.hp-site-notice{padding:12px 20px;background:#edf7fc;border-bottom:1px solid #c9e5f5;color:#16516e;white-space:pre-wrap}.hp-site-notice p{margin:4px 0}.hp-config-text{white-space:pre-wrap;overflow-wrap:anywhere;line-height:1.6}.hp-policy-page{padding:24px;background:#fff;border-radius:12px}.hp-motion-disabled *, .hp-motion-disabled *::before,.hp-motion-disabled *::after{animation-duration:0.001ms!important;transition-duration:0.001ms!important;scroll-behavior:auto!important}

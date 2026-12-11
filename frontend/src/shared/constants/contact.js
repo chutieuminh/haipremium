@@ -16,7 +16,10 @@ export function safeContact(value, fallback) {
 
 export function getSupportLinks(settings) {
   return {
-    zalo: safeContact(settings?.zalo_url, ZALO_CONTACT_URL),
-    telegram: safeContact(settings?.telegram_url, TELEGRAM_CONTACT_URL),
+    zalo: settings?.zalo_enabled==='false'?null:safeContact(settings?.zalo_url, ZALO_CONTACT_URL),
+    group: settings?.zalo_group_enabled==='false'?null:safeContact(settings?.zalo_group_url,ZALO_GROUP_URL),
+    telegram: settings?.telegram_enabled==='false'?null:safeContact(settings?.telegram_url, TELEGRAM_CONTACT_URL),
+    phone:settings?.hotline_enabled!=='false'&&settings?.hotline?'tel:'+settings.hotline.replace(/[^+0-9]/g,''):null,
+    email:settings?.email_enabled!=='false'&&settings?.support_email?'mailto:'+settings.support_email:null,
   };
 }

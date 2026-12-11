@@ -29,7 +29,7 @@ export const validateLoginForm = ({ email, password }) => {
   return '';
 };
 
-export const validateRegisterForm = ({ fullName, email, phone, password, confirmPassword, agreed }) => {
+export const validateRegisterForm = ({ fullName, email, phone, password, confirmPassword }) => {
   const trimmedName = String(fullName ?? '').trim();
   if (trimmedName.length < 2 || trimmedName.length > 120) {
     return 'Họ tên phải có từ 2 đến 120 ký tự.';
@@ -51,9 +51,6 @@ export const validateRegisterForm = ({ fullName, email, phone, password, confirm
   }
   if (confirmPassword !== password) {
     return 'Mật khẩu nhập lại không khớp.';
-  }
-  if (!agreed) {
-    return 'Vui lòng đồng ý với điều khoản sử dụng và chính sách bảo mật.';
   }
   return '';
 };

@@ -1,6 +1,6 @@
 import { useRef } from 'react';
 import { createPortal } from 'react-dom';
-import { Check, CheckCircle2, Clock3, Copy, Layers, Mail, Package, Pencil, Phone, Send, Trash2, UserRound, X, XCircle } from 'lucide-react';
+import { Check, Copy, X, XCircle } from 'lucide-react';
 
 import { formatCurrency } from "../../catalog/productData";
 
@@ -78,12 +78,12 @@ export default function OrderDetailModal({ order, busy = false, onClose, onEdit,
         <div className="ao-detail-body">
           <div className="ao-detail-card">
             <div className="ao-detail-card__head">
-              <UserRound size={15} />
+
               <h3>Thông tin khách hàng</h3>
             </div>
             <div className="ao-detail-customer">
               <strong>{order.customerName || 'Khách hàng'}</strong>
-              <span><Mail size={12} /> {order.customerEmail || '-'}</span>
+              <span> {order.customerEmail || '-'}</span>
             </div>
             <dl className="ao-detail-meta">
               {order.renewalOrderCode && (
@@ -93,15 +93,15 @@ export default function OrderDetailModal({ order, busy = false, onClose, onEdit,
                 </div>
               )}
               <div>
-                <dt><Phone size={12} /> Điện thoại</dt>
+                <dt> Điện thoại</dt>
                 <dd>{order.customerPhone || '-'}</dd>
               </div>
               <div>
-                <dt><Clock3 size={12} /> Thời gian tạo</dt>
+                <dt> Thời gian tạo</dt>
                 <dd>{order.createdAt ? new Date(order.createdAt).toLocaleString('vi-VN', { timeZone: 'Asia/Ho_Chi_Minh' }) : '-'}</dd>
               </div>
               <div>
-                <dt><Layers size={12} /> Số lượng mục</dt>
+                <dt> Số lượng mục</dt>
                 <dd>{items.length} gói</dd>
               </div>
               {order.couponCode && (
@@ -115,7 +115,7 @@ export default function OrderDetailModal({ order, busy = false, onClose, onEdit,
 
           <div className="ao-detail-card">
             <div className="ao-detail-card__head">
-              <Package size={15} />
+
               <h3>Sản phẩm &amp; thanh toán</h3>
             </div>
             {items.length > 0 ? (
@@ -225,23 +225,23 @@ export default function OrderDetailModal({ order, busy = false, onClose, onEdit,
           <div className="ao-detail-footer__left">
             {!['completed', 'cancelled'].includes(group) && (
               <button type="button" className="ao-foot-btn ao-foot-btn--danger pressable" disabled={busy} onClick={() => onCancel(order)}>
-                <Trash2 size={14} /> Hủy đơn
+                 Hủy đơn
               </button>
             )}
           </div>
           <div className="ao-detail-footer__right">
             <button type="button" className="ao-foot-btn ao-foot-btn--ghost pressable" disabled={busy} onClick={() => onEdit(order)}>
-              <Pencil size={14} /> Chỉnh sửa
+               Chỉnh sửa
             </button>
             {group === 'pending' && (
               <button type="button" className="ao-foot-btn ao-foot-btn--primary pressable" disabled={busy} onClick={() => onConfirm(order)}>
-                <CheckCircle2 size={14} /> Xác nhận đơn
+                 Xác nhận đơn
               </button>
             )}
             {group === 'completed' && items.length===1 && <button type="button" className="ao-foot-btn ao-foot-btn--ghost pressable" disabled={busy} onClick={()=>onDeliver(order)}>Cập nhật thời hạn</button>}
             {group === 'processing' && (
               <button type="button" className="ao-foot-btn ao-foot-btn--deliver pressable" disabled={busy} onClick={() => onDeliver(order)}>
-                <Send size={14} /> Xác nhận bàn giao
+                 Xác nhận bàn giao
               </button>
             )}
           </div>

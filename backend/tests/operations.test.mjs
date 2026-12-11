@@ -2,7 +2,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { orderProfit, getServices, revokeAdminSessions, financeSummary, getFinance, withFinanceSchemaRetry } from '../src/modules/operations/admin.controller.js';
 import { serializeOrder, serializePackage, safeUser } from '../src/common/serializers.js';
-import { Order, OrderItem, RefreshToken, AuditLog } from '../src/models.js';
+import { Order, OrderItem, RefreshToken, AuditLog, Setting } from '../src/models.js';
 test('unknown cost is never treated as zero, cost uses quantity and extra expenses',()=>{
  const o={id:1,total:'100000',extraCost:'5000',items:[{unitCostSnapshot:'30000',quantity:2}]};
  assert.equal(orderProfit(o).profit,35000);
@@ -22,6 +22,7 @@ test('public serializer strips cost and operational state',()=>{
  assert.equal(serializeOrder(order).items[0].unitCostSnapshot,50);
 });
 test('service list uses backend pagination and actual status counts',async t=>{
+ t.mock.method(Setting,'findAll',async()=>[]);
  let list;
  t.mock.method(OrderItem,'findAndCountAll',async opts=>{list=opts;return {rows:[],count:31};});
  t.mock.method(OrderItem,'findAll',async()=>[{all:9,active:3,expiring:3,expired:3,unknown:0,renewal:1}]);
@@ -62,8 +63,26 @@ test('finance report and product summaries allocate exact cents without leaking 
  const r=await getFinance({query:{from:'2026-12-01',to:'2026-12-11'}},res);
  assert.equal(r.pagination.summary.revenue,100.01);
  assert.equal(r.pagination.summary.knownProfit,60);
+ assert.equal(r.pagination.summary.orderCount,1);
+ assert.equal(r.pagination.summary.knownCount,1);
+ assert.equal(r.pagination.summary.knownRevenue,100.01);
+ assert.equal(r.pagination.summary.totalCost,40);
+ assert.equal(r.pagination.summary.totalExtra,0.01);
+ assert.equal(r.pagination.summary.byProduct.reduce((s,p)=>s+p.quantity,0),3);
  assert.equal(Math.round(r.pagination.summary.byProduct.reduce((s,p)=>s+p.revenue,0)*100),10001);
  assert.equal(Math.round(r.pagination.summary.byProduct.reduce((s,p)=>s+p.knownProfit,0)*100),6000);
+});
+test('finance report supports search and cost-status filter without altering period summary',async t=>{
+ const captured=[];
+ const row={id:1,orderCode:'HP-001',customerName:'Nguyen Van A',total:'200000',extraCost:'0',items:[{id:1,productId:1,productName:'A',lineTotal:'200000',unitCostSnapshot:null,quantity:1}]};
+ t.mock.method(Order,'findAll',async opts=>{captured.push(opts);return [row];});
+ t.mock.method(Order,'count',async()=>1);
+ const res={status(){return this},json(x){return x}};
+ const r=await getFinance({query:{from:'2026-12-01',to:'2026-12-11',filter:'missing',q:'HP-001'}},res);
+ assert.equal(r.data[0].customerName,'Nguyen Van A');
+ assert.equal(r.pagination.summary.missing,1);
+ assert.ok(Array.isArray(captured[0].where[Symbol.for('and')]));
+ assert.equal(captured[0].where[Symbol.for('and')].length,2);
 });
 test('missing finance column repairs only once and retries, other errors propagate',async()=>{
  let calls=0,repairs=0;

@@ -89,7 +89,10 @@ export const errorHandler = (error, _req, res, _next) => {
 
   if (status >= 500) {
     if (env.nodeEnv !== 'production') console.error(error.name, error.message);
-    message = 'Máy chủ tạm thời gặp sự cố. Vui lòng thử lại.'; errors = [];
+    if (!(error instanceof AppError && status === 503)) {
+      message = 'Máy chủ tạm thời gặp sự cố. Vui lòng thử lại.';
+    }
+    errors = [];
   }
   return res.status(status).json({ success: false, message, errors });
 };

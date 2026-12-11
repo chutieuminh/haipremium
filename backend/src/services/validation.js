@@ -36,6 +36,37 @@ export const isValidEmailAddress = (value) => {
 
 export const normalizePhoneNumber = (value) => String(value ?? '').trim().replace(/\s+/g, ' ');
 
+export const canonicalPhoneNumber = (value) => {
+  const trimmed = normalizePhoneNumber(value);
+  if (!trimmed) return '';
+  const hasPlus = trimmed.startsWith('+');
+  const digits = trimmed.replace(/\D/g, '');
+  if (!digits) return '';
+  if (digits.startsWith('840') && digits.length >= 11 && digits.length <= 13) {
+    return `0${digits.slice(3)}`;
+  }
+  if (digits.startsWith('84') && digits.length >= 10 && digits.length <= 12) {
+    return `0${digits.slice(2)}`;
+  }
+  if (!hasPlus && digits.startsWith('0')) {
+    return digits;
+  }
+  return hasPlus ? `+${digits}` : digits;
+};
+
+export const phoneDuplicateCandidates = (value) => {
+  const canonical = canonicalPhoneNumber(value);
+  if (!canonical) return [];
+  if (canonical.startsWith('+')) {
+    return [canonical.slice(1)];
+  }
+  if (canonical.startsWith('0') && canonical.length >= 9 && canonical.length <= 11) {
+    const withoutZero = canonical.slice(1);
+    return [canonical, `84${withoutZero}`, `84${canonical}`];
+  }
+  return [canonical];
+};
+
 export const isValidPhoneNumber = (value) => {
   const phone = normalizePhoneNumber(value);
   if (!phone || phone.length < 8 || phone.length > 30) return false;

@@ -24,6 +24,7 @@ export function useAccount() {
   const [profile, setProfile] = useState({ fullName: "", phone: "" });
   const [passwordForm, setPasswordForm] = useState({
     currentPassword: "",
+    googleCredential: "",
     newPassword: "",
     confirmPassword: "",
   });
@@ -129,6 +130,11 @@ export function useAccount() {
 
   const changePassword = async (event) => {
     event.preventDefault();
+    const useGoogleVerify = Boolean(passwordForm.googleCredential);
+    if (!useGoogleVerify && !passwordForm.currentPassword) {
+      notify("Vui lòng nhập mật khẩu hiện tại.", "error");
+      return;
+    }
     if (passwordForm.newPassword.length < 8) {
       notify("Mật khẩu mới phải có ít nhất 8 ký tự.", "error");
       return;
@@ -137,7 +143,7 @@ export function useAccount() {
       notify("Mật khẩu mới nhập lại không khớp.", "error");
       return;
     }
-    if (passwordForm.newPassword === passwordForm.currentPassword) {
+    if (!useGoogleVerify && passwordForm.newPassword === passwordForm.currentPassword) {
       notify("Mật khẩu mới phải khác mật khẩu hiện tại.", "error");
       return;
     }
@@ -148,20 +154,26 @@ export function useAccount() {
     if (saving) return;
     setSaving(true);
     try {
-      await api.put(
-        "/auth/change-password",
-        {
+      const payloadBody = useGoogleVerify
+        ? {
+          googleCredential: passwordForm.googleCredential,
+          newPassword: passwordForm.newPassword,
+          confirmPassword: passwordForm.confirmPassword,
+        }
+        : {
           currentPassword: passwordForm.currentPassword,
           newPassword: passwordForm.newPassword,
           confirmPassword: passwordForm.confirmPassword,
-        },
-        { auth: true },
-      );
+        };
+      await api.put("/auth/change-password", payloadBody, { auth: true });
       notify("Đổi mật khẩu thành công. Vui lòng đăng nhập lại.");
       navigate("/", { replace: true });
       await logout({ remote: false });
       openAuthModal({ tab: "login" });
     } catch (error) {
+      if (Array.isArray(error?.errors) && error.errors.some((item) => item?.field === "credential")) {
+        setPasswordForm((prev) => ({ ...prev, googleCredential: "" }));
+      }
       notify(extractApiError(error), "error");
     } finally {
       setSaving(false);

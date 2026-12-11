@@ -11,3 +11,7 @@ backend/.env.local
 backend/.env.*.local
 frontend/.env.local
 frontend/.env.*.local
+
+backend/backups/
+*.hpbackup
+hp-backup-*.sql

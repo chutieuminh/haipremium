@@ -3,6 +3,7 @@ import { Op, fn, col, literal } from 'sequelize';
 import { sequelize } from '../../config.js';
 import { Order, OrderItem, Product, User } from '../../models.js';
 import { numberValue, orderStatusLabels } from '../../common/serializers.js';
+import { hasAdminPermission } from '../../common/permissions.js';
 import { success } from '../../common/http.js';
 
 // Only select fields required by the dashboard. Do not load every catalog
@@ -15,7 +16,7 @@ function recentOrder(order){
  return {...plain,total:numberValue(plain.total),statusLabel:orderStatusLabels[plain.orderStatus]||plain.orderStatus};
 }
 
-export async function getDashboard(_req,res){
+export async function getDashboard(req,res){
  const now=new Date();
  const localDate=new Intl.DateTimeFormat('sv-SE',{timeZone:'Asia/Ho_Chi_Minh'}).format(now);
  const startOfDay=new Date(localDate+'T00:00:00+07:00');
@@ -76,10 +77,10 @@ export async function getDashboard(_req,res){
    return rows.map(row=>({date:row.date,revenue:numberValue(row.revenue)}));
   }),
   optional('operations',()=>getOperations()),
-  optional('finance',()=>financeSummary(completedSince(startOfMonth))),
+  hasAdminPermission(req.user,'finance') ? optional('finance',()=>financeSummary(completedSince(startOfMonth))) : Promise.resolve(null),
  ]);
  // If the DB itself is unavailable, return the normal API error instead of a
  // deceptively empty successful dashboard.
- if(warnings.length===6){const error=new Error('Dashboard data unavailable');error.status=503;throw error;}
- return success(res,{stats,recentOrders,topProducts,revenueChart,operations,finance,warnings});
+ if(warnings.length===(hasAdminPermission(req.user,'finance')?6:5)){const error=new Error('Dashboard data unavailable');error.status=503;throw error;}
+ return success(res,{stats,recentOrders: hasAdminPermission(req.user,"orders") ? recentOrders : recentOrders?.map(({customerName,customerEmail,...order})=>order) ?? null,topProducts,revenueChart,operations,finance,warnings});
 }

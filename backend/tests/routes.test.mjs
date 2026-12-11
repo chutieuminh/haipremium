@@ -3,12 +3,14 @@ import assert from 'node:assert/strict';
 import {readFile} from 'node:fs/promises';
 import app from '../src/app.js';
 import { sequelize } from '../src/config.js';
-import { Notification, SupportAttachment, SupportRequest, AuditLog, Product, ProductPackage, RefreshToken, User, Order, OrderItem, Cart, CartItem, Coupon } from '../src/models.js';
+import { Notification, SupportAttachment, SupportRequest, AuditLog, Product, ProductPackage, RefreshToken, User, Order, OrderItem, Cart, CartItem, Coupon, Setting } from '../src/models.js';
+import { invalidateSystemControlsCache } from '../src/services/systemControls.js';
+test.beforeEach(t => { invalidateSystemControlsCache(); t.mock.method(Setting, 'findAll', async () => []); });
 import { signAccessToken, signRefreshToken, hashToken } from '../src/common/tokens.js';
 
 let server;
 let base;
-const admin = { id: 1, role: 'admin', status: 'active' };
+const admin = { id: 1, role: 'admin', adminPermissions: null, status: 'active' };
 const customer = { id: 2, role: 'customer', status: 'active' };
 const token = user => signAccessToken(user, 7, 'test-version');
 const request = async (route, {user, method='GET', body, cookie}={}) => {

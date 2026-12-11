@@ -4,8 +4,9 @@ import { assertAvailableComponents, assertNoActiveComboDependencies } from '../.
 import { sequelize } from "../../config.js";
 import { Product, ProductPackage } from "../../models.js";
 
+import { hasAnyAdminPermission } from '../../common/permissions.js';
 import { AppError, success } from '../../common/http.js';
-import { audit } from '../../common/audit.js';
+import { audit, buildFieldChanges, pickAuditSnapshot, toPlainAuditRecord } from '../../common/audit.js';
 
 import { escapeLike, validatePackage, pick } from "../../services/validation.js";
 import { optionalPage, pageMeta, formatAdminPackage, normalizePackageComponents } from "../admin-shared.js";
@@ -29,6 +30,7 @@ function normalizeWarranty(data) {
 }
 
 export const getPackages = async (req, res) => {
+  const serialize = row => { const data = formatAdminPackage(row); if (!hasAnyAdminPermission(req.user, ["packages", "finance"])) delete data.costPrice; return data; };
   const where = {};
   if (req.query.productId && req.query.productId!=='all') where.productId = req.query.productId;
   if(req.query.status==='active'||req.query.status==='inactive')where.isActive=req.query.status==='active';
@@ -38,7 +40,7 @@ export const getPackages = async (req, res) => {
   const sorts={product:[[{model:Product,as:'product'},'name','ASC']],price_asc:[['salePrice','ASC']],price_desc:[['salePrice','DESC']],warranty:[['warrantyDays','DESC']],name:[['name','ASC']]};
   const options = { where, include: [{model:Product,as:'product',attributes:['id','name','slug','logo','status'],required:true}], order:[...(Object.hasOwn(sorts,req.query.sort)?sorts[req.query.sort]:[['createdAt','DESC']]),['id','DESC']] };
   const page = optionalPage(req.query);
-  if (!page) return success(res,(await ProductPackage.findAll(options)).map(formatAdminPackage));
+  if (!page) return success(res,(await ProductPackage.findAll(options)).map(serialize));
   const {rows,count}=await ProductPackage.findAndCountAll({...options,limit:page.limit,offset:page.offset,distinct:true});
   const meta=pageMeta(page,count);
   if(req.query.summary==='true'){
@@ -50,7 +52,7 @@ export const getPackages = async (req, res) => {
     ]);
     meta.summary={total,active,inactive:total-active,combo:comboCount,productCounts:Object.fromEntries(groups.map(r=>[r.productId,Number(r.count)]))};
   }
-  return success(res,rows.map(formatAdminPackage),'Đã tải gói sản phẩm.',200,meta);
+  return success(res,rows.map(serialize),'Đã tải gói sản phẩm.',200,meta);
 };
 
 export const postPackages = async (req, res) => {
@@ -69,7 +71,10 @@ export const postPackages = async (req, res) => {
     data.stock = 0;
     return ProductPackage.create(data, { transaction });
   });
-  await audit(req, 'PACKAGE_CREATED', 'ProductPackage', pkg.id);
+  await audit(req, 'PACKAGE_CREATED', 'ProductPackage', pkg.id, {
+    targetLabel: pkg.name,
+    snapshot: pickAuditSnapshot(pkg, ['productId', 'name', 'duration', 'accountType', 'salePrice', 'originalPrice', 'costPrice', 'warrantyDays', 'warrantyMode', 'isActive']),
+  });
   return success(res, formatAdminPackage(pkg), 'Đã thêm gói sản phẩm.', 201);
 };
 
@@ -87,9 +92,10 @@ export const putPackagesById = async (req, res) => {
   validatePackage(data);
   if (!ProductPackage.rawAttributes.accountType.values.includes(data.accountType)) throw new AppError('Loại tài khoản không hợp lệ.', 422);
   if (String(data.productId) !== String(pkg.productId)) throw new AppError('Không thể chuyển gói sang sản phẩm khác.', 422);
-  const updated = await sequelize.transaction(async transaction => {
+  const { updated, changes } = await sequelize.transaction(async transaction => {
     const locked = await ProductPackage.findByPk(pkg.id, { transaction, lock: transaction.LOCK.UPDATE });
     if (!locked) throw new AppError('Gói không tồn tại.', 404);
+    const before = toPlainAuditRecord(locked);
     const prevDuration = locked.duration;
     for (const key of allowed) if (incoming[key] !== undefined) locked[key] = incoming[key];
     if(incoming.duration!==undefined && incoming.duration!==prevDuration && !parseDuration(incoming.duration,true)) throw new AppError('Thời lượng gói không hợp lệ.',422);
@@ -100,9 +106,15 @@ export const putPackagesById = async (req, res) => {
     if (!locked.isActive || locked.components?.length) await assertNoActiveComboDependencies([locked.id], transaction);
     if (locked.isActive) await assertAvailableComponents(locked, transaction);
     await locked.save({ transaction });
-    return locked;
+    return {
+      updated: locked,
+      changes: buildFieldChanges(before, locked, [...allowed, 'components']),
+    };
   });
-  await audit(req, 'PACKAGE_UPDATED', 'ProductPackage', pkg.id);
+  await audit(req, 'PACKAGE_UPDATED', 'ProductPackage', pkg.id, {
+    targetLabel: updated.name,
+    changes,
+  });
   return success(res, formatAdminPackage(updated), 'Đã cập nhật gói sản phẩm.');
 };
 
@@ -119,6 +131,9 @@ export const deletePackagesById = async (req, res) => {
     await locked.destroy({transaction});
     return locked;
   });
-  await audit(req, 'PACKAGE_DELETED', 'ProductPackage', pkg.id);
+  await audit(req, 'PACKAGE_DELETED', 'ProductPackage', pkg.id, {
+    targetLabel: pkg.name,
+    snapshot: pickAuditSnapshot(pkg, ['productId', 'name', 'duration', 'salePrice', 'costPrice']),
+  });
   return success(res, null, 'Đã xóa gói sản phẩm, giữ dữ liệu lịch sử.');
 };

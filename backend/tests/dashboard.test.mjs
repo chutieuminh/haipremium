@@ -27,7 +27,7 @@ test('dashboard still loads core data when optional finance or operations fail',
  t.mock.method(Product,'findAll',async()=>[{id:3,name:'Test',logo:'/logo/test.png'}]);
  t.mock.method(SupportRequest,'count',async()=>0);
  t.mock.method(sequelize,'query',async()=>{throw Object.assign(new Error('missing cost field'),{name:'SequelizeDatabaseError',original:{code:'ER_BAD_FIELD_ERROR'}});});
- const response=await getDashboard({},res);
+ const response=await getDashboard({user:{role:"admin",adminPermissions:null}},res);
  assert.equal(response.data.stats.monthRevenue,123000);
  assert.equal(response.data.recentOrders[0].total,123000);
  assert.equal(response.data.topProducts[0].soldCount,2);
@@ -40,5 +40,5 @@ test('dashboard still loads core data when optional finance or operations fail',
 test('dashboard returns 503 when no section can load',async t=>{
  const reject=async()=>{throw new Error('offline');};
  for(const [model,method] of [[Order,'sum'],[Order,'count'],[Order,'findAll'],[User,'findAll'],[OrderItem,'findAll'],[SupportRequest,'count'],[sequelize,'query']])t.mock.method(model,method,reject);
- await assert.rejects(getDashboard({},res),{status:503});
+ await assert.rejects(getDashboard({user:{role:"admin",adminPermissions:null}},res),{status:503});
 });

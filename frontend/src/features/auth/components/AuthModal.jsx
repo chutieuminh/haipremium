@@ -1,3 +1,4 @@
+import { assetUrl } from '../../../services/api/client';
 import { useEffect, useRef, useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import {
@@ -11,6 +12,7 @@ import {
   UserRound,
   X,
 } from 'lucide-react';
+import GoogleLogin from './GoogleLogin';
 import { useAuth } from "../AuthContext";
 import { useNotify } from "../../checkout/StoreContext";
 import { useCatalog } from "../../catalog/CatalogContext";
@@ -27,29 +29,32 @@ const prefersReducedMotion = () =>
   && typeof window.matchMedia === 'function'
   && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 
-const INITIAL_LOGIN_FORM = { email: '', password: '' };
+const INITIAL_LOGIN_FORM = { email: '', password: '', otpCode: '' };
 const INITIAL_REGISTER_FORM = {
   fullName: '',
   email: '',
   phone: '',
   password: '',
   confirmPassword: '',
-  agreed: false,
 };
 
 export default function AuthModal() {
-  const { authModal, closeAuthModal, login, register, loading } = useAuth();
+  const { authModal, closeAuthModal, login, loginGoogle, register, loading } = useAuth();
   const notify = useNotify();
   const { settings } = useCatalog();
   const siteName = settings.site_name?.trim() || 'Hải Premium';
+  const registrationLocked = settings.registration_locked === 'true';
   const navigate = useNavigate();
 
   const [tab, setTab] = useState('login');
   const [showLoginPassword, setShowLoginPassword] = useState(false);
   const [showRegisterPassword, setShowRegisterPassword] = useState(false);
   const [showRegisterConfirm, setShowRegisterConfirm] = useState(false);
+  const [googleBusy, setGoogleBusy] = useState(false);
+  const [googleStepActive, setGoogleStepActive] = useState(false);
   const [submitting, setSubmitting] = useState(false);
   const [loginForm, setLoginForm] = useState(INITIAL_LOGIN_FORM);
+  const [otpRequired, setOtpRequired] = useState(false);
   const [registerForm, setRegisterForm] = useState(INITIAL_REGISTER_FORM);
   const [formError, setFormError] = useState('');
   const [cardHeight, setCardHeight] = useState(null);
@@ -66,10 +71,14 @@ export default function AuthModal() {
       setShowLoginPassword(false);
       setShowRegisterPassword(false);
       setShowRegisterConfirm(false);
+      setGoogleStepActive(false);
       setFormError('');
     } else {
       // Clear sensitive fields whenever the dialog closes.
+      setGoogleBusy(false);
+      setGoogleStepActive(false);
       setLoginForm(INITIAL_LOGIN_FORM);
+      setOtpRequired(false);
       setRegisterForm(INITIAL_REGISTER_FORM);
       setShowLoginPassword(false);
       setShowRegisterPassword(false);
@@ -84,17 +93,17 @@ export default function AuthModal() {
     document.body.style.overflow = 'hidden';
 
     const onKeyDown = (event) => {
-      if (event.key === 'Escape' && !submitting) closeAuthModal();
+      if (event.key === 'Escape' && !submitting && !googleBusy) closeAuthModal();
     };
     window.addEventListener('keydown', onKeyDown);
     return () => {
       document.body.style.overflow = prevOverflow;
       window.removeEventListener('keydown', onKeyDown);
     };
-  }, [isOpen, submitting, closeAuthModal]);
+  }, [isOpen, submitting, googleBusy, closeAuthModal]);
 
   useEffect(() => {
-    if (!isOpen) return undefined;
+    if (!isOpen || googleStepActive) return undefined;
     const syncHeight = () => {
       const targetEl = isRegister ? backRef.current : frontRef.current;
       if (targetEl && targetEl.offsetHeight > 0) {
@@ -114,12 +123,12 @@ export default function AuthModal() {
       window.removeEventListener('resize', syncHeight);
       observer?.disconnect();
     };
-  }, [isOpen, isRegister, formError]);
+  }, [isOpen, isRegister, formError, googleStepActive]);
 
   if (!isOpen) return null;
 
   const switchTab = (nextTab) => {
-    if (submitting || nextTab === tab) return;
+    if (submitting || googleBusy || nextTab === tab) return;
     setTab(nextTab);
     setFormError('');
   };
@@ -136,7 +145,7 @@ export default function AuthModal() {
 
   const submitAuth = async (mode, event) => {
     event.preventDefault();
-    if (submitting || loading) return;
+    if (submitting || googleBusy || loading) return;
 
     const validationError = mode === 'login'
       ? validateLoginForm(loginForm)
@@ -154,6 +163,7 @@ export default function AuthModal() {
         ? await login({
           email: normalizeEmail(loginForm.email),
           password: loginForm.password,
+          ...(otpRequired ? { otpCode: loginForm.otpCode } : {}),
         })
         : await register({
           fullName: registerForm.fullName.trim(),
@@ -166,7 +176,9 @@ export default function AuthModal() {
       const shouldRedirectAdmin = authModal.redirectAdminToDashboard;
       notify(mode === 'login' ? 'Đăng nhập thành công.' : 'Tạo tài khoản thành công.');
       closeAuthModal();
+      setGoogleBusy(false);
       setLoginForm(INITIAL_LOGIN_FORM);
+      setOtpRequired(false);
       setRegisterForm(INITIAL_REGISTER_FORM);
       if (target) {
         navigate(target, { replace: true });
@@ -174,6 +186,7 @@ export default function AuthModal() {
         navigate('/admin', { replace: true });
       }
     } catch (error) {
+      if (mode === 'login' && error?.errors?.some(item => item.field === 'otpCode')) setOtpRequired(true);
       const message = extractApiError(error);
       setFormError(message);
       notify(message, 'error');
@@ -187,7 +200,7 @@ export default function AuthModal() {
       className="auth-modal-backdrop"
       role="presentation"
       onClick={(event) => {
-        if (event.target === event.currentTarget && !submitting) closeAuthModal();
+        if (event.target === event.currentTarget && !submitting && !googleBusy) closeAuthModal();
       }}
     >
       <div
@@ -199,324 +212,349 @@ export default function AuthModal() {
         <section className="auth-modal__main">
           <div className="auth-modal__top">
             <div className="auth-modal__brand-inline">
-              <img src="/assets/brand-icon.svg" alt="" />
+              <img src={assetUrl(settings.site_logo)||"/assets/brand-icon.svg"} alt="" />
               <strong>{siteName}</strong>
             </div>
             <button
               type="button"
               className="auth-modal__close pressable"
-              onClick={() => !submitting && closeAuthModal()}
+              onClick={() => !submitting && !googleBusy && closeAuthModal()}
               aria-label="Đóng hộp thoại đăng nhập"
             >
               <X size={18} />
             </button>
           </div>
 
-          <div className="auth-tabs auth-tabs--elevated" role="tablist" aria-label="Chuyển đổi đăng nhập và đăng ký">
-            <span className={`auth-tabs__pill ${isRegister ? 'is-register' : ''}`} aria-hidden="true" />
-            <button
-              type="button"
-              role="tab"
-              aria-selected={!isRegister}
-              className={!isRegister ? 'active' : ''}
-              onClick={() => switchTab('login')}
-            >
-              Đăng nhập
-            </button>
-            <button
-              type="button"
-              role="tab"
-              aria-selected={isRegister}
-              className={isRegister ? 'active' : ''}
-              onClick={() => switchTab('register')}
-            >
-              Đăng ký
-            </button>
-          </div>
-
-          {/* 180° 3D Flip Auth Card */}
-          <div
-            className="auth-flip-scene auth-flip-scene--modal"
-            style={cardHeight ? { height: `${cardHeight}px` } : undefined}
-          >
-            <div className={`auth-flip-card ${isRegister ? 'is-flipped' : ''}`}>
-              {/* FRONT FACE: LOGIN */}
-              <div
-                ref={frontRef}
-                className="auth-card auth-face auth-face--front auth-face--modal"
-                aria-hidden={isRegister}
-                onPointerMove={handleFaceSpotlight}
-              >
-                <div className="auth-card__heading">
-                  <h3>Chào mừng quay lại</h3>
-                  <p>Đăng nhập để đặt hàng và theo dõi bảo hành.</p>
-                </div>
-
-                {!isRegister && formError && (
-                  <div className="auth-form-error" role="alert">
-                    <AlertCircle size={15} />
-                    <span>{formError}</span>
-                  </div>
-                )}
-
-                <form onSubmit={(event) => submitAuth('login', event)} noValidate>
-                  <label className="form-field">
-                    <span>Email</span>
-                    <div className="input-with-icon">
-                      <Mail size={16} />
-                      <input
-                        type="email"
-                        maxLength={190}
-                        autoComplete="email"
-                        required={!isRegister}
-                        tabIndex={isRegister ? -1 : 0}
-                        value={loginForm.email}
-                        onChange={(event) => {
-                          setFormError('');
-                          setLoginForm({ ...loginForm, email: event.target.value });
-                        }}
-                        placeholder="email@example.com"
-                      />
-                    </div>
-                  </label>
-
-                  <label className="form-field">
-                    <span>Mật khẩu</span>
-                    <div className="input-with-icon">
-                      <LockKeyhole size={16} />
-                      <input
-                        type={showLoginPassword ? 'text' : 'password'}
-                        maxLength={72}
-                        autoComplete="current-password"
-                        required={!isRegister}
-                        tabIndex={isRegister ? -1 : 0}
-                        value={loginForm.password}
-                        onChange={(event) => {
-                          setFormError('');
-                          setLoginForm({ ...loginForm, password: event.target.value });
-                        }}
-                        placeholder="Nhập mật khẩu của bạn"
-                      />
-                      <button
-                        type="button"
-                        tabIndex={isRegister ? -1 : 0}
-                        aria-label={showLoginPassword ? 'Ẩn mật khẩu' : 'Hiện mật khẩu'}
-                        onClick={() => setShowLoginPassword((prev) => !prev)}
-                      >
-                        {showLoginPassword ? <EyeOff size={16} /> : <Eye size={16} />}
-                      </button>
-                    </div>
-                  </label>
-
-                  <div className="auth-options">
-                    <Link
-                      to="/faq#contact"
-                      tabIndex={isRegister ? -1 : 0}
-                      onClick={() => closeAuthModal()}
-                    >
-                      Cần hỗ trợ đăng nhập?
-                    </Link>
-                  </div>
-
-                  <button
-                    className="button button--primary button--large button--block auth-submit-btn"
-                    type="submit"
-                    tabIndex={isRegister ? -1 : 0}
-                    disabled={submitting || loading || isRegister}
-                  >
-                    {submitting && !isRegister ? (
-                      <><span className="auth-spinner" aria-hidden="true" /> Đang xử lý...</>
-                    ) : (
-                      <>Đăng nhập <ArrowRight size={16} /></>
-                    )}
-                  </button>
-                </form>
-
-                <div className="auth-face-switch">
-                  <span>Chưa có tài khoản?</span>
-                  <button type="button" tabIndex={isRegister ? -1 : 0} onClick={() => switchTab('register')}>
-                    Tạo tài khoản mới →
-                  </button>
-                </div>
+          {!googleStepActive && (
+            <>
+              <div className="auth-tabs auth-tabs--elevated" role="tablist" aria-label="Chuyển đổi đăng nhập và đăng ký">
+                <span className={`auth-tabs__pill ${isRegister ? 'is-register' : ''}`} aria-hidden="true" />
+                <button
+                  type="button"
+                  role="tab"
+                  aria-selected={!isRegister}
+                  className={!isRegister ? 'active' : ''}
+                  onClick={() => switchTab('login')}
+                >
+                  Đăng nhập
+                </button>
+                <button
+                  type="button"
+                  role="tab"
+                  aria-selected={isRegister}
+                  className={isRegister ? 'active' : ''}
+                  onClick={() => switchTab('register')}
+                >
+                  Đăng ký
+                </button>
               </div>
 
-              {/* BACK FACE: REGISTER */}
+              {/* 180° 3D Flip Auth Card */}
               <div
-                ref={backRef}
-                className="auth-card auth-face auth-face--back auth-face--modal"
-                aria-hidden={!isRegister}
-                onPointerMove={handleFaceSpotlight}
+                className="auth-flip-scene auth-flip-scene--modal"
+                style={cardHeight ? { height: `${cardHeight}px` } : undefined}
               >
-                <div className="auth-card__heading">
-                  <h3>Tham gia {siteName}</h3>
-                  <p>Tạo tài khoản miễn phí trong 30 giây.</p>
-                </div>
-
-                {isRegister && formError && (
-                  <div className="auth-form-error" role="alert">
-                    <AlertCircle size={15} />
-                    <span>{formError}</span>
-                  </div>
-                )}
-
-                <form onSubmit={(event) => submitAuth('register', event)} noValidate>
-                  <label className="form-field">
-                    <span>Họ và tên</span>
-                    <div className="input-with-icon">
-                      <UserRound size={16} />
-                      <input
-                        type="text"
-                        minLength={2}
-                        maxLength={120}
-                        autoComplete="name"
-                        required={isRegister}
-                        tabIndex={isRegister ? 0 : -1}
-                        value={registerForm.fullName}
-                        onChange={(event) => {
-                          setFormError('');
-                          setRegisterForm({ ...registerForm, fullName: event.target.value });
-                        }}
-                        placeholder="Nguyễn Văn A"
-                      />
-                    </div>
-                  </label>
-
-                  <label className="form-field">
-                    <span>Email</span>
-                    <div className="input-with-icon">
-                      <Mail size={16} />
-                      <input
-                        type="email"
-                        maxLength={190}
-                        autoComplete="email"
-                        required={isRegister}
-                        tabIndex={isRegister ? 0 : -1}
-                        value={registerForm.email}
-                        onChange={(event) => {
-                          setFormError('');
-                          setRegisterForm({ ...registerForm, email: event.target.value });
-                        }}
-                        placeholder="email@example.com"
-                      />
-                    </div>
-                  </label>
-
-                  <label className="form-field">
-                    <span>Số điện thoại</span>
-                    <div className="input-with-icon">
-                      <Phone size={16} />
-                      <input
-                        type="tel"
-                        minLength={8}
-                        maxLength={30}
-                        autoComplete="tel"
-                        required={isRegister}
-                        tabIndex={isRegister ? 0 : -1}
-                        value={registerForm.phone}
-                        onChange={(event) => {
-                          setFormError('');
-                          setRegisterForm({ ...registerForm, phone: event.target.value });
-                        }}
-                        placeholder="0901 234 567"
-                      />
-                    </div>
-                  </label>
-
-                  <label className="form-field">
-                    <span>Mật khẩu</span>
-                    <div className="input-with-icon">
-                      <LockKeyhole size={16} />
-                      <input
-                        type={showRegisterPassword ? 'text' : 'password'}
-                        minLength={8}
-                        maxLength={72}
-                        autoComplete="new-password"
-                        required={isRegister}
-                        tabIndex={isRegister ? 0 : -1}
-                        value={registerForm.password}
-                        onChange={(event) => {
-                          setFormError('');
-                          setRegisterForm({ ...registerForm, password: event.target.value });
-                        }}
-                        placeholder="Tối thiểu 8 ký tự"
-                      />
-                      <button
-                        type="button"
-                        tabIndex={isRegister ? 0 : -1}
-                        aria-label={showRegisterPassword ? 'Ẩn mật khẩu' : 'Hiện mật khẩu'}
-                        onClick={() => setShowRegisterPassword((prev) => !prev)}
-                      >
-                        {showRegisterPassword ? <EyeOff size={16} /> : <Eye size={16} />}
-                      </button>
-                    </div>
-                  </label>
-
-                  <label className="form-field">
-                    <span>Nhập lại mật khẩu</span>
-                    <div className="input-with-icon">
-                      <LockKeyhole size={16} />
-                      <input
-                        type={showRegisterConfirm ? 'text' : 'password'}
-                        minLength={8}
-                        maxLength={72}
-                        autoComplete="new-password"
-                        required={isRegister}
-                        tabIndex={isRegister ? 0 : -1}
-                        value={registerForm.confirmPassword}
-                        onChange={(event) => {
-                          setFormError('');
-                          setRegisterForm({ ...registerForm, confirmPassword: event.target.value });
-                        }}
-                        placeholder="Nhập lại mật khẩu"
-                      />
-                      <button
-                        type="button"
-                        tabIndex={isRegister ? 0 : -1}
-                        aria-label={showRegisterConfirm ? 'Ẩn mật khẩu nhập lại' : 'Hiện mật khẩu nhập lại'}
-                        onClick={() => setShowRegisterConfirm((prev) => !prev)}
-                      >
-                        {showRegisterConfirm ? <EyeOff size={16} /> : <Eye size={16} />}
-                      </button>
-                    </div>
-                  </label>
-
-                  <label className="check-row auth-agree">
-                    <input
-                      type="checkbox"
-                      checked={registerForm.agreed}
-                      onChange={(event) => {
-                        setFormError('');
-                        setRegisterForm({ ...registerForm, agreed: event.target.checked });
-                      }}
-                      required={isRegister}
-                      tabIndex={isRegister ? 0 : -1}
-                    />
-                    <span>Tôi đồng ý với điều khoản sử dụng và chính sách bảo mật.</span>
-                  </label>
-
-                  <button
-                    className="button button--primary button--large button--block auth-submit-btn"
-                    type="submit"
-                    tabIndex={isRegister ? 0 : -1}
-                    disabled={submitting || loading || !isRegister}
+                <div className={`auth-flip-card ${isRegister ? 'is-flipped' : ''}`}>
+                  {/* FRONT FACE: LOGIN */}
+                  <div
+                    ref={frontRef}
+                    className="auth-card auth-face auth-face--front auth-face--modal"
+                    aria-hidden={isRegister}
+                    onPointerMove={handleFaceSpotlight}
                   >
-                    {submitting && isRegister ? (
-                      <><span className="auth-spinner" aria-hidden="true" /> Đang tạo tài khoản...</>
-                    ) : (
-                      <>Tạo tài khoản <ArrowRight size={16} /></>
-                    )}
-                  </button>
-                </form>
+                    <div className="auth-card__heading">
+                      <h3>Chào mừng quay lại</h3>
+                      <p>Đăng nhập để đặt hàng và theo dõi bảo hành.</p>
+                    </div>
 
-                <div className="auth-face-switch">
-                  <span>Đã có tài khoản?</span>
-                  <button type="button" tabIndex={isRegister ? 0 : -1} onClick={() => switchTab('login')}>
-                    ← Quay lại đăng nhập
-                  </button>
+                    {!isRegister && formError && (
+                      <div className="auth-form-error" role="alert">
+                        <AlertCircle size={15} />
+                        <span>{formError}</span>
+                      </div>
+                    )}
+
+                    <form onSubmit={(event) => submitAuth('login', event)} noValidate>
+                      <label className="form-field">
+                        <span>Email</span>
+                        <div className="input-with-icon">
+                          <Mail size={16} />
+                          <input
+                            type="email"
+                            inputMode="email"
+                            enterKeyHint="next"
+                            maxLength={190}
+                            autoComplete="email"
+                            required={!isRegister}
+                            tabIndex={isRegister ? -1 : 0}
+                            value={loginForm.email}
+                            onChange={(event) => {
+                              setFormError('');
+                              setLoginForm({ ...loginForm, email: event.target.value, otpCode: '' });
+                                setOtpRequired(false);
+                            }}
+                            placeholder="email@example.com"
+                          />
+                        </div>
+                      </label>
+
+                      <label className="form-field">
+                        <span>Mật khẩu</span>
+                        <div className="input-with-icon">
+                          <LockKeyhole size={16} />
+                          <input
+                            type={showLoginPassword ? 'text' : 'password'}
+                            enterKeyHint="done"
+                            maxLength={72}
+                            autoComplete="current-password"
+                            required={!isRegister}
+                            tabIndex={isRegister ? -1 : 0}
+                            value={loginForm.password}
+                            onChange={(event) => {
+                              setFormError('');
+                              setLoginForm({ ...loginForm, password: event.target.value });
+                            }}
+                            placeholder="Nhập mật khẩu của bạn"
+                          />
+                          <button
+                            type="button"
+                            tabIndex={isRegister ? -1 : 0}
+                            aria-label={showLoginPassword ? 'Ẩn mật khẩu' : 'Hiện mật khẩu'}
+                            onClick={() => setShowLoginPassword((prev) => !prev)}
+                          >
+                            {showLoginPassword ? <EyeOff size={16} /> : <Eye size={16} />}
+                          </button>
+                        </div>
+                      </label>
+
+                      {otpRequired && <label className="form-field"><span>Mã xác thực hai lớp / mã khôi phục</span><input type="text" autoComplete="one-time-code" maxLength={24} value={loginForm.otpCode} onChange={e => setLoginForm({...loginForm,otpCode:e.target.value})} placeholder="Nhập mã từ ứng dụng xác thực" required={!isRegister} tabIndex={isRegister ? -1 : 0} /></label>}
+                      <div className="auth-options">
+                        <Link
+                          to="/faq#contact"
+                          tabIndex={isRegister ? -1 : 0}
+                          onClick={() => closeAuthModal()}
+                        >
+                          Cần hỗ trợ đăng nhập?
+                        </Link>
+                      </div>
+
+                      <button
+                        className="button button--primary button--large button--block auth-submit-btn"
+                        type="submit"
+                        tabIndex={isRegister ? -1 : 0}
+                        disabled={submitting || googleBusy || loading || isRegister}
+                      >
+                        {submitting && !isRegister ? (
+                          <><span className="auth-spinner" aria-hidden="true" /> Đang xử lý...</>
+                        ) : (
+                          <>Đăng nhập <ArrowRight size={16} /></>
+                        )}
+                      </button>
+                    </form>
+
+                    <div className="auth-face-switch">
+                      <span>Chưa có tài khoản?</span>
+                      <button type="button" tabIndex={isRegister ? -1 : 0} onClick={() => switchTab('register')}>
+                        Tạo tài khoản mới →
+                      </button>
+                    </div>
+                  </div>
+
+                  {/* BACK FACE: REGISTER */}
+                  <div
+                    ref={backRef}
+                    className="auth-card auth-face auth-face--back auth-face--modal"
+                    aria-hidden={!isRegister}
+                    onPointerMove={handleFaceSpotlight}
+                  >
+                    <div className="auth-card__heading">
+                      <h3>Tham gia {siteName}</h3>
+                      <p>Tạo tài khoản miễn phí trong 30 giây.</p>
+                    </div>
+
+                    {isRegister && registrationLocked && (
+                      <div className="auth-form-error" role="status">
+                        <AlertCircle size={15} />
+                        <span>Hệ thống tạm thời khóa đăng ký tài khoản mới. Vui lòng quay lại sau.</span>
+                      </div>
+                    )}
+
+                    {isRegister && formError && (
+                      <div className="auth-form-error" role="alert">
+                        <AlertCircle size={15} />
+                        <span>{formError}</span>
+                      </div>
+                    )}
+
+                    <form onSubmit={(event) => submitAuth('register', event)} noValidate>
+                      <label className="form-field">
+                        <span>Họ và tên</span>
+                        <div className="input-with-icon">
+                          <UserRound size={16} />
+                          <input
+                            type="text"
+                            enterKeyHint="next"
+                            minLength={2}
+                            maxLength={120}
+                            autoComplete="name"
+                            required={isRegister}
+                            tabIndex={isRegister ? 0 : -1}
+                            value={registerForm.fullName}
+                            onChange={(event) => {
+                              setFormError('');
+                              setRegisterForm({ ...registerForm, fullName: event.target.value });
+                            }}
+                            placeholder="Nguyễn Văn A"
+                          />
+                        </div>
+                      </label>
+
+                      <label className="form-field">
+                        <span>Email</span>
+                        <div className="input-with-icon">
+                          <Mail size={16} />
+                          <input
+                            type="email"
+                            inputMode="email"
+                            enterKeyHint="next"
+                            maxLength={190}
+                            autoComplete="email"
+                            required={isRegister}
+                            tabIndex={isRegister ? 0 : -1}
+                            value={registerForm.email}
+                            onChange={(event) => {
+                              setFormError('');
+                              setRegisterForm({ ...registerForm, email: event.target.value });
+                            }}
+                            placeholder="email@example.com"
+                          />
+                        </div>
+                      </label>
+
+                      <label className="form-field">
+                        <span>Số điện thoại</span>
+                        <div className="input-with-icon">
+                          <Phone size={16} />
+                          <input
+                            type="tel"
+                            inputMode="tel"
+                            enterKeyHint="next"
+                            minLength={8}
+                            maxLength={30}
+                            autoComplete="tel"
+                            required={isRegister}
+                            tabIndex={isRegister ? 0 : -1}
+                            value={registerForm.phone}
+                            onChange={(event) => {
+                              setFormError('');
+                              setRegisterForm({ ...registerForm, phone: event.target.value });
+                            }}
+                            placeholder="0901 234 567"
+                          />
+                        </div>
+                      </label>
+
+                      <label className="form-field">
+                        <span>Mật khẩu</span>
+                        <div className="input-with-icon">
+                          <LockKeyhole size={16} />
+                          <input
+                            type={showRegisterPassword ? 'text' : 'password'}
+                            enterKeyHint="next"
+                            minLength={8}
+                            maxLength={72}
+                            autoComplete="new-password"
+                            required={isRegister}
+                            tabIndex={isRegister ? 0 : -1}
+                            value={registerForm.password}
+                            onChange={(event) => {
+                              setFormError('');
+                              setRegisterForm({ ...registerForm, password: event.target.value });
+                            }}
+                            placeholder="Tối thiểu 8 ký tự"
+                          />
+                          <button
+                            type="button"
+                            tabIndex={isRegister ? 0 : -1}
+                            aria-label={showRegisterPassword ? 'Ẩn mật khẩu' : 'Hiện mật khẩu'}
+                            onClick={() => setShowRegisterPassword((prev) => !prev)}
+                          >
+                            {showRegisterPassword ? <EyeOff size={16} /> : <Eye size={16} />}
+                          </button>
+                        </div>
+                      </label>
+
+                      <label className="form-field">
+                        <span>Nhập lại mật khẩu</span>
+                        <div className="input-with-icon">
+                          <LockKeyhole size={16} />
+                          <input
+                            type={showRegisterConfirm ? 'text' : 'password'}
+                            enterKeyHint="done"
+                            minLength={8}
+                            maxLength={72}
+                            autoComplete="new-password"
+                            required={isRegister}
+                            tabIndex={isRegister ? 0 : -1}
+                            value={registerForm.confirmPassword}
+                            onChange={(event) => {
+                              setFormError('');
+                              setRegisterForm({ ...registerForm, confirmPassword: event.target.value });
+                            }}
+                            placeholder="Nhập lại mật khẩu"
+                          />
+                          <button
+                            type="button"
+                            tabIndex={isRegister ? 0 : -1}
+                            aria-label={showRegisterConfirm ? 'Ẩn mật khẩu nhập lại' : 'Hiện mật khẩu nhập lại'}
+                            onClick={() => setShowRegisterConfirm((prev) => !prev)}
+                          >
+                            {showRegisterConfirm ? <EyeOff size={16} /> : <Eye size={16} />}
+                          </button>
+                        </div>
+                      </label>
+
+                      <button
+                        className="button button--primary button--large button--block auth-submit-btn"
+                        type="submit"
+                        tabIndex={isRegister ? 0 : -1}
+                        disabled={submitting || googleBusy || loading || !isRegister || registrationLocked}
+                      >
+                        {submitting && isRegister ? (
+                          <><span className="auth-spinner" aria-hidden="true" /> Đang tạo tài khoản...</>
+                        ) : (
+                          <>Tạo tài khoản <ArrowRight size={16} /></>
+                        )}
+                      </button>
+                    </form>
+
+                    <div className="auth-face-switch">
+                      <span>Đã có tài khoản?</span>
+                      <button type="button" tabIndex={isRegister ? 0 : -1} onClick={() => switchTab('login')}>
+                        ← Quay lại đăng nhập
+                      </button>
+                    </div>
+                  </div>
                 </div>
               </div>
-            </div>
-          </div>
+            </>
+          )}
+
+          {settings.google_login_enabled!=='false'&&(!isRegister||settings.google_registration_enabled!=='false')&&<GoogleLogin
+            login={loginGoogle}
+            disabled={submitting || loading}
+            onBusy={setGoogleBusy}
+            onStepChange={setGoogleStepActive}
+            onSuccess={(user) => {
+              notify('Đăng nhập Google thành công.');
+              closeAuthModal();
+              if (authModal.redirectTo) {
+                navigate(authModal.redirectTo, { replace: true });
+              } else if (user?.role === 'admin' && authModal.redirectAdminToDashboard) {
+                navigate('/admin', { replace: true });
+              }
+            }}
+          />}
         </section>
       </div>
     </div>

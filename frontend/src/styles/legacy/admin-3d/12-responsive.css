@@ -796,13 +796,29 @@
     align-self: center;
   }
 
+  .ao-row {
+    position: relative;
+  }
+
   .ao-cell-actions {
     grid-column: 1 / -1;
     grid-row: 4;
     justify-content: flex-end;
     padding-top: 10px;
-    border-top: 1px solid var(--adm-border, #eceef2);
+    border-top: 1px solid #eef1f5;
     gap: 8px;
+  }
+
+  .ao-cell-actions:not(:has(.ao-quick-btn)) {
+    position: absolute;
+    top: 10px;
+    right: 8px;
+    padding: 0;
+    border: 0;
+  }
+
+  .ao-row:has(.ao-cell-actions:not(:has(.ao-quick-btn))) .ao-cell-status {
+    padding-right: 30px;
   }
 
   /* 8. Products, Packages, Users, Coupons, Support Tables -> Clean Mobile Cards */
@@ -842,15 +858,17 @@
   }
 
   .ap-row {
+    position: relative;
     min-width: 0 !important;
     grid-template-columns: minmax(0, 1fr) auto;
     align-items: start;
     gap: 10px 12px;
-    padding: 13px;
+    padding: 14px;
     border: 1px solid var(--adm-border, #dcdfe5);
-    border-left-width: 3px;
-    border-radius: 13px;
+    border-left-width: 1px;
+    border-radius: 14px;
     background: #ffffff;
+    box-shadow: 0 1px 2px rgba(24, 26, 31, 0.04);
   }
 
   .ap-row:last-child {
@@ -918,8 +936,16 @@
     grid-row: 3;
     justify-content: flex-end;
     padding-top: 10px;
-    border-top: 1px solid var(--adm-border, #eceef2);
+    border-top: 1px solid #eef1f5;
     gap: 8px;
+  }
+
+  .ap-cell-actions:not(:has(.ao-quick-btn)) {
+    position: absolute;
+    top: 10px;
+    right: 8px;
+    padding: 0;
+    border: 0;
   }
 
   .ao-cell-actions .ao-quick-btn,

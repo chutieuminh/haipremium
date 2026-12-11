@@ -2,7 +2,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import app from '../src/app.js';
 import { sequelize } from '../src/config.js';
-import { AuditLog, Category, Coupon, Order, OrderItem, Product, ProductPackage, RefreshToken, SupportRequest, User } from '../src/models.js';
+import { AuditLog, Cart, Category, Coupon, CouponUsage, Order, OrderDelivery, OrderItem, Product, ProductPackage, RefreshToken, SupportRequest, User } from '../src/models.js';
 import { signAccessToken } from '../src/common/tokens.js';
 import { escapeLike, parsePositiveId } from '../src/services/validation.js';
 import { validateCouponFields } from '../src/services/coupons.js';
@@ -11,7 +11,7 @@ import { orderProfit } from '../src/modules/operations/admin.controller.js';
 
 let server;
 let base;
-const admin = { id: 1, role: 'admin', status: 'active' };
+const admin = { id: 1, role: 'admin', adminPermissions: null, status: 'active' };
 const token = () => signAccessToken(admin, 7, 'test-ver');
 
 const request = async (route, { method = 'GET', body } = {}) => {
@@ -208,4 +208,48 @@ test('PUT /admin/support-requests/:id avoids spurious notification when adminRep
   });
   assert.equal(res.status, 200);
   assert.equal(notifyCount, 0);
+});
+
+test('DELETE /admin/users/:id blocks deleting customers with history and permanently deletes clean customers', async (t) => {
+  mockAuth(t);
+  const tx = { LOCK: { UPDATE: 'UPDATE' } };
+  let destroyedUser = false;
+  let destroyedTokens = false;
+  let destroyedCart = false;
+  let auditAction = null;
+  let orderCountValue = 1;
+
+  const customer = {
+    id: 55,
+    fullName: 'Khách Test',
+    email: 'khach.test@gmail.com',
+    role: 'customer',
+    status: 'active',
+    async destroy() { destroyedUser = true; },
+  };
+
+  t.mock.method(sequelize, 'transaction', async (cb) => cb(tx));
+  t.mock.method(User, 'findOne', async () => customer);
+  t.mock.method(Order, 'count', async () => orderCountValue);
+  t.mock.method(SupportRequest, 'count', async () => 0);
+  t.mock.method(CouponUsage, 'count', async () => 0);
+  t.mock.method(OrderDelivery, 'count', async () => 0);
+  t.mock.method(RefreshToken, 'destroy', async () => { destroyedTokens = true; return 1; });
+  t.mock.method(Cart, 'destroy', async () => { destroyedCart = true; return 1; });
+  t.mock.method(AuditLog, 'create', async (entry) => { auditAction = entry.action; return {}; });
+
+  // Customer with orders -> 409, not destroyed
+  const blocked = await request('/admin/users/55', { method: 'DELETE' });
+  assert.equal(blocked.status, 409);
+  assert.equal(destroyedUser, false);
+
+  // Customer without history -> 200, permanently deleted
+  orderCountValue = 0;
+  const ok = await request('/admin/users/55', { method: 'DELETE' });
+  assert.equal(ok.status, 200);
+  assert.equal(ok.data.data.deleted, true);
+  assert.equal(destroyedUser, true);
+  assert.equal(destroyedTokens, true);
+  assert.equal(destroyedCart, true);
+  assert.equal(auditAction, 'USER_DELETED');
 });

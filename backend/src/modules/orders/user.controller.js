@@ -1,3 +1,5 @@
+import { getWebsiteSettings } from '../../services/websiteSettings.js';
+import { transitionOrder } from '../../services/orders.js';
 import { createCustomerOrder } from './user.service.js';
 import { Op, fn, col, literal } from 'sequelize';
 import { sequelize } from '../../config.js';
@@ -97,4 +99,18 @@ export const handleGetOrdersByOrderCodeDeliveries = async (req, res) => {
   if (deliveries.length) await OrderDelivery.update({ viewedAt: new Date() }, { where: { id: { [Op.in]: deliveries.map((item) => item.id) } } });
   await audit(req, 'SENSITIVE_DELIVERY_VIEWED', 'Order', order.id, { deliveryCount: data.length });
   return success(res, data);
+};
+
+export const cancelCustomerOrder=async(req,res)=>{
+  const config=await getWebsiteSettings();
+  if(config.customer_cancel!=='true')throw new AppError('Cửa hàng chưa cho phép tự hủy đơn.',403);
+  const order=await sequelize.transaction(async transaction=>{
+    const current=await Order.findOne({where:{orderCode:req.params.orderCode,userId:req.user.id},transaction,lock:transaction.LOCK.UPDATE});
+    if(!current)throw new AppError('Không tìm thấy đơn hàng.',404);
+    if(current.orderStatus!=='pending')throw new AppError('Chỉ được hủy đơn chưa xử lý.',409);
+    await transitionOrder(current,'cancelled',transaction);
+    return current;
+  });
+  await audit(req,'ORDER_CUSTOMER_CANCELLED','Order',order.id);
+  return success(res,null,'Đã hủy đơn hàng.');
 };

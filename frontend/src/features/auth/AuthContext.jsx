@@ -54,6 +54,12 @@ export function AuthProvider({ children }) {
     return payload.data.user;
   }), []);
 
+  const loginGoogle = useCallback(async (form) => withAuthLock(async () => {
+    const payload = await api.post('/auth/google', form);
+    if (payload.data.accessToken) publishSession(payload.data, true);
+    return payload.data;
+  }), []);
+
   const register = useCallback(async (form) => withAuthLock(async () => {
     const payload = await api.post('/auth/register', form);
     publishSession(payload.data, true);
@@ -88,11 +94,12 @@ export function AuthProvider({ children }) {
     openAuthModal,
     closeAuthModal,
     login,
+    loginGoogle,
     register,
     logout,
     updateProfile,
     setUser,
-  }), [user, loading, authModal, openAuthModal, closeAuthModal, login, register, logout, updateProfile]);
+  }), [user, loading, authModal, openAuthModal, closeAuthModal, login, loginGoogle, register, logout, updateProfile]);
 
   return <AuthContext.Provider value={value}>{children}</AuthContext.Provider>;
 }

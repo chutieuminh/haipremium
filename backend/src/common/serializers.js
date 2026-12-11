@@ -1,3 +1,5 @@
+import { getUserPermissions, isSuperAdmin } from './permissions.js';
+
 export const safeUser = (user) => ({
   id: user.id,
   fullName: user.fullName,
@@ -6,6 +8,13 @@ export const safeUser = (user) => ({
   avatar: user.avatar,
   role: user.role,
   status: user.status,
+  googleLinked: Boolean(user.googleSubject),
+  ...(user.role === 'admin'
+    ? {
+      isSuperAdmin: isSuperAdmin(user),
+      adminPermissions: getUserPermissions(user),
+    }
+    : {}),
   createdAt: user.createdAt,
 });
 
@@ -113,7 +122,7 @@ export const orderStatusLabels = {
 
 export const serializeOrder = (
   order,
-  { includeDeliveries = true, customer = false } = {},
+  { includeDeliveries = true, customer = false, includeFinancials = !customer } = {},
 ) => {
   const plain = order.get ? order.get({ plain: true }) : order;
   const orderDetails = { ...plain };
@@ -125,6 +134,7 @@ export const serializeOrder = (
     delete orderDetails.internalNote;
     delete orderDetails.user;
   }
+  if (!includeFinancials) delete orderDetails.extraCost;
   const result = {
     ...orderDetails,
     subtotal: numberValue(plain.subtotal),
@@ -132,8 +142,8 @@ export const serializeOrder = (
     total: numberValue(plain.total),
     statusLabel: orderStatusLabels[plain.orderStatus] || plain.orderStatus,
     items: (plain.items || []).map((item) => ({
-      ...Object.fromEntries(Object.entries(item).filter(([key]) => !customer || key !== 'unitCostSnapshot')),
-      ...(customer && item.package ? {package:serializePackage(item.package)} : {}),
+      ...Object.fromEntries(Object.entries(item).filter(([key]) => includeFinancials || key !== 'unitCostSnapshot')),
+      ...(!includeFinancials && item.package ? {package: customer ? serializePackage(item.package) : Object.fromEntries(Object.entries(item.package).filter(([key]) => key !== "costPrice"))} : {}),
       unitPrice: numberValue(item.unitPrice),
       lineTotal: numberValue(item.lineTotal),
       product: item.product ? serializeProduct(item.product) : undefined,

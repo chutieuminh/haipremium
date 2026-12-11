@@ -1,3 +1,5 @@
+import { scheduled } from '../utils/websiteSettings';
+import { assetUrl } from '../../services/api/client';
 import { useEffect, useRef, useState } from 'react';
 import { Link, useLocation, useNavigate } from 'react-router-dom';
 import {
@@ -28,6 +30,8 @@ export default function ShopFrame({ children }) {
   const siteName = settings.site_name?.trim() || 'Hải Premium';
   const location = useLocation();
   const navigate = useNavigate();
+  const [clock,setClock]=useState(Date.now);
+  useEffect(()=>{const timer=setInterval(()=>setClock(Date.now()),60000);return()=>clearInterval(timer);},[]);
   const [sidebarOpen, setSidebarOpen] = useState(false);
   const [sidebarCollapsed, setSidebarCollapsed] = useState(() => {
     try { return localStorage.getItem('hp_sidebar_collapsed') === '1'; } catch { return false; }
@@ -106,7 +110,7 @@ export default function ShopFrame({ children }) {
   return (
     <div className={`shop-dashboard ${sidebarCollapsed ? 'is-collapsed' : ''}`}>
       <aside className={`shop-sidebar ${sidebarOpen ? 'is-open' : ''}`}>
-        <div className="shop-brand"><Link to="/" className="shop-brand__home" aria-label={`${siteName} - Trang chủ`} onClick={() => { setSidebarOpen(false); window.requestAnimationFrame(() => window.scrollTo({ top: 0 })); }}><img src="/assets/brand-icon.svg" alt="" /><strong>{siteName}</strong></Link><button onClick={() => setSidebarOpen(false)} aria-label="Đóng menu"><X /></button></div>
+        <div className="shop-brand"><Link to="/" className="shop-brand__home" aria-label={`${siteName} - Trang chủ`} onClick={() => { setSidebarOpen(false); window.requestAnimationFrame(() => window.scrollTo({ top: 0 })); }}><img src={assetUrl(settings.site_logo)||"/assets/brand-icon.svg"} alt="" /><strong>{siteName}</strong></Link><button onClick={() => setSidebarOpen(false)} aria-label="Đóng menu"><X /></button></div>
         <nav className={`shop-nav ${pill.ready ? 'has-pill' : ''}`} ref={navRef}>
           {pill.ready && (
             <span
@@ -178,7 +182,7 @@ export default function ShopFrame({ children }) {
               }}
             >
               <span className="shop-mobile-brand__logo">
-                <img src="/assets/brand-icon.svg" alt="" />
+                <img src={assetUrl(settings.site_logo)||"/assets/brand-icon.svg"} alt="" />
               </span>
               <strong className="shop-mobile-brand__name">{siteName}</strong>
             </Link>
@@ -222,6 +226,8 @@ export default function ShopFrame({ children }) {
           </div>
         </header>
 
+        {scheduled(settings,'banner',clock)&&settings.banner_text&&<div className="hp-site-banner" role="status">{settings.banner_text}</div>}
+        {scheduled(settings,'notice',clock)&&settings.notice_message&&<div className={"hp-site-notice hp-site-notice--"+(settings.notice_type||"general")} role="status"><strong>{settings.notice_title||'Thông báo'}</strong><p>{settings.notice_message}</p></div>}
         <main key={location.pathname} className={location.pathname === '/' ? 'shop-content hp-route-enter' : 'shop-content shop-content--route hp-route-enter'}>
           {location.pathname === '/' ? children : <section className="shop-route-content">{children}</section>}
         </main>

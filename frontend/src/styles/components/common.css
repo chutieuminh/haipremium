@@ -571,3 +571,393 @@
   border-color: #83c6ee;
   box-shadow: 0 0 0 3px rgba(22, 137, 216, 0.08);
 }
+
+/* Maintenance Mode Gate & Admin Notice Banner */
+.hp-maint-banner {
+  position: sticky;
+  top: 0;
+  z-index: 190;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 12px;
+  flex-wrap: wrap;
+  padding: 8px 16px;
+  background: #fef3c7;
+  border-bottom: 1px solid #fcd34d;
+  color: #92400e;
+  font-size: 13px;
+  font-weight: 700;
+}
+
+.hp-maint-banner > span {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.hp-maint-banner a {
+  padding: 3px 10px;
+  border-radius: 999px;
+  background: #92400e;
+  color: #ffffff;
+  font-size: 12px;
+  font-weight: 700;
+  text-decoration: none;
+}
+
+.hp-maint-screen {
+  position: relative;
+  min-height: 100dvh;
+  display: grid;
+  place-items: center;
+  padding: 32px 18px 28px;
+  overflow-x: hidden;
+  overflow-y: auto;
+  background:
+    radial-gradient(640px 360px at 50% -6%, rgba(2, 132, 199, 0.12), transparent 72%),
+    radial-gradient(480px 320px at 12% 88%, rgba(14, 165, 233, 0.08), transparent 70%),
+    radial-gradient(460px 320px at 88% 84%, rgba(2, 132, 199, 0.06), transparent 72%),
+    #f5f9ff;
+}
+
+.hp-maint-screen__bg {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  background-image: radial-gradient(rgba(22, 137, 216, 0.14) 1px, transparent 1px);
+  background-size: 26px 26px;
+  mask-image: radial-gradient(ellipse 72% 68% at 50% 44%, #000 18%, transparent 82%);
+  -webkit-mask-image: radial-gradient(ellipse 72% 68% at 50% 44%, #000 18%, transparent 82%);
+  opacity: 0.65;
+}
+
+.hp-maint-shell {
+  position: relative;
+  z-index: 1;
+  width: min(500px, 100%);
+  display: grid;
+  gap: 18px;
+  justify-items: center;
+}
+
+.hp-maint-brand {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  margin-top: 2px;
+}
+
+.hp-maint-brand img {
+  width: 24px;
+  height: 24px;
+  object-fit: contain;
+  flex-shrink: 0;
+}
+
+.hp-maint-brand strong {
+  font-size: 15px;
+  font-weight: 800;
+  letter-spacing: -0.02em;
+  color: var(--ink, #172033);
+}
+
+.hp-maint-card {
+  position: relative;
+  width: 100%;
+  padding: 38px 34px 28px;
+  border-radius: 26px;
+  border: 1px solid rgba(214, 228, 244, 0.95);
+  background: rgba(255, 255, 255, 0.96);
+  box-shadow:
+    0 24px 60px -22px rgba(15, 23, 42, 0.14),
+    0 4px 16px -4px rgba(22, 137, 216, 0.08),
+    inset 0 1px 0 rgba(255, 255, 255, 0.9);
+  text-align: center;
+  display: grid;
+  justify-items: center;
+  gap: 14px;
+  overflow: hidden;
+}
+
+.hp-maint-card::before {
+  content: "";
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  height: 3px;
+  background: linear-gradient(90deg, #38bdf8 0%, #1689d8 50%, #0284c7 100%);
+}
+
+.hp-maint-hero {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  color: var(--primary, #1689d8);
+  margin-bottom: 2px;
+}
+
+.hp-maint-card h1 {
+  margin: 0;
+  font-size: clamp(23px, 3.2vw, 28px);
+  font-weight: 800;
+  letter-spacing: -0.03em;
+  line-height: 1.22;
+  color: var(--ink, #172033);
+}
+
+.hp-maint-desc {
+  margin: 0;
+  max-width: 44ch;
+  font-size: 14.5px;
+  line-height: 1.65;
+  color: var(--muted, #64748b);
+  overflow-wrap: anywhere;
+}
+
+.hp-maint-actions {
+  width: 100%;
+  margin-top: 8px;
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 10px;
+}
+
+.hp-maint-btn {
+  height: 46px;
+  padding: 0 16px;
+  border-radius: 14px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 9px;
+  font-size: 14px;
+  font-weight: 700;
+  text-decoration: none;
+  transition: transform 0.16s ease, box-shadow 0.16s ease, background-color 0.16s ease, border-color 0.16s ease;
+}
+
+.hp-maint-btn:hover {
+  transform: translateY(-1px);
+}
+
+.hp-maint-btn--zalo {
+  background: var(--hp-brand, #0284c7);
+  color: #ffffff;
+  border: 1px solid var(--hp-brand, #0284c7);
+  box-shadow: 0 10px 22px -10px rgba(2, 132, 199, 0.55);
+}
+
+.hp-maint-btn--zalo:hover {
+  background: var(--hp-brand-hover, #0369a1);
+  border-color: var(--hp-brand-hover, #0369a1);
+  box-shadow: 0 14px 26px -10px rgba(2, 132, 199, 0.68);
+}
+
+.hp-maint-btn--telegram {
+  background: #ffffff;
+  color: var(--ink, #172033);
+  border: 1px solid #d5e2f0;
+  box-shadow: 0 4px 12px -6px rgba(15, 23, 42, 0.12);
+}
+
+.hp-maint-btn--telegram:hover {
+  background: #f5faff;
+  border-color: #b7d6f2;
+}
+
+.hp-maint-btn__brand-icon {
+  width: 24px;
+  height: 24px;
+  border-radius: 8px;
+  background: #ffffff;
+  display: grid;
+  place-items: center;
+  flex-shrink: 0;
+  box-shadow: 0 2px 6px rgba(15, 23, 42, 0.1);
+}
+
+.hp-maint-btn--telegram .hp-maint-btn__brand-icon {
+  background: #eef7ff;
+  box-shadow: none;
+}
+
+.hp-maint-btn__brand-icon img {
+  width: 16px;
+  height: 16px;
+  object-fit: contain;
+}
+
+.hp-maint-btn__arrow {
+  opacity: 0.78;
+  flex-shrink: 0;
+}
+
+.hp-maint-retry {
+  width: 100%;
+  padding-top: 10px;
+  margin-top: 2px;
+  border-top: 1px solid #edf2f8;
+  display: flex;
+  justify-content: center;
+}
+
+.hp-maint-retry__btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  padding: 6px 12px;
+  border-radius: 10px;
+  border: none;
+  background: transparent;
+  color: #475569;
+  font-size: 13px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: color 0.15s ease, background-color 0.15s ease;
+}
+
+.hp-maint-retry__btn:hover:not(:disabled) {
+  color: var(--primary, #1689d8);
+  background: #f1f7fd;
+}
+
+.hp-maint-retry__btn:disabled {
+  opacity: 0.7;
+  cursor: wait;
+}
+
+.hp-maint-spin {
+  animation: hpMaintSpinSlow 0.8s linear infinite;
+}
+
+.hp-maint-footer {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex-wrap: wrap;
+  gap: 10px;
+  font-size: 12.5px;
+  color: #64748b;
+}
+
+.hp-maint-footer__note {
+  color: #7a8aa0;
+}
+
+.hp-maint-footer__admin {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 6px 12px;
+  border-radius: 999px;
+  border: 1px solid #dce6f2;
+  background: rgba(255, 255, 255, 0.85);
+  color: #334155;
+  font-size: 12.5px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: color 0.15s ease, border-color 0.15s ease, background-color 0.15s ease;
+}
+
+.hp-maint-footer__admin:hover {
+  color: var(--primary, #1689d8);
+  border-color: #b7d7f3;
+  background: #ffffff;
+}
+
+@keyframes hpMaintSpinSlow {
+  from { transform: rotate(0deg); }
+  to { transform: rotate(360deg); }
+}
+
+@media (max-width: 560px) {
+  .hp-maint-banner {
+    padding: 8px 12px;
+    font-size: 12px;
+    gap: 8px;
+    text-align: center;
+  }
+  .hp-maint-screen {
+    padding: max(20px, env(safe-area-inset-top)) 14px calc(86px + env(safe-area-inset-bottom));
+    align-content: center;
+  }
+  .hp-maint-shell {
+    gap: 14px;
+  }
+  .hp-maint-card {
+    padding: 28px 20px 20px;
+    border-radius: 22px;
+    gap: 12px;
+    box-shadow:
+      0 18px 42px -18px rgba(15, 23, 42, 0.14),
+      0 2px 10px -2px rgba(2, 132, 199, 0.08);
+  }
+  .hp-maint-hero svg {
+    width: 44px;
+    height: 44px;
+  }
+  .hp-maint-brand img {
+    width: 22px;
+    height: 22px;
+  }
+  .hp-maint-brand strong {
+    font-size: 14.5px;
+  }
+  .hp-maint-card h1 {
+    font-size: 22px;
+  }
+  .hp-maint-desc {
+    font-size: 14px;
+    line-height: 1.6;
+  }
+  .hp-maint-actions {
+    grid-template-columns: 1fr;
+    gap: 10px;
+    margin-top: 6px;
+  }
+  .hp-maint-btn {
+    width: 100%;
+    height: 48px;
+    font-size: 14.5px;
+    border-radius: 13px;
+  }
+  .hp-maint-retry {
+    padding-top: 8px;
+  }
+  .hp-maint-retry__btn {
+    width: 100%;
+    min-height: 40px;
+    justify-content: center;
+    font-size: 13px;
+  }
+  .hp-maint-footer {
+    gap: 8px;
+    width: 100%;
+  }
+  .hp-maint-footer__admin {
+    min-height: 36px;
+    padding: 7px 14px;
+  }
+}
+
+@media (max-width: 390px) {
+  .hp-maint-card {
+    padding: 24px 16px 18px;
+    border-radius: 20px;
+  }
+  .hp-maint-card h1 {
+    font-size: 20.5px;
+  }
+  .hp-maint-footer {
+    flex-direction: column;
+    gap: 6px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .hp-maint-spin {
+    animation: none;
+  }
+}

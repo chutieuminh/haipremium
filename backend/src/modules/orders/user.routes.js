@@ -3,7 +3,7 @@ import { body } from 'express-validator';
 import { validate } from "../../middleware.js";
 import { asyncHandler } from '../../common/http.js';
 
-import { handlePostOrders, handleGetOrdersRequestsByRequestId, handleGetOrdersMyOrders, handleGetOrdersByOrderCode, handleGetOrdersByOrderCodeDeliveries } from "./user.controller.js";
+import { cancelCustomerOrder, handlePostOrders, handleGetOrdersRequestsByRequestId, handleGetOrdersMyOrders, handleGetOrdersByOrderCode, handleGetOrdersByOrderCodeDeliveries } from "./user.controller.js";
 
 export default function registerRoutes(router) {
 router.post('/orders', [
@@ -24,6 +24,7 @@ router.get('/orders/requests/:requestId', asyncHandler(handleGetOrdersRequestsBy
 
 router.get('/orders/my-orders', asyncHandler(handleGetOrdersMyOrders));
 
+router.patch('/orders/:orderCode/cancel', asyncHandler(cancelCustomerOrder));
 router.get('/orders/:orderCode', asyncHandler(handleGetOrdersByOrderCode));
 
 router.get('/orders/:orderCode/deliveries', asyncHandler(handleGetOrdersByOrderCodeDeliveries));

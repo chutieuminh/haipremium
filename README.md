@@ -128,3 +128,31 @@ Không commit file `.env`/`.env.local`, thông tin đăng nhập MySQL, khóa b�
 - Package costPrice is optional and copied into unitCostSnapshot on new orders. Finance reports include only completed orders, distinguish unknown costs, support additional expenses and CSV export. Cost fields and internal customer notes are never exposed to customer/public responses.
 - Admin settings include audit logs and current session management; revoking other sessions does not revoke the current one.
 - All new database fields and indexes are additive on startup. Keep a backup before production deployment; do not recreate the database.
+
+### Google sign-in
+
+- Create a Web application OAuth client in Google Auth Platform. Add http://localhost, http://localhost:5173 and the production frontend origin under Authorized JavaScript origins. The JavaScript popup callback does not require a redirect URI or client secret.
+- Set GOOGLE_CLIENT_ID on the backend (including Railway) and VITE_GOOGLE_CLIENT_ID on the frontend (including the build environment on Netlify or local Vite). Both must contain the same public OAuth client ID. Restart the backend and rebuild the frontend after changing them.
+- Use Audience > Test users if the OAuth project is in testing, then publish the app when ready for public use.
+- The backend verifies Google's signed ID token with Google's current public keys and validates the audience, issuer, expiration and verified email before issuing its own session. Existing customers must confirm their password before linking Google; new accounts require phone and terms acceptance. Google-only accounts use Google to sign in; administrator and blocked accounts cannot sign in via Google.
+- The database receives a nullable unique googleSubject column automatically on startup; do not reimport or reset existing customer data.
+- If a client secret was disclosed, rotate and disable the old secret in Google Auth Platform. It is not used by this integration.
+
+### Admin and Super Admin security
+
+- A database admin with explicitly NULL adminPermissions is a Super Admin (legacy admin accounts therefore retain full access; review their membership). Missing/undefined permission data never grants full access.
+- Every admin creation/promotion, permission or status update, password reset, session kick, demotion and emergency update requires the acting Super Admin's password. Invalid confirmation returns 422 without invalidating the login session; failures are throttled per account.
+- Promotion of a Google-linked customer requires a new password, removes Google linkage and revokes old sessions. Permission changes, password changes and account blocking revoke existing sessions.
+- Order staff can manage sales but cannot read or edit cost snapshots/extra expenses without the finance permission. Package managers can manage package cost; dashboard users without finance cannot view profit. Support file access requires support permission or actual customer ownership.
+- Maintenance/registration controls fail closed if their state cannot be read. Changes may take up to the five-second backend cache TTL to appear on other instances.
+- Audit logs include role at the time of new events; older records may be classified by current user role. Production database concurrency and deployment should be tested separately.
+
+### Super Admin system tools
+
+- System health checks the API, MySQL and persistent backup storage. The health screen itself requires an authenticated session; if the database is unreachable, it may be unavailable.
+- Configure BACKUP_DIR=/data/backups on the Railway persistent volume, separate from UPLOAD_DIR. Manual backups contain base-table definitions and rows, encrypted with AES-256-GCM using a separate passphrase (at least 12 characters). Download copies off-server and retain the passphrase securely. Limit: 20 archives, 32 MiB uncompressed SQL per archive. External uploads, environment variables, database views, triggers, routines and events are not included. Back up these separately. There is no automatic restore or scheduled backup.
+- To recover, set BACKUP_PASSWORD locally, then run `node backend/src/scripts/decrypt-backup.js INPUT.hpbackup OUTPUT.sql`. Import the resulting private SQL into an empty test database first and verify it, never overwrite production blindly. Keep the original INVENTORY_ENCRYPTION_KEY for encrypted records.
+- Integrations shows Google and Telegram configuration status without displaying secrets. Connection checks are read-only; Telegram does not send a test message.
+- Admin two-factor authentication is opt-in, requires INVENTORY_ENCRYPTION_KEY, and supports authenticator apps and eight one-time recovery codes. Store recovery codes securely. Do not change the encryption key without a migration. Enabling or disabling 2FA revokes other sessions; the current session remains active.
+- Super Admin can also select Decrypt in the backup history and confirm both the backup passphrase and account password to download SQL. Decryption occurs on the backend over HTTPS; the plaintext is not written to disk or cached. Use the offline CLI if you need purely local decryption.
+- Integration management uses Super Admin password confirmation; Telegram settings pause matching queues, new support requests are queued durably, and failed events can be rescheduled. Delivery is at least once (network failures may cause rare duplicates). Google login/registration controls are enforced by backend; password recovery with an existing Google link remains available. The integration dashboard uses recent 24-hour audit counts, the latest 50 entries and 30 linked accounts, not lifetime totals.

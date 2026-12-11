@@ -1,5 +1,14 @@
 const secretFields = new Set([
-  'password', 'confirmPassword', 'currentPassword', 'newPassword', 'activationCode', 'recoveryInfo',
+  'password',
+  'confirmPassword',
+  'currentPassword',
+  'newPassword',
+  'superAdminPassword',
+  'backupPassword',
+  'activationCode',
+  'recoveryInfo',
+  'credential',
+  'googleCredential',
 ]);
 
 function sanitize(value, key = '') {

@@ -1,9 +1,9 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
 
-import { ChevronDown, Eye, EyeOff, Pencil, Search, SlidersHorizontal, Trash2, X } from "lucide-react";
+import { ChevronDown, MoreHorizontal, Search, X } from 'lucide-react';
 
-export function AdminActionMenu({ items, triggerLabel }) {
+export function AdminActionMenu({ items, triggerLabel, triggerIcon: TriggerIcon = MoreHorizontal }) {
   const [open, setOpen] = useState(false);
   const [busy, setBusy] = useState(false);
   const pending = useRef(false);
@@ -54,14 +54,6 @@ export function AdminActionMenu({ items, triggerLabel }) {
     };
   }, [open, visibleItems.length]);
   if (!visibleItems.length) return null;
-  const iconFor = (item) => {
-    if (item.icon) return item.icon;
-    if (item.danger || /xóa|hủy/i.test(item.label)) return Trash2;
-    if (/sửa/i.test(item.label)) return Pencil;
-    if (/ẩn|tắt|khóa/i.test(item.label)) return EyeOff;
-    if (/hiện|bật|mở/i.test(item.label)) return Eye;
-    return SlidersHorizontal;
-  };
   const run = async (item) => {
     if (pending.current) return;
     pending.current = true; setBusy(true); setOpen(false);
@@ -70,15 +62,13 @@ export function AdminActionMenu({ items, triggerLabel }) {
   return (
     <div className="admin-action-menu">
       <button ref={triggerRef} type="button" disabled={busy} aria-label={triggerLabel || 'Thao tác'} className={`admin-action-menu__trigger ${triggerLabel ? 'admin-action-menu__trigger--label' : ''}`} onClick={() => setOpen((current) => { const next = !current; if (next) window.dispatchEvent(new CustomEvent('admin-action-menu-open', { detail: menuId })); return next; })} aria-expanded={open}>
-        {triggerLabel ? <>{triggerLabel}<ChevronDown size={16} /></> : <SlidersHorizontal size={15} />}
+        {triggerLabel ? <>{triggerLabel}<ChevronDown size={16} /></> : <TriggerIcon size={18} />}
       </button>
       {open && createPortal(
         <div ref={panelRef} className="admin-action-menu__panel" style={panelStyle}>
-          {visibleItems.map((item) => {
-            const Icon = iconFor(item);
-            return (
+          {visibleItems.map((item) => {            return (
               <button key={item.label} type="button" className={item.danger ? 'is-danger' : item.primary ? 'is-primary' : ''} onClick={() => run(item)}>
-                <Icon size={16} /> <span>{item.label}</span>
+                <span>{item.label}</span>
               </button>
             );
           })}
@@ -94,6 +84,8 @@ export function useModalFocus(ref, onClose, locked) {
     const prior = document.activeElement;
     const node = ref.current; node?.focus();
     const listener = event => {
+      const dialogs = document.querySelectorAll('.admin-modal-backdrop [role=dialog]');
+      if (dialogs.length && dialogs[dialogs.length - 1] !== node) return;
       if (event.key === 'Escape') {
         if (document.querySelector('dialog[open]')) return;
         if (!latest.current.locked) latest.current.onClose();
@@ -108,7 +100,7 @@ export function useModalFocus(ref, onClose, locked) {
     return () => { document.removeEventListener('keydown', listener); prior?.focus(); };
   }, [ref]);
 }
-export function AdminCrudModal({ title, description, submitLabel, onClose, onSubmit, className = '', children }) {
+export function AdminCrudModal({ title, description, submitLabel, onClose, onSubmit, className = '', placement = 'center', children }) {
   const [saving, setSaving] = useState(false);
   const locked = useRef(false);
   const modal = useRef(null);
@@ -122,7 +114,7 @@ export function AdminCrudModal({ title, description, submitLabel, onClose, onSub
   };
   return createPortal(
     <div
-      className="admin-modal-backdrop"
+      className={"admin-modal-backdrop" + (placement === "right" ? " admin-modal-backdrop--right" : "")}
       onMouseDown={(event) => { backdropPressed.current = event.target === event.currentTarget; }}
       onClick={(event) => {
         if (backdropPressed.current && event.target === event.currentTarget && !saving) onClose();

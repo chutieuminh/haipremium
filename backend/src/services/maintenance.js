@@ -1,3 +1,6 @@
+import { sendRenewalReminders } from './renewalReminders.js';
+import { getWebsiteSettings } from './websiteSettings.js';
+import { flushTelegramSupport } from './telegramSupportQueue.js';
 import { Op } from 'sequelize';
 import { sequelize } from '../config.js';
 import { Order, RefreshToken } from '../models.js';
@@ -9,7 +12,10 @@ export const reservationHours = () => {
   return Number.isFinite(hours) && hours >= 1 && hours <= 720 ? hours : 24;
 };
 export async function expireReservations(now = new Date()) {
-  const cutoff = new Date(now.getTime() - reservationHours() * 3600000);
+  const config=await getWebsiteSettings();
+  const hours=Number(config.order_expiry_hours);
+  if(hours===0)return 0;
+  const cutoff = new Date(now.getTime() - (Number.isFinite(hours)?hours:reservationHours()) * 3600000);
   const candidates = await Order.findAll({ attributes: ['id'], where: {
     orderStatus: 'pending', orderCode: { [Op.like]: 'HPQ%' }, createdAt: { [Op.lte]: cutoff }
   }, order: [['createdAt','ASC']], limit: 100 });
@@ -31,6 +37,7 @@ export const startMaintenance = () => {
     running = true;
     try {
       await expireReservations();
+      await sendRenewalReminders();
       await RefreshToken.destroy({ where: { expiresAt: { [Op.lt]: new Date(Date.now() - 7 * 86400000) } }, limit: 1000 });
     } catch (error) { console.error('Maintenance failed:', error.name); }
     finally { running = false; }
@@ -40,7 +47,7 @@ export const startMaintenance = () => {
   const send = async () => {
     if (sending) return;
     sending = true;
-    try { await flushTelegramOrders(); }
+    try { await flushTelegramOrders(); await flushTelegramSupport(); }
     catch (error) { console.error('Telegram queue failed:', error.name); }
     finally { sending = false; }
   };

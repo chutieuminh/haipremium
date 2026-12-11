@@ -18,7 +18,7 @@ const sortOptions = [
 export default function ProductsPage() {
   const [searchParams, setSearchParams] = useSearchParams();
 
-  const { maxCatalogPrice } = useCatalog();
+  const { maxCatalogPrice, settings } = useCatalog();
   const [visible,setVisible] = useState([]);
   const [total,setTotal] = useState(0);
   const [pageCount,setPageCount] = useState(1);
@@ -32,7 +32,7 @@ export default function ProductsPage() {
   const sortRef = useRef(null);
 
   const query = searchParams.get('q') || '';
-  const sort = searchParams.get('sort') || 'default';
+  const sort = searchParams.get('sort') || (settings.catalog_sort==='featured'?'default':settings.catalog_sort) || 'default';
 
   const badgeParam = searchParams.get('badges') || '';
   const badgeFilters = useMemo(() => badgeParam.split(',').filter(Boolean), [badgeParam]);

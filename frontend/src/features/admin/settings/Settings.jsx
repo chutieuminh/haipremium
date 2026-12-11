@@ -1,351 +1,41 @@
 import { useEffect, useMemo, useState } from 'react';
-import {
-  ArrowUpRight,
-  CheckCircle2,
-  Globe,
-  Mail,
-  MessageSquare,
-  Phone,
-  RotateCcw,
-  Save,
-  ShieldCheck,
-} from 'lucide-react';
-
-import { api } from "../../../services/api/client";
-
+import { api, assetUrl } from '../../../services/api/client';
+import schema from './websiteSettings.json';
 import { Field } from '../shared/Shared';
-
-const ALLOWED_KEYS = [
-  'site_name',
-  'slogan',
-  'support_email',
-  'hotline',
-  'telegram_url',
-  'zalo_url',
-  'warranty_policy',
-  'terms',
-];
-
-function isHttpUrl(value) {
-  const raw = String(value || '').trim();
-  if (!raw) return false;
-  try {
-    return ['http:', 'https:'].includes(new URL(raw).protocol);
-  } catch {
-    return false;
-  }
+const fields=schema.flatMap(g=>g[2]);
+const names={featured:'Nổi bật', 'price-asc':'Giá tăng dần','price-desc':'Giá giảm dần',discount:'Giảm nhiều nhất',general:'Thông báo chung',promotion:'Khuyến mãi',policy:'Thay đổi chính sách'};
+const parse=(value,fallback=[])=>{try{return JSON.parse(value)||fallback;}catch{return fallback;}};
+function ListEditor({value,onChange,type}){
+  const rows=parse(value);
+  const change=(i,patch)=>onChange(JSON.stringify(rows.map((r,n)=>n===i?{...r,...patch}:r)));
+  const move=(i,d)=>{const copy=[...rows];[copy[i],copy[i+d]]=[copy[i+d],copy[i]];onChange(JSON.stringify(copy));};
+  return <div className="as-list-editor">{rows.map((r,i)=><div className="as-list-row" key={i}>
+    <Field label={type==='faq'?'Câu hỏi':'Tiêu đề bước'}><input value={type==='faq'?r.q:r.title} onChange={e=>change(i,{[type==='faq'?'q':'title']:e.target.value})}/></Field>
+    <Field label={type==='faq'?'Câu trả lời':'Mô tả'}><textarea rows={3} value={type==='faq'?r.a:r.desc} onChange={e=>change(i,{[type==='faq'?'a':'desc']:e.target.value})}/></Field>
+    {type==='faq'&&<div className="as-grid-2"><select aria-label="Phân loại" value={r.category} onChange={e=>change(i,{category:e.target.value})}><option value="order">Đặt hàng</option><option value="account">Tài khoản</option><option value="warranty">Dịch vụ & gia hạn</option></select><label><input type="checkbox" checked={r.visible} onChange={e=>change(i,{visible:e.target.checked})}/> Hiển thị</label></div>}
+    <div className="hp-admin-actions-inline"><button type="button" className="ao-foot-btn" disabled={!i} onClick={()=>move(i,-1)}>Lên</button><button type="button" className="ao-foot-btn" disabled={i===rows.length-1} onClick={()=>move(i,1)}>Xuống</button><button type="button" className="ao-foot-btn ao-foot-btn--danger" onClick={()=>onChange(JSON.stringify(rows.filter((_,n)=>n!==i)))}>Xóa</button></div>
+  </div>)}<button type="button" className="ao-foot-btn" disabled={rows.length>=60} onClick={()=>onChange(JSON.stringify([...rows,type==='faq'?{q:'',a:'',category:'order',visible:true}:{title:'',desc:''}]))}>Thêm {type==='faq'?'câu hỏi':'bước'}</button></div>;
 }
-
-export function SettingsAdmin({ data, notify, reload }) {
-  const [form, setForm] = useState({});
-  const [saving, setSaving] = useState(false);
-
-  const baseline = useMemo(
-    () =>
-      Object.fromEntries(
-        ALLOWED_KEYS.map((key) => [
-          key,
-          data?.[key]?.value ?? '',
-        ]),
-      ),
-    [data],
-  );
-
-  useEffect(() => {
-    setForm(baseline);
-  }, [baseline]);
-
-  const isDirty = useMemo(
-    () => ALLOWED_KEYS.some((key) => String(form[key] ?? '') !== String(baseline[key] ?? '')),
-    [form, baseline],
-  );
-
-  const filledCount = useMemo(
-    () => ALLOWED_KEYS.filter((key) => String(form[key] ?? '').trim().length > 0).length,
-    [form],
-  );
-
-  const completionPct = Math.round((filledCount / ALLOWED_KEYS.length) * 100);
-
-  const updateField = (key, value) => {
-    setForm((current) => ({ ...current, [key]: value }));
+export function SettingsAdmin({data,notify,reload,products=[]}){
+  const baseline=useMemo(()=>Object.fromEntries(fields.map(([key,,,def])=>[key,data?.[key]?.value??def])),[data]);
+  const [form,setForm]=useState(baseline),[tab,setTab]=useState('general'),[saving,setSaving]=useState(false);
+  const [uploading,setUploading]=useState('');
+  useEffect(()=>setForm(baseline),[baseline]);
+  const dirty=fields.filter(([key])=>form[key]!==baseline[key]);
+  const group=schema.find(g=>g[0]===tab);
+  const update=(key,value)=>setForm(old=>({...old,[key]:value}));
+  const upload=async(key,file)=>{if(!file)return;setUploading(key);try{const body=new FormData();body.append('image',file);const result=await api.post('/admin/settings/image',body,{auth:true});update(key,result.data.url);notify('Đã tải ảnh, hãy lưu cấu hình.');}catch(e){notify(e.message,'error');}finally{setUploading('');}};
+  const save=async e=>{e.preventDefault();if(saving||!dirty.length)return;setSaving(true);try{const result=await api.put('/admin/settings',Object.fromEntries(dirty.map(([key])=>[key,{value:form[key]}])),{auth:true});notify(result.message);await reload?.();}catch(e){notify(e.message,'error');}finally{setSaving(false);}};
+  const render=([key,label,type,def,min,max])=>{
+    const value=form[key]??def;
+    const onChange=v=>update(key,v);
+    if(type==='boolean')return <label className="as-option" key={key}><span>{label}</span><input type="checkbox" checked={value==='true'} onChange={e=>onChange(String(e.target.checked))}/></label>;
+    if(type==='faq'||type==='steps')return <Field key={key} label={label}><ListEditor type={type} value={value} onChange={onChange}/></Field>;
+    if(type==='days')return <Field key={key} label={label}><div className="as-days">{[['1','T2'],['2','T3'],['3','T4'],['4','T5'],['5','T6'],['6','T7'],['0','CN']].map(([day,name])=><label key={day}><input type="checkbox" checked={value.split(',').includes(day)} onChange={e=>onChange(e.target.checked?[...value.split(',').filter(Boolean),day].join(','):value.split(',').filter(x=>x!==day).join(','))}/>{name}</label>)}</div></Field>;
+    if(type==='image')return <Field key={key} label={label}><div className="as-image-edit">{value&&<img src={assetUrl(value)} alt={label}/>}<input type="file" accept="image/png,image/jpeg,image/webp" disabled={Boolean(uploading)} onChange={e=>upload(key,e.target.files?.[0])}/><input value={value} placeholder="URL HTTPS hoặc tải ảnh" onChange={e=>onChange(e.target.value)}/>{uploading===key&&<small>Đang tải ảnh...</small>}</div></Field>;
+    if(key==='default_product')return <Field key={key} label={label}><select value={value} onChange={e=>onChange(e.target.value)}><option value="">Sản phẩm đầu tiên</option>{value&&!products.some(p=>p.slug===value)&&<option value={value}>{value}</option>}{products.map(p=><option key={p.id} value={p.slug}>{p.name}</option>)}</select></Field>;
+    return <Field key={key} label={label}>{type==='textarea'?<textarea rows={4} maxLength={10000} value={value} onChange={e=>onChange(e.target.value)}/>:type==='select'?<select value={value} onChange={e=>onChange(e.target.value)}>{min.map(v=><option key={v} value={v}>{names[v]||v}</option>)}</select>:<input type={type==='datetime'?'datetime-local':['number','time','date','email','url'].includes(type)?type:'text'} min={type==='number'?min:undefined} max={type==='number'?max:undefined} value={value} onChange={e=>onChange(e.target.value)}/>}</Field>;
   };
-
-  const resetChanges = () => {
-    setForm(baseline);
-  };
-
-  const submit = async (event) => {
-    event.preventDefault();
-    if (saving) return;
-    if (String(form.zalo_url || '').trim() && !isHttpUrl(form.zalo_url)) {
-      notify('Đường dẫn Zalo phải là URL http(s) hợp lệ.', 'error');
-      return;
-    }
-    if (String(form.telegram_url || '').trim() && !isHttpUrl(form.telegram_url)) {
-      notify('Đường dẫn Telegram phải là URL http(s) hợp lệ.', 'error');
-      return;
-    }
-    setSaving(true);
-    try {
-      const payload = await api.put(
-        '/admin/settings',
-        Object.fromEntries(
-          ALLOWED_KEYS.map((key) => [
-            key,
-            {
-              value: ['warranty_policy', 'terms'].includes(key) ? (form[key] ?? '') : String(form[key] ?? '').trim(),
-            },
-          ]),
-        ),
-        { auth: true },
-      );
-      notify(payload.message);
-      await reload?.();
-    } catch (error) {
-      notify(error.message, 'error');
-    } finally {
-      setSaving(false);
-    }
-  };
-
-  const zaloValid = isHttpUrl(form.zalo_url);
-  const telegramValid = isHttpUrl(form.telegram_url);
-
-  return (
-    <form className="as-workspace" onSubmit={submit}>
-      <div className="as-topbar">
-        <div className="as-topbar__status">
-          {isDirty ? (
-            <span className="as-dirty-pill">Có thay đổi chưa lưu</span>
-          ) : (
-            <span className="as-synced-pill">
-              <CheckCircle2 size={14} /> Đã đồng bộ cấu hình
-            </span>
-          )}
-          <small>Cấu hình được áp dụng ngay cho trang chủ, chân trang và nút hỗ trợ nổi.</small>
-        </div>
-        <div className="as-topbar__actions">
-          {isDirty && (
-            <button
-              type="button"
-              className="ao-foot-btn ao-foot-btn--ghost pressable"
-              disabled={saving}
-              onClick={resetChanges}
-            >
-              <RotateCcw size={14} /> Hoàn tác
-            </button>
-          )}
-          <button
-            type="submit"
-            className="ao-foot-btn ao-foot-btn--primary pressable"
-            disabled={saving || !isDirty}
-          >
-            <Save size={14} />
-            {saving ? 'Đang lưu...' : 'Lưu cài đặt'}
-          </button>
-        </div>
-      </div>
-
-      <div className="as-layout">
-        <div className="as-main">
-          {/* Card 1: Brand Identity */}
-          <section className="admin-panel as-card">
-            <div className="as-card__head">
-              <span className="as-card__icon as-card__icon--brand">
-                <Globe size={17} />
-              </span>
-              <div>
-                <h2>Thương hiệu &amp; Nhận diện</h2>
-                <p>Tên hiển thị chính thức và khẩu hiệu xuất hiện trên tiêu đề cửa hàng.</p>
-              </div>
-            </div>
-
-            <div className="as-grid-2">
-              <Field label="Tên website">
-                <input
-                  type="text"
-                  value={form.site_name ?? ''}
-                  placeholder="Hải Premium"
-                  onChange={(e) => updateField('site_name', e.target.value)}
-                />
-              </Field>
-              <Field label="Khẩu hiệu (Slogan)">
-                <input
-                  type="text"
-                  value={form.slogan ?? ''}
-                  placeholder="Tài khoản bản quyền chính hãng, hỗ trợ 24/7"
-                  onChange={(e) => updateField('slogan', e.target.value)}
-                />
-              </Field>
-            </div>
-          </section>
-
-          {/* Card 2: Contact & Support Channels */}
-          <section className="admin-panel as-card">
-            <div className="as-card__head">
-              <span className="as-card__icon as-card__icon--sky">
-                <MessageSquare size={17} />
-              </span>
-              <div>
-                <h2>Kênh liên hệ &amp; Hỗ trợ nhanh</h2>
-                <p>Đồng bộ tự động sang trang Hỗ trợ, trang Thanh toán và nút hỗ trợ nổi góc màn hình.</p>
-              </div>
-            </div>
-
-            <div className="as-grid-2">
-              <Field label="Email hỗ trợ">
-                <input
-                  type="email"
-                  value={form.support_email ?? ''}
-                  placeholder="support@haipremium.vn"
-                  onChange={(e) => updateField('support_email', e.target.value)}
-                />
-              </Field>
-              <Field label="Hotline / Số điện thoại">
-                <input
-                  type="text"
-                  value={form.hotline ?? ''}
-                  placeholder="09xx xxx xxx"
-                  onChange={(e) => updateField('hotline', e.target.value)}
-                />
-              </Field>
-
-              <div className="form-field">
-                <div className="as-field-label-row">
-                  <span>Đường dẫn Zalo hỗ trợ</span>
-                  {zaloValid && (
-                    <a href={form.zalo_url} target="_blank" rel="noreferrer" className="as-test-link">
-                      Mở thử <ArrowUpRight size={12} />
-                    </a>
-                  )}
-                </div>
-                <input
-                  type="text"
-                  value={form.zalo_url ?? ''}
-                  placeholder="https://zalo.me/..."
-                  onChange={(e) => updateField('zalo_url', e.target.value)}
-                />
-              </div>
-
-              <div className="form-field">
-                <div className="as-field-label-row">
-                  <span>Đường dẫn Telegram hỗ trợ</span>
-                  {telegramValid && (
-                    <a href={form.telegram_url} target="_blank" rel="noreferrer" className="as-test-link">
-                      Mở thử <ArrowUpRight size={12} />
-                    </a>
-                  )}
-                </div>
-                <input
-                  type="text"
-                  value={form.telegram_url ?? ''}
-                  placeholder="https://t.me/..."
-                  onChange={(e) => updateField('telegram_url', e.target.value)}
-                />
-              </div>
-            </div>
-          </section>
-
-          {/* Card 3: Policies & Terms */}
-          <section className="admin-panel as-card">
-            <div className="as-card__head">
-              <span className="as-card__icon as-card__icon--emerald">
-                <ShieldCheck size={17} />
-              </span>
-              <div>
-                <h2>Chính sách bảo hành &amp; Điều khoản</h2>
-                <p>Nội dung cam kết bảo hành và quy định sử dụng hiển thị cho khách hàng.</p>
-              </div>
-            </div>
-
-            <div className="as-stack">
-              <div className="form-field">
-                <div className="as-field-label-row">
-                  <span>Chính sách bảo hành</span>
-                  <small>{String(form.warranty_policy ?? '').length} ký tự</small>
-                </div>
-                <textarea
-                  rows={4}
-                  maxLength={10000}
-                  value={form.warranty_policy ?? ''}
-                  placeholder="Mô tả chính sách bảo hành 1 đổi 1, thời gian xử lý..."
-                  onChange={(e) => updateField('warranty_policy', e.target.value)}
-                />
-              </div>
-
-              <div className="form-field">
-                <div className="as-field-label-row">
-                  <span>Điều khoản sử dụng</span>
-                  <small>{String(form.terms ?? '').length} ký tự</small>
-                </div>
-                <textarea
-                  rows={4}
-                  maxLength={10000}
-                  value={form.terms ?? ''}
-                  placeholder="Quy định sử dụng tài khoản, phạm vi hỗ trợ và hoàn tiền..."
-                  onChange={(e) => updateField('terms', e.target.value)}
-                />
-              </div>
-            </div>
-          </section>
-        </div>
-
-        {/* Sticky Live Preview Sidebar */}
-        <aside className="as-side">
-          <section className="admin-panel as-side-card">
-            <div className="as-meter">
-              <div className="as-meter__head">
-                <span>Mức độ hoàn thiện</span>
-                <strong>{filledCount}/{ALLOWED_KEYS.length} mục</strong>
-              </div>
-              <div className="as-meter__track">
-                <div className="as-meter__fill" style={{ width: `${completionPct}%` }} />
-              </div>
-            </div>
-
-            <div className="as-preview">
-              <span className="as-preview__eyebrow">Xem trước hiển thị</span>
-              <div className="as-preview__brand">
-                <img src="/assets/brand-icon.svg" alt="" />
-                <div>
-                  <strong>{form.site_name || 'Hải Premium'}</strong>
-                  <small>{form.slogan || 'Chưa nhập khẩu hiệu'}</small>
-                </div>
-              </div>
-
-              <ul className="as-preview__list">
-                <li>
-                  <Phone size={13} />
-                  <span>{form.hotline || 'Chưa cập nhật hotline'}</span>
-                </li>
-                <li>
-                  <Mail size={13} />
-                  <span>{form.support_email || 'Chưa cập nhật email'}</span>
-                </li>
-              </ul>
-
-              <div className="as-preview__channels">
-                <span className={zaloValid ? 'is-ready' : ''}>
-                  Zalo: {zaloValid ? 'Đã kết nối' : 'Chưa gắn link'}
-                </span>
-                <span className={telegramValid ? 'is-ready' : ''}>
-                  Telegram: {telegramValid ? 'Đã kết nối' : 'Chưa gắn link'}
-                </span>
-              </div>
-            </div>
-
-            <button
-              type="submit"
-              className="ao-foot-btn ao-foot-btn--primary as-side-save pressable"
-              disabled={saving || !isDirty}
-            >
-              <Save size={15} />
-              {saving ? 'Đang lưu cài đặt...' : isDirty ? 'Lưu tất cả thay đổi' : 'Chưa có thay đổi mới'}
-            </button>
-          </section>
-        </aside>
-      </div>
-    </form>
-  );
+  return <form className="as-workspace" onSubmit={save}><div className="as-topbar"><div className="as-topbar__status"><strong>{dirty.length?dirty.length+' mục chưa lưu':'Đã đồng bộ cấu hình'}</strong><small>Thay đổi áp dụng cho website sau khi lưu.</small></div><div className="as-topbar__actions"><button type="button" className="ao-foot-btn" disabled={!dirty.length||saving} onClick={()=>setForm(baseline)}>Hoàn tác</button><button className="ao-foot-btn ao-foot-btn--primary" disabled={!dirty.length||saving||Boolean(uploading)}>{saving?'Đang lưu...':'Lưu thay đổi'}</button></div></div>
+    <div className="as-config-layout"><nav className="as-config-nav" aria-label="Nhóm cấu hình">{schema.map(([id,label])=><button type="button" key={id} className={tab===id?'is-active':''} onClick={()=>setTab(id)}>{label}</button>)}</nav><section className="admin-panel as-card"><div className="as-card__head"><div><h2>{group[1]}</h2><p>Chỉnh sửa cấu hình và lưu khi hoàn tất.</p></div></div><div className="as-stack">{group[2].map(render)}</div>{tab==='seo'&&<div className="as-seo-preview"><strong>{form.seo_title||form.site_name+' - '+form.slogan}</strong><small>{form.canonical_url||'Địa chỉ website'}</small><p>{form.seo_description||form.site_description||form.slogan}</p></div>}{tab==='general'&&<div className="as-preview"><img width="48" src={form.site_logo?assetUrl(form.site_logo):'/assets/brand-icon.svg'} alt="Logo"/><strong>{form.site_name}</strong><small>{form.slogan}</small></div>}</section></div></form>;
 }

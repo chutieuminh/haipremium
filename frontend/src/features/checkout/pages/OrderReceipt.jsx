@@ -18,7 +18,7 @@ export default function OrderReceipt({ settings, navigate, displayedOrder, copie
     const stage = getTimelineStage(displayedOrder.orderStatus);
     const isCancelled = stage === -1;
     const isCompleted = stage === 4;
-    const zaloUrl = safeContact(settings.zalo_url, ZALO_CONTACT_URL);
+    const zaloUrl = settings.zalo_enabled==='false'?null:safeContact(settings.zalo_url, ZALO_CONTACT_URL);
 
     return (
       <div className="page page--muted co-page co-v2">
@@ -49,7 +49,7 @@ export default function OrderReceipt({ settings, navigate, displayedOrder, copie
           </ol>
         </div>
 
-        <section className="section co-section">
+        <section className="section co-section">{settings.order_success_message&&!isCompleted&&<p className="hp-config-text">{settings.order_success_message}</p>}
           <div className="container co-success-grid hp-depth-enter">
             {/* Left: 3D Digital Order Receipt Ticket */}
             <article
@@ -173,7 +173,7 @@ export default function OrderReceipt({ settings, navigate, displayedOrder, copie
                 </div>
               </div>
 
-              <div className="co-quick-contact">
+              {zaloUrl&&<div className="co-quick-contact">
                 <small>Muốn duyệt nhanh hơn? Gửi mã đơn trực tiếp qua Zalo:</small>
                 <a
                   className="co-zalo-card pressable"
@@ -195,7 +195,7 @@ export default function OrderReceipt({ settings, navigate, displayedOrder, copie
                     Mở Zalo <ArrowRight size={14} />
                   </span>
                 </a>
-              </div>
+              </div>}
             </article>
 
             {/* Right: 4-Stage Live Order Status Timeline */}

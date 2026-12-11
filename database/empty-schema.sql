@@ -101,6 +101,8 @@ CREATE TABLE IF NOT EXISTS `users` (
   `email` varchar(190) COLLATE utf8mb4_unicode_ci NOT NULL,
   `phone` varchar(30) COLLATE utf8mb4_unicode_ci DEFAULT NULL,
   `passwordHash` varchar(255) COLLATE utf8mb4_unicode_ci NOT NULL,
+  `googleSubject` varchar(255) COLLATE utf8mb4_bin DEFAULT NULL,
+  `adminPermissions` json DEFAULT NULL,
   `internalNote` text DEFAULT NULL,
   `avatar` varchar(255) COLLATE utf8mb4_unicode_ci DEFAULT NULL,
   `role` enum('customer', 'admin') COLLATE utf8mb4_unicode_ci NOT NULL DEFAULT 'customer',
@@ -109,6 +111,7 @@ CREATE TABLE IF NOT EXISTS `users` (
   `updatedAt` datetime NOT NULL,
   PRIMARY KEY (`id`),
   UNIQUE KEY `email` (`email`),
+  UNIQUE KEY `hp_users_google_subject` (`googleSubject`),
   KEY `users_role_status` (`role`, `status`)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
@@ -236,12 +239,16 @@ CREATE TABLE IF NOT EXISTS `support_requests` (
   `message` text COLLATE utf8mb4_unicode_ci NOT NULL,
   `status` enum('open','in_progress','resolved','closed') NOT NULL DEFAULT 'open',
   `adminReply` text COLLATE utf8mb4_unicode_ci,
+  `telegramPending` tinyint(1) NOT NULL DEFAULT 0,
+  `telegramNextAttemptAt` datetime DEFAULT NULL,
+  `telegramAttempts` int unsigned NOT NULL DEFAULT 0,
   `createdAt` datetime NOT NULL,
   `updatedAt` datetime NOT NULL,
   `userId` int unsigned NOT NULL,
   `orderId` int unsigned DEFAULT NULL,
   PRIMARY KEY (`id`),
   KEY `orderId` (`orderId`),
+  KEY `hp_support_telegram_due` (`telegramPending`, `telegramNextAttemptAt`),
   KEY `support_requests_user_id_status` (`userId`, `status`),
   CONSTRAINT `support_requests_ibfk_1` FOREIGN KEY (`userId`) REFERENCES `users` (`id`) ON DELETE RESTRICT ON UPDATE CASCADE,
   CONSTRAINT `support_requests_ibfk_2` FOREIGN KEY (`orderId`) REFERENCES `orders` (`id`) ON DELETE RESTRICT ON UPDATE CASCADE

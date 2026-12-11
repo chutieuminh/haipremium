@@ -1,6 +1,7 @@
 import fs from 'node:fs/promises';
 import { imageUpload, verifyImage } from "../../middleware.js";
 import { asyncHandler } from '../../common/http.js';
+import { requirePermission } from '../../common/permissions.js';
 
 import { sanitizeMultipartFields } from "../admin-shared.js";
 
@@ -21,13 +22,13 @@ const cleanupFailedUpload = (req, res, next) => {
 };
 
 export default function registerRoutes(router) {
-router.get('/categories', asyncHandler(getCategories));
+router.get('/categories', requirePermission('products', 'packages', 'orders'), asyncHandler(getCategories));
 
-router.get('/products', asyncHandler(getProducts));
+router.get('/products', requirePermission('products', 'packages', 'orders'), asyncHandler(getProducts));
 
-router.post('/products', imageUpload('products').single('logoFile'), cleanupFailedUpload, verifyImage, sanitizeMultipartFields, asyncHandler(postProducts));
+router.post('/products', requirePermission('products'), imageUpload('products').single('logoFile'), cleanupFailedUpload, verifyImage, sanitizeMultipartFields, asyncHandler(postProducts));
 
-router.put('/products/:id', imageUpload('products').single('logoFile'), cleanupFailedUpload, verifyImage, sanitizeMultipartFields, asyncHandler(putProductsById));
+router.put('/products/:id', requirePermission('products'), imageUpload('products').single('logoFile'), cleanupFailedUpload, verifyImage, sanitizeMultipartFields, asyncHandler(putProductsById));
 
-router.delete('/products/:id', asyncHandler(deleteProductsById));
+router.delete('/products/:id', requirePermission('products'), asyncHandler(deleteProductsById));
 }

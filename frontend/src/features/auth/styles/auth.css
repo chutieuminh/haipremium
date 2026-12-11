@@ -203,3 +203,11 @@
 .auth-agree {
   line-height: 1.5;
 }
+
+.auth-google { display: grid; gap: 10px; margin: 12px 0 4px; }
+.auth-google__divider { display: flex; align-items: center; gap: 12px; color: #64748b; font-size: 12px; }
+.auth-google__divider::before, .auth-google__divider::after { content: ''; flex: 1; height: 1px; background: #dce3eb; }
+.auth-google__button { display: flex; justify-content: center; min-height: 40px; }
+.auth-google__button.is-disabled { opacity: .6; pointer-events: none; }
+.auth-google form { display: grid; gap: 10px; }
+.auth-google p { margin: 0; font-size: 13px; overflow-wrap: anywhere; }

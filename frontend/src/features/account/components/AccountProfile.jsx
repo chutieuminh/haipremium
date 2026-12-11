@@ -1,9 +1,23 @@
+import { useState } from "react";
 import { Check, Eye, EyeOff, LockKeyhole, Mail, Phone, ShieldCheck, UserRound } from "lucide-react";
+import { GoogleVerifyButton, googleClientId } from "../../auth/components/GoogleLogin";
 
 export default function AccountProfile({
   profile, setProfile, user, saving, profileDirty, saveProfile, passwordForm,
   setPasswordForm, showPwd, setShowPwd, changePassword, profileCompletion,
 }) {
+  const canVerifyWithGoogle = Boolean(user?.googleLinked && googleClientId);
+  const [pwdMode, setPwdMode] = useState("password");
+  const usingGoogleMode = canVerifyWithGoogle && pwdMode === "google";
+
+  const switchPwdMode = (nextMode) => {
+    setPwdMode(nextMode);
+    setPasswordForm((prev) => ({
+      ...prev,
+      currentPassword: "",
+      googleCredential: "",
+    }));
+  };
   return (
     <section className="acc-profile-split hp-depth-enter">
       <div className="acc-card-clean">
@@ -102,55 +116,107 @@ export default function AccountProfile({
 
         <div className="acc-inline-security">
           <span>
-            <ShieldCheck size={15} /> Phiên đăng nhập được mã hóa an
-            toàn.
+            <ShieldCheck size={15} /> Phiên đăng nhập được mã hóa an toàn.
           </span>
+          {user?.googleLinked && (
+            <span className="acc-google-pill">
+              <Check size={13} /> Đã liên kết Google
+            </span>
+          )}
         </div>
       </div>
 
       <div className="acc-card-clean">
         <div className="acc-card-clean__head">
           <div>
-            <h2>Đổi mật khẩu</h2>
+            <h2>{usingGoogleMode ? "Đặt mật khẩu qua Google" : "Đổi mật khẩu"}</h2>
             <p className="acc-card-clean__sub">
-              Tối thiểu 8 ký tự. Sau khi đổi, hệ thống sẽ yêu cầu đăng
-              nhập lại.
+              {usingGoogleMode
+                ? "Xác thực lại tài khoản Google để đặt hoặc đổi mật khẩu mới (phù hợp khi bạn đăng ký bằng Google)."
+                : "Tối thiểu 8 ký tự. Sau khi đổi, hệ thống sẽ yêu cầu đăng nhập lại."}
             </p>
           </div>
         </div>
 
+        {canVerifyWithGoogle && (
+          <div className="acc-pwd-modes" role="tablist" aria-label="Phương thức xác thực đổi mật khẩu">
+            <button
+              type="button"
+              role="tab"
+              aria-selected={!usingGoogleMode}
+              className={!usingGoogleMode ? "is-active" : ""}
+              onClick={() => switchPwdMode("password")}
+            >
+              Mật khẩu hiện tại
+            </button>
+            <button
+              type="button"
+              role="tab"
+              aria-selected={usingGoogleMode}
+              className={usingGoogleMode ? "is-active" : ""}
+              onClick={() => switchPwdMode("google")}
+            >
+              Xác thực Google
+            </button>
+          </div>
+        )}
+
         <form className="acc-form" onSubmit={changePassword}>
-          <label className="form-field">
-            <span>Mật khẩu hiện tại</span>
-            <div className="input-with-icon">
-              <LockKeyhole size={16} />
-              <input
-                type={showPwd.current ? "text" : "password"}
-                required
-                value={passwordForm.currentPassword}
-                onChange={(event) =>
-                  setPasswordForm({
-                    ...passwordForm,
-                    currentPassword: event.target.value,
-                  })
-                }
-                placeholder="Nhập mật khẩu hiện tại"
-              />
-              <button
-                type="button"
-                onClick={() =>
-                  setShowPwd((p) => ({ ...p, current: !p.current }))
-                }
-                aria-label="Hiện/ẩn mật khẩu"
-              >
-                {showPwd.current ? (
-                  <EyeOff size={16} />
-                ) : (
-                  <Eye size={16} />
-                )}
-              </button>
+          {usingGoogleMode ? (
+            <div className="form-field">
+              <span>Bước 1 · Xác thực tài khoản Google ({user?.email})</span>
+              {passwordForm.googleCredential ? (
+                <div className="acc-google-verified">
+                  <span><Check size={14} /> Đã xác thực Google thành công</span>
+                  <button
+                    type="button"
+                    onClick={() => setPasswordForm((prev) => ({ ...prev, googleCredential: "" }))}
+                  >
+                    Xác thực lại
+                  </button>
+                </div>
+              ) : (
+                <GoogleVerifyButton
+                  disabled={saving}
+                  onCredential={(credential) =>
+                    setPasswordForm((prev) => ({ ...prev, googleCredential: credential }))
+                  }
+                />
+              )}
             </div>
-          </label>
+          ) : (
+            <label className="form-field">
+              <span>Mật khẩu hiện tại</span>
+              <div className="input-with-icon">
+                <LockKeyhole size={16} />
+                <input
+                  type={showPwd.current ? "text" : "password"}
+                  required
+                  value={passwordForm.currentPassword}
+                  onChange={(event) =>
+                    setPasswordForm({
+                      ...passwordForm,
+                      currentPassword: event.target.value,
+                    })
+                  }
+                  placeholder="Nhập mật khẩu hiện tại"
+                />
+                <button
+                  type="button"
+                  onClick={() =>
+                    setShowPwd((p) => ({ ...p, current: !p.current }))
+                  }
+                  aria-label="Hiện/ẩn mật khẩu"
+                >
+                  {showPwd.current ? (
+                    <EyeOff size={16} />
+                  ) : (
+                    <Eye size={16} />
+                  )}
+                </button>
+              </div>
+            </label>
+          )}
 
           <label className="form-field">
             <span>Mật khẩu mới</span>
@@ -225,9 +291,9 @@ export default function AccountProfile({
             <button
               type="submit"
               className="button button--primary co-submit-btn pressable"
-              disabled={saving}
+              disabled={saving || (usingGoogleMode && !passwordForm.googleCredential)}
             >
-              {saving ? "Đang cập nhật..." : "Cập nhật mật khẩu"}
+              {saving ? "Đang cập nhật..." : usingGoogleMode ? "Đặt mật khẩu mới" : "Cập nhật mật khẩu"}
             </button>
           </div>
         </form>

@@ -181,6 +181,7 @@ export function useCheckout() {
 
   const submit = async (event) => {
     event.preventDefault();
+    if(settings.orders_enabled==='false'){notify('Cửa hàng đang tạm dừng nhận đơn mới.','error');return;}
     if (
       submitLock.current ||
       submitting ||

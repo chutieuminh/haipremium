@@ -1,6 +1,6 @@
 import { useRef } from 'react';
 import { createPortal } from 'react-dom';
-import { Eye, EyeOff, FileText, Pencil, Tag, Trash2, X } from 'lucide-react';
+import { X } from 'lucide-react';
 import { assetUrl } from "../../../services/api/client";
 import { formatCurrency } from "../../catalog/productData";
 import { warrantyLabel } from '../../catalog/packageDisplay';
@@ -56,7 +56,7 @@ export default function PackageDetailModal({ item, onClose, onEdit, onToggle, on
         <div className="ao-detail-body">
           <div className="ao-detail-card">
             <div className="ao-detail-card__head">
-              <Tag size={15} />
+
               <h3>Thông tin &amp; giá bán</h3>
             </div>
             <dl className="ao-detail-meta">
@@ -94,7 +94,7 @@ export default function PackageDetailModal({ item, onClose, onEdit, onToggle, on
 
           <div className="ao-detail-card">
             <div className="ao-detail-card__head">
-              <FileText size={15} />
+
               <h3>Mô tả &amp; thành phần combo</h3>
             </div>
 
@@ -133,15 +133,15 @@ export default function PackageDetailModal({ item, onClose, onEdit, onToggle, on
         <div className="ao-detail-footer">
           <div className="ao-detail-footer__left">
               <button type="button" className="ao-foot-btn ao-foot-btn--danger pressable" onClick={() => onDelete(item)}>
-                <Trash2 size={14} /> Xóa gói sản phẩm
+                 Xóa gói sản phẩm
               </button>
           </div>
           <div className="ao-detail-footer__right">
               <button type="button" className="ao-foot-btn ao-foot-btn--ghost pressable" onClick={() => onToggle(item)}>
-                {isActive ? <EyeOff size={14} /> : <Eye size={14} />} {isActive?'Ẩn gói':'Bật lại gói'}
+                 {isActive?'Ẩn gói':'Bật lại gói'}
               </button>
             <button type="button" className="ao-foot-btn ao-foot-btn--primary pressable" onClick={() => onEdit(item)}>
-              <Pencil size={14} /> Chỉnh sửa
+               Chỉnh sửa
             </button>
           </div>
         </div>

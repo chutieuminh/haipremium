@@ -1,15 +1,6 @@
 import { ServerPagination } from '../shared/ServerPagination.jsx';
 import { useEffect, useMemo, useState } from 'react';
-import {
-  Archive,
-  CheckCircle2,
-  Clock3,
-  Image,
-  MessageSquareReply,
-  MessageSquareText,
-  ShoppingBag,
-  UserRound,
-} from 'lucide-react';
+
 
 import { api } from "../../../services/api/client";
 import { extractApiError } from "../../auth/authValidation";
@@ -119,33 +110,25 @@ export function SupportAdmin({ serverMeta,serverLoading,setServerPage,setServerQ
 
   const kpiCards = [
     {
-      key: 'all',
-      icon: MessageSquareText,
-      tone: 'brand',
+      key: 'all',      tone: 'brand',
       label: 'Tổng yêu cầu',
       value: counts.all,
       sub: `${counts.withImages} phiếu có ảnh đính kèm`,
     },
     {
-      key: 'open',
-      icon: Clock3,
-      tone: 'amber',
+      key: 'open',      tone: 'amber',
       label: 'Chờ xử lý',
       value: counts.open,
       sub: counts.open > 0 ? 'Cần phản hồi cho khách' : 'Đã phản hồi hết',
     },
     {
-      key: 'resolved',
-      icon: CheckCircle2,
-      tone: 'emerald',
+      key: 'resolved',      tone: 'emerald',
       label: 'Đã giải quyết',
       value: counts.resolved,
       sub: 'Đã gửi phản hồi hoàn tất',
     },
     {
-      key: 'closed',
-      icon: Archive,
-      tone: 'sky',
+      key: 'closed',      tone: 'sky',
       label: 'Đã đóng',
       value: counts.closed,
       sub: 'Phiếu đã kết thúc',
@@ -165,9 +148,7 @@ export function SupportAdmin({ serverMeta,serverLoading,setServerPage,setServerQ
     <>
       <div className="ap-workspace">
         <div className="ao-kpi-grid">
-          {kpiCards.map((card) => {
-            const Icon = card.icon;
-            const isSelected = filter === card.key;
+          {kpiCards.map((card) => {            const isSelected = filter === card.key;
             return (
               <article
                 key={card.key}
@@ -183,7 +164,7 @@ export function SupportAdmin({ serverMeta,serverLoading,setServerPage,setServerQ
                 }}
                 {...kpiTilt}
               >
-                <span className="ao-kpi-card__icon"><Icon size={20} /></span>
+
                 <div className="ao-kpi-card__body">
                   <small>{card.label}</small>
                   <strong>{card.value}</strong>
@@ -239,7 +220,7 @@ export function SupportAdmin({ serverMeta,serverLoading,setServerPage,setServerQ
 
           {pageRows.length === 0 ? (
             <div className="admin-empty-box">
-              <CheckCircle2 size={26} />
+
               <strong>Không có yêu cầu nào trong mục này</strong>
               <span>Các phiếu hỗ trợ mới từ khách hàng sẽ xuất hiện tại đây.</span>
             </div>
@@ -279,7 +260,7 @@ export function SupportAdmin({ serverMeta,serverLoading,setServerPage,setServerQ
                           <strong title={item.subject}>{item.subject}</strong>
                           {attachmentCount > 0 && (
                             <span className="asr-img-badge">
-                              <Image size={11} /> {attachmentCount} ảnh
+                               {attachmentCount} ảnh
                             </span>
                           )}
                         </div>
@@ -288,11 +269,11 @@ export function SupportAdmin({ serverMeta,serverLoading,setServerPage,setServerQ
 
                       <div className="ap-cell-price">
                         <div className="au-inline-meta au-inline-meta--strong">
-                          <UserRound size={12} /> <span>{item.user?.fullName || 'Khách hàng'}</span>
+                           <span>{item.user?.fullName || 'Khách hàng'}</span>
                           {item.user?.email && <small>· {item.user.email}</small>}
                         </div>
                         <small className="au-inline-meta">
-                          <ShoppingBag size={11} />
+
                           <span>
                             {item.order?.orderCode || 'Không gắn đơn'} · {timeParts.date} {timeParts.time}
                           </span>
@@ -311,7 +292,7 @@ export function SupportAdmin({ serverMeta,serverLoading,setServerPage,setServerQ
                           className={`ao-quick-btn ${isOpen ? 'ao-quick-btn--confirm' : 'ao-quick-btn--view'} pressable`}
                           onClick={() => openTicket(item)}
                         >
-                          <MessageSquareReply size={13} />
+
                           {isOpen ? 'Phản hồi' : 'Cập nhật'}
                         </button>
                       </div>

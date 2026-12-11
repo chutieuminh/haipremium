@@ -1,7 +1,7 @@
 import { ServerPagination } from '../shared/ServerPagination.jsx';
 import { useEffect, useMemo, useState } from 'react';
 
-import { Check, CheckCircle2, Copy, Eye, EyeOff, Info, Percent, Plus, Ticket } from 'lucide-react';
+import { Check, Copy } from 'lucide-react';
 import { api } from "../../../services/api/client";
 import { formatCurrency } from "../../catalog/productData";
 import { extractApiError } from "../../auth/authValidation";
@@ -153,33 +153,25 @@ export function CouponsAdmin({ serverMeta,serverLoading,setServerPage,setServerQ
 
   const kpiCards = [
     {
-      key: 'all',
-      icon: Ticket,
-      tone: 'brand',
+      key: 'all',      tone: 'brand',
       label: 'Tổng mã giảm giá',
       value: stats.total,
       sub: 'Tất cả voucher trong hệ thống',
     },
     {
-      key: 'active',
-      icon: CheckCircle2,
-      tone: 'emerald',
+      key: 'active',      tone: 'emerald',
       label: 'Đang hoạt động',
       value: stats.active,
       sub: 'Khách hàng có thể áp dụng',
     },
     {
-      key: 'inactive',
-      icon: EyeOff,
-      tone: 'amber',
+      key: 'inactive',      tone: 'amber',
       label: 'Đã tắt / Hết hạn',
       value: stats.inactive,
       sub: stats.inactive > 0 ? 'Không áp dụng thanh toán' : 'Tất cả đang khả dụng',
     },
     {
-      key: 'percentage',
-      icon: Percent,
-      tone: 'sky',
+      key: 'percentage',      tone: 'sky',
       label: 'Mã giảm theo %',
       value: stats.percentage,
       sub: `${stats.fixed} mã giảm số tiền cố định`,
@@ -197,9 +189,7 @@ export function CouponsAdmin({ serverMeta,serverLoading,setServerPage,setServerQ
     <>
       <div className="ap-workspace">
         <div className="ao-kpi-grid">
-          {kpiCards.map((card) => {
-            const Icon = card.icon;
-            const selected = statusFilter === card.key;
+          {kpiCards.map((card) => {            const selected = statusFilter === card.key;
             return (
               <article
                 key={card.key}
@@ -215,7 +205,7 @@ export function CouponsAdmin({ serverMeta,serverLoading,setServerPage,setServerQ
                 }}
                 {...kpiTilt}
               >
-                <span className="ao-kpi-card__icon"><Icon size={20} /></span>
+
                 <div className="ao-kpi-card__body">
                   <small>{card.label}</small>
                   <strong>{card.value}</strong>
@@ -233,7 +223,7 @@ export function CouponsAdmin({ serverMeta,serverLoading,setServerPage,setServerQ
               <p>Nhấn vào bất kỳ mã nào để xem chi tiết điều kiện, sao chép mã hoặc bật/tắt nhanh.</p>
             </div>
             <button className="button button--primary pressable" type="button" onClick={create}>
-              <Plus size={16} /> Tạo mã mới
+               Tạo mã mới
             </button>
           </div>
 
@@ -275,7 +265,7 @@ export function CouponsAdmin({ serverMeta,serverLoading,setServerPage,setServerQ
 
           {pageRows.length === 0 ? (
             <div className="admin-empty-box">
-              <Ticket size={26} />
+
               <strong>Không có mã giảm giá phù hợp</strong>
               <span>Thử đổi bộ lọc hoặc tạo mã khuyến mãi mới.</span>
             </div>
@@ -356,13 +346,13 @@ export function CouponsAdmin({ serverMeta,serverLoading,setServerPage,setServerQ
                           disabled={isBusy}
                           onClick={() => toggle(item)}
                         >
-                          {item.isActive ? <EyeOff size={13} /> : <Eye size={13} />}
+
                           {item.isActive ? 'Tắt' : 'Bật'}
                         </button>
 
                         <AdminActionMenu
                           items={[
-                            { label: 'Xem thông tin', icon: Info, onClick: () => view(item) },
+                            { label: 'Xem thông tin',  onClick: () => view(item) },
                             { label: 'Sửa', onClick: () => edit(item) },
                             { label: item.isActive ? 'Tắt mã' : 'Bật mã', onClick: () => toggle(item) },
                           ]}

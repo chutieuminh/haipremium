@@ -1,14 +1,5 @@
 import { useMemo, useState } from 'react';
-import {
-  ArrowRight,
-  BarChart3,
-  Clock3,
-  MessageSquareText,
-  Package,
-  ShoppingBag,
-  TrendingUp,
-  UsersRound,
-} from 'lucide-react';
+
 
 import { assetUrl } from "../../../services/api/client";
 import { formatCurrency } from "../../catalog/productData";
@@ -34,7 +25,7 @@ function buildRevenueSeries(rawRows = [], days = 7) {
   return list;
 }
 
-export function Dashboard({ data, onOpen }) {
+export function Dashboard({ data, onOpen, canViewFinance = false }) {
   const [rangeDays, setRangeDays] = useState(7);
   const [selectedDayKey, setSelectedDayKey] = useState(null);
 
@@ -64,33 +55,25 @@ export function Dashboard({ data, onOpen }) {
       label: 'Doanh thu tháng',
       value: statsAvailable ? formatCurrency(stats.monthRevenue) : "—",
       sub: statsAvailable ? `Hôm nay: ${formatCurrency(stats.todayRevenue)}` : "Chưa tải được",
-      tone: 'emerald',
-      icon: BarChart3,
-      target: 'Đơn hàng',
+      tone: 'emerald',      target: 'Đơn hàng',
     },
     {
       label: 'Tổng đơn hàng',
       value: statsAvailable ? stats.totalOrders : "—",
       sub: statsAvailable ? `+${stats.todayOrders || 0} đơn hôm nay` : "Chưa tải được",
-      tone: 'brand',
-      icon: ShoppingBag,
-      target: 'Đơn hàng',
+      tone: 'brand',      target: 'Đơn hàng',
     },
     {
       label: 'Đơn cần xử lý',
       value: statsAvailable ? stats.pendingOrders : "—",
       sub: !statsAvailable ? 'Chưa tải được' : (stats.pendingOrders || 0) > 0 ? 'Chờ xác nhận & bàn giao' : 'Đã xử lý hết',
-      tone: (stats.pendingOrders || 0) > 0 ? 'amber' : 'emerald',
-      icon: Clock3,
-      target: 'Đơn hàng',
+      tone: (stats.pendingOrders || 0) > 0 ? 'amber' : 'emerald',      target: 'Đơn hàng',
     },
     {
       label: 'Khách hàng',
       value: statsAvailable ? stats.customers : "—",
       sub: statsAvailable ? `+${stats.newCustomers || 0} đăng ký hôm nay` : "Chưa tải được",
-      tone: 'slate',
-      icon: UsersRound,
-      target: 'Khách hàng',
+      tone: 'slate',      target: 'Khách hàng',
     },
   ];
 
@@ -106,13 +89,10 @@ export function Dashboard({ data, onOpen }) {
         </div>
         <div className="ad-quick-bar__links">
           <button type="button" onClick={() => onOpen('Đơn hàng')}>
-            <ShoppingBag size={14} /> Đơn hàng
+             Đơn hàng
           </button>
           <button type="button" onClick={() => onOpen('Sản phẩm')}>
-            <Package size={14} /> Sản phẩm
-          </button>
-          <button type="button" onClick={() => onOpen('Hỗ trợ & bảo hành')}>
-            <MessageSquareText size={14} /> Hỗ trợ
+             Sản phẩm
           </button>
         </div>
       </div>
@@ -137,9 +117,7 @@ export function Dashboard({ data, onOpen }) {
 
       {/* Tier 1: 4 Unified Calm KPI Cards */}
       <div className="ad-kpi-grid">
-        {kpiCards.map((card) => {
-          const Icon = card.icon;
-          return (
+        {kpiCards.map((card) => {          return (
             <article
               key={card.label}
               className={`ad-kpi-card ad-kpi-card--${card.tone}`}
@@ -155,9 +133,7 @@ export function Dashboard({ data, onOpen }) {
             >
               <div className="ad-kpi-card__top">
                 <span>{card.label}</span>
-                <i className="ad-kpi-card__icon" aria-hidden="true">
-                  <Icon size={17} />
-                </i>
+
               </div>
               <strong>{card.value}</strong>
               <small>{card.sub}</small>
@@ -173,18 +149,17 @@ export function Dashboard({ data, onOpen }) {
             ['Dịch vụ còn hạn', data.operations.services.active + data.operations.services.expiring, 'Dịch vụ & gia hạn'],
             ['Sắp hết hạn', data.operations.services.expiring, 'Dịch vụ & gia hạn'],
             ['Đơn gia hạn chờ', data.operations.renewals, 'Đơn hàng'],
-            ['Hỗ trợ chờ', data.operations.support, 'Hỗ trợ & bảo hành'],
           ].map(([label, count, target]) => (
             <button type="button" key={label} onClick={() => onOpen(target)}>
               {label}
               <strong>{count}</strong>
             </button>
           ))}
-          <button type="button" onClick={() => onOpen('Báo cáo')}>
+          {canViewFinance && <button type="button" onClick={() => onOpen('Báo cáo')}>
             Lợi nhuận tháng đã xác định
             <strong>{data.finance ? formatCurrency(data.finance.knownProfit) : '—'}</strong>
             <small>{data.finance ? `${data.finance.missing} đơn chưa có giá vốn` : 'Chưa tải được'}</small>
-          </button>
+          </button>}
         </div>
       )}
 
@@ -259,7 +234,7 @@ export function Dashboard({ data, onOpen }) {
           <div className="ad-completion-card">
             <div className="ad-completion-card__head">
               <div>
-                <span><TrendingUp size={14} /> Tiến độ hoàn thành đơn</span>
+                <span> Tiến độ hoàn thành đơn</span>
                 <small>
                   {statsAvailable ? `${stats.completedOrders || 0}/${stats.totalOrders || 0} đơn đã hoàn tất` : "Chưa tải được"}
                 </small>
@@ -275,7 +250,7 @@ export function Dashboard({ data, onOpen }) {
             <div className="ad-top-products__head">
               <h3>Sản phẩm bán chạy</h3>
               <button type="button" onClick={() => onOpen('Sản phẩm')}>
-                Tất cả <ArrowRight size={13} />
+                Tất cả
               </button>
             </div>
 
@@ -315,7 +290,7 @@ export function Dashboard({ data, onOpen }) {
             <p>Hiển thị {recentOrders.length} giao dịch gần đây nhất.</p>
           </div>
           <button type="button" className="ad-link-btn" onClick={() => onOpen('Đơn hàng')}>
-            Quản lý đơn hàng <ArrowRight size={14} />
+            Quản lý đơn hàng
           </button>
         </div>
 

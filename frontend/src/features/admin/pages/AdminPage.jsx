@@ -2,25 +2,7 @@ import { Fragment, useEffect, useRef, useState } from "react";
 import '../../../styles/legacy/admin-3d.css';
 import '../../../styles/themes/admin-shopify-slate.css';
 import { Link } from "react-router-dom";
-import {
-  AlertCircle, Bell, Layers, ChartNoAxesCombined,
-  ArrowUpRight,
-  ChevronRight,
-  CreditCard,
-  Globe,
-  LayoutDashboard,
-  LogOut,
-  Menu,
-  MessageSquareText,
-  Package,
-  RefreshCcw,
-  Settings,
-  Shield,
-  ShoppingBag,
-  Tags,
-  UsersRound,
-  X,
-} from "lucide-react";
+import { Activity, DatabaseBackup, Plug, AlertCircle, Bell, Layers, ChartNoAxesCombined, ChevronRight, ClipboardList, CreditCard, Globe, LayoutDashboard, LogOut, Menu, MonitorSmartphone, Package, Power, Settings, ShieldCheck, ShoppingBag, Store, Tags, UsersRound, X } from 'lucide-react';
 import Brand from "../../../shared/components/Brand";
 
 import { Dashboard } from "../dashboard/Dashboard";
@@ -29,39 +11,88 @@ import { ProductsAdminCrud } from "../products/Products";
 import { PackagesAdminCrud } from "../packages/Packages";
 import { UsersAdminCrud } from "../users/Users";
 import { CouponsAdmin } from "../coupons/Coupons";
-import { SupportAdmin } from "../support/Support";
 import { SettingsWorkspace } from "../operations/SettingsWorkspace";
+import { SettingsAdmin } from "../settings/Settings";
+import { SystemTools } from "../operations/SystemTools";
+import { AdminsAdmin } from "../operations/Admins";
+import { AuditLogPanel } from "../operations/AuditLogPanel";
 import { ServicesAdmin } from "../operations/Services";
 import { FinanceAdmin } from "../operations/Finance";
+import { canAccessAdminTab, hasAdminPermission, isSuperAdminUser } from "../shared/permissions";
 import "../operations/operations.css";
 
-const adminNavGroups = [
+const opsNavGroups = [
   {
     group: "TỔNG QUAN",
-    items: [[LayoutDashboard, "Tổng quan"]],
+    items: [
+      [LayoutDashboard, "Tổng quan"],
+      [ChartNoAxesCombined, "Báo cáo"],
+    ],
   },
   {
-    group: "KINH DOANH",
+    group: "VẬN HÀNH",
     items: [
       [ShoppingBag, "Đơn hàng"],
       [Layers, "Dịch vụ & gia hạn"],
-      [ChartNoAxesCombined, "Báo cáo"],
+    ],
+  },
+  {
+    group: "SẢN PHẨM & ƯU ĐÃI",
+    items: [
       [Package, "Sản phẩm"],
       [Tags, "Gói sản phẩm"],
       [CreditCard, "Mã giảm giá"],
     ],
   },
   {
-    group: "KHÁCH HÀNG & HỆ THỐNG",
+    group: "KHÁCH HÀNG",
     items: [
       [UsersRound, "Khách hàng"],
-      [MessageSquareText, "Hỗ trợ & bảo hành"],
-      [Settings, "Cài đặt"],
     ],
+  },
+  {
+    group: "CẤU HÌNH CỬA HÀNG",
+    items: [[Settings, "Cấu hình website"]],
   },
 ];
 
+const systemNavGroups = [
+  {
+    group: "ĐẶC QUYỀN SUPER ADMIN",
+    items: [
+      [ShieldCheck, "Phân quyền"],
+      [MonitorSmartphone, "Phiên đăng nhập"],
+      [ClipboardList, "Nhật ký hoạt động"],
+    ],
+  },
+  {
+    group: "QUẢN LÝ HỆ THỐNG",
+    items: [[Activity, "Tình trạng hệ thống"], [DatabaseBackup, "Sao lưu dữ liệu"], [Plug, "Tích hợp"], [Power, "Công tắc khẩn cấp"]],
+  },
+  {
+    group: "TÀI KHOẢN QUẢN TRỊ",
+    items: [[ShieldCheck, "Bảo mật"]],
+  },
+];
+
+const subAdminNavGroups = [
+  ...opsNavGroups,
+  { group: "TÀI KHOẢN QUẢN TRỊ", items: [[ShieldCheck, "Bảo mật"]] },
+];
+
+const SYSTEM_TABS = new Set([
+  "Tình trạng hệ thống", "Sao lưu dữ liệu", "Tích hợp",
+  "Phân quyền",
+  "Phiên đăng nhập",
+  "Công tắc khẩn cấp",
+  "Nhật ký hoạt động",
+  "Bảo mật",
+]);
+
 const sectionMeta = {
+  "Tình trạng hệ thống": "Kiểm tra hoạt động của backend, MySQL và lưu trữ.",
+  "Sao lưu dữ liệu": "Tạo và quản lý bản sao lưu cơ sở dữ liệu được mã hóa.",
+  "Tích hợp": "Kiểm tra cấu hình và kết nối các dịch vụ bên ngoài.",
   "Dịch vụ & gia hạn":"Theo dõi thời hạn, gia hạn và bảo hành theo từng khách hàng.",
   "Báo cáo":"Doanh thu, giá vốn, chi phí và lợi nhuận theo khoảng ngày.",
   "Tổng quan":
@@ -75,10 +106,17 @@ const sectionMeta = {
     "Tạo và kiểm soát điều kiện áp dụng, lượt dùng và thời hạn voucher.",
   "Khách hàng":
     "Quản lý tài khoản khách hàng, thông tin liên hệ và trạng thái hoạt động.",
-  "Hỗ trợ & bảo hành":
-    "Tiếp nhận phiếu bảo hành, xem ảnh đính kèm và gửi phản hồi cho khách.",
-  "Cài đặt":
+  "Cấu hình website":
     "Thiết lập thông tin thương hiệu, kênh liên hệ nhanh và chính sách cửa hàng.",
+  "Bảo mật": "Quản lý mật khẩu và các phiên đăng nhập của tài khoản quản trị.",
+  "Phân quyền":
+    "Tạo mới, nâng cấp khách và phân quyền chi tiết 11 phân mục cho từng Admin phụ.",
+  "Phiên đăng nhập":
+    "Theo dõi thiết bị đang đăng nhập và thu hồi khẩn cấp phiên của Admin phụ.",
+  "Công tắc khẩn cấp":
+    "Kích hoạt chế độ bảo trì cửa hàng hoặc tạm khóa đăng ký tài khoản mới khi có sự cố.",
+  "Nhật ký hoạt động":
+    "Theo dõi chi tiết Admin nào đã thực hiện thao tác gì, vào lúc nào và dữ liệu nào đã thay đổi.",
 };
 
 const paginatedTabs = new Set([
@@ -88,17 +126,13 @@ const paginatedTabs = new Set([
   "Khách hàng",
   "Gói sản phẩm",
   "Mã giảm giá",
-  "Hỗ trợ & bảo hành",
 ]);
 
 const mobileQuickTabs = [
   { key: "Tổng quan", shortLabel: "Tổng quan", Icon: LayoutDashboard },
   { key: "Đơn hàng", shortLabel: "Đơn hàng", Icon: ShoppingBag },
   { key: "Sản phẩm", shortLabel: "Sản phẩm", Icon: Package },
-  { key: "Hỗ trợ & bảo hành", shortLabel: "Hỗ trợ", Icon: MessageSquareText },
 ];
-
-const mobileQuickKeys = new Set(mobileQuickTabs.map((item) => item.key));
 
 import { useAdminPage } from './useAdminPage.js';
 export default function AdminPage() {
@@ -125,7 +159,46 @@ export default function AdminPage() {
     };
   }, [alertsOpen]);
 
-  const alertRows = alerts ? [["Đơn chờ xác nhận", alerts.pending, "Đơn hàng"], ["Đơn chờ bàn giao", alerts.processing, "Đơn hàng"], ["Sắp hết hạn", alerts.services.expiring, "Dịch vụ & gia hạn"], ["Chờ gia hạn", alerts.renewals, "Dịch vụ & gia hạn"], ["Hỗ trợ chờ xử lý", alerts.support, "Hỗ trợ & bảo hành"], ["Telegram chờ gửi lại", alerts.telegram, "Đơn hàng"]] : [];
+  const isSuper = isSuperAdminUser(user);
+  const [sidebarMode, setSidebarMode] = useState(() => (SYSTEM_TABS.has(active) ? "system" : "ops"));
+
+  useEffect(() => {
+    if (!isSuper) return;
+    setSidebarMode(SYSTEM_TABS.has(active) ? "system" : "ops");
+  }, [active, isSuper]);
+
+  const handleModeSwitch = (nextMode) => {
+    setSidebarMode(nextMode);
+    if (window.innerWidth <= 960) return;
+    if (nextMode === "system" && !SYSTEM_TABS.has(active)) {
+      choose("Phân quyền");
+    } else if (nextMode === "ops" && SYSTEM_TABS.has(active)) {
+      choose("Tổng quan");
+    }
+  };
+
+  const activeSourceGroups = isSuper
+    ? (sidebarMode === "system" ? systemNavGroups : opsNavGroups)
+    : subAdminNavGroups;
+
+  const visibleNavGroups = activeSourceGroups
+    .map((section) => ({
+      ...section,
+      items: section.items.filter(([, label]) => canAccessAdminTab(user, label)),
+    }))
+    .filter((section) => section.items.length > 0);
+  const visibleMobileQuickTabs = mobileQuickTabs.filter((item) => canAccessAdminTab(user, item.key));
+  const visibleMobileQuickKeys = new Set(visibleMobileQuickTabs.map((item) => item.key));
+  const alertRows = alerts
+    ? [
+      hasAdminPermission(user, "orders") && ["Đơn chờ xác nhận", alerts.pending, "Đơn hàng"],
+      hasAdminPermission(user, "orders") && ["Đơn chờ bàn giao", alerts.processing, "Đơn hàng"],
+      hasAdminPermission(user, "services") && ["Sắp hết hạn", alerts.services.expiring, "Dịch vụ & gia hạn"],
+      hasAdminPermission(user, "services") && ["Chờ gia hạn", alerts.renewals, "Dịch vụ & gia hạn"],
+      hasAdminPermission(user, "orders") && ["Telegram chờ gửi lại", alerts.telegram, "Đơn hàng"],
+    ].filter(Boolean)
+    : [];
+  const roleLabel = isSuperAdminUser(user) ? "Super Admin" : "Admin phụ";
   return (
     <div
       className={`admin-shell admin-console ${sidebarCollapsed ? "is-collapsed" : ""}`}
@@ -133,7 +206,7 @@ export default function AdminPage() {
       <aside className={`admin-sidebar ${sidebarOpen ? "is-open" : ""}`}>
         <div className="admin-sidebar__brand">
           <Brand compact />
-          <span className="admin-console-badge">ADMIN</span>
+          <span className="admin-console-badge">{isSuper ? "SUPER" : "ADMIN"}</span>
           <button
             type="button"
             className="admin-sidebar__close"
@@ -144,8 +217,35 @@ export default function AdminPage() {
           </button>
         </div>
 
-        <nav ref={navRef} className={pill.ready ? "has-pill" : ""}>
-          {pill.ready && (
+        {isSuper && (
+          <div className="admin-mode-switcher" role="tablist" aria-label="Chế độ thanh điều hướng">
+            <button
+              type="button"
+              role="tab"
+              aria-selected={sidebarMode === "ops"}
+              title="Chế độ Vận hành cửa hàng"
+              className={sidebarMode === "ops" ? "is-active" : ""}
+              onClick={() => handleModeSwitch("ops")}
+            >
+              <Store size={14} />
+              <span>Vận hành</span>
+            </button>
+            <button
+              type="button"
+              role="tab"
+              aria-selected={sidebarMode === "system"}
+              title="Chế độ Hệ thống Super Admin"
+              className={sidebarMode === "system" ? "is-active is-system" : ""}
+              onClick={() => handleModeSwitch("system")}
+            >
+              <ShieldCheck size={14} />
+              <span>Hệ thống</span>
+            </button>
+          </div>
+        )}
+
+        <nav ref={navRef} className={pill.ready && (!isSuper || (sidebarMode === "system") === SYSTEM_TABS.has(active)) ? "has-pill" : ""}>
+          {pill.ready && (!isSuper || (sidebarMode === "system") === SYSTEM_TABS.has(active)) && (
             <span
               className="admin-nav-pill"
               aria-hidden="true"
@@ -155,7 +255,7 @@ export default function AdminPage() {
               }}
             />
           )}
-          {adminNavGroups.map((section) => (
+          {visibleNavGroups.map((section) => (
             <Fragment key={section.group}>
               <small>{section.group}</small>
               {section.items.map(([Icon, label]) => (
@@ -189,7 +289,7 @@ export default function AdminPage() {
             <span className="admin-role-dot" aria-hidden="true" />
             <div>
               <strong>{user?.fullName || "Quản trị viên"}</strong>
-              <small>{user?.email || "Admin Console"}</small>
+              <small>{roleLabel} · {user?.email || "Admin Console"}</small>
             </div>
           </div>
           <Link to="/" title="Mở trang cửa hàng" onClick={() => setSidebarOpen(false)}>
@@ -238,8 +338,14 @@ export default function AdminPage() {
 
             <div className="admin-breadcrumb" aria-label="Vị trí hiện tại">
               <span className="admin-breadcrumb__root">
-                <Shield size={13} /> Admin
+                 Admin
               </span>
+              {isSuper && SYSTEM_TABS.has(active) && (
+                <>
+                  <ChevronRight size={13} />
+                  <span className="admin-breadcrumb__root">Hệ thống</span>
+                </>
+              )}
               <ChevronRight size={13} />
               <strong>{active}</strong>
             </div>
@@ -283,13 +389,13 @@ export default function AdminPage() {
               title="Chuyển sang giao diện cửa hàng"
             >
               <span>Cửa hàng</span>
-              <ArrowUpRight size={14} />
+
             </Link>
             <div className="admin-header__user">
               <span className="admin-role-dot" aria-hidden="true" />
               <div>
                 <strong>{user?.fullName || "Quản trị viên"}</strong>
-                <small>{user?.email || "Admin Console"}</small>
+                <small>{roleLabel} · {user?.email || "Admin Console"}</small>
               </div>
             </div>
           </div>
@@ -312,7 +418,7 @@ export default function AdminPage() {
               onClick={handleManualRefresh}
               disabled={loading || serverLoading}
             >
-              <RefreshCcw size={14} className={loading || serverLoading ? "is-spinning" : ""} />
+
               <span>{loading || serverLoading ? "Đang tải..." : "Làm mới"}</span>
             </button>
           </div>
@@ -352,10 +458,11 @@ export default function AdminPage() {
               </button>
             </div>
           ) : active === "Tổng quan" ? (
-            <Dashboard data={dashboard} onOpen={choose} />
+            <Dashboard data={dashboard} onOpen={choose} canViewFinance={hasAdminPermission(user, "finance")} />
           ) : (
             <AdminSection
               active={active}
+              user={user}
               data={data}
               refreshSignal={refreshSignal}
               serverMeta={serverPaged ? serverMeta : null}
@@ -366,6 +473,7 @@ export default function AdminPage() {
                 await Promise.all([load(), refreshAlerts()]);
                 await Promise.all([reloadCatalog(), reloadContent()]);
               }}
+              reloadContent={reloadContent}
               notify={notify}
               products={products}
               packages={packages}
@@ -379,7 +487,7 @@ export default function AdminPage() {
       </main>
 
       <nav className="admin-mobile-nav" aria-label="Điều hướng nhanh quản trị">
-        {mobileQuickTabs.map(({ key, shortLabel, Icon }) => {
+        {visibleMobileQuickTabs.map(({ key, shortLabel, Icon }) => {
           const isActive = active === key;
           return (
             <button
@@ -403,7 +511,7 @@ export default function AdminPage() {
         })}
         <button
           type="button"
-          className={`admin-mobile-nav__item ${!mobileQuickKeys.has(active) || sidebarOpen ? "is-active" : ""}`}
+          className={`admin-mobile-nav__item ${!visibleMobileQuickKeys.has(active) || sidebarOpen ? "is-active" : ""}`}
           aria-expanded={sidebarOpen}
           onClick={() => setSidebarOpen((open) => !open)}
         >
@@ -429,10 +537,51 @@ function AdminSection(props) {
       return <UsersAdminCrud {...props} />;
     case "Mã giảm giá":
       return <CouponsAdmin {...props} />;
-    case "Hỗ trợ & bảo hành":
-      return <SupportAdmin {...props} />;
-    case "Cài đặt":
+    case "Cấu hình website":
+      return hasAdminPermission(props.user, "settings") ? <SettingsAdmin {...props} /> : null;
+    case "Bảo mật":
       return <SettingsWorkspace {...props} />;
+    case "Tình trạng hệ thống": return <SystemTools mode="health" {...props} />;
+    case "Sao lưu dữ liệu": return <SystemTools mode="backups" {...props} />;
+    case "Tích hợp": return <SystemTools mode="integrations" {...props} />;
+    case "Phân quyền":
+      return (
+        <AdminsAdmin
+          forcedSection="admins"
+          notify={props.notify}
+          refreshSignal={props.refreshSignal}
+          currentUser={props.user}
+          reloadContent={props.reloadContent}
+        />
+      );
+    case "Phiên đăng nhập":
+      return (
+        <AdminsAdmin
+          forcedSection="sessions"
+          notify={props.notify}
+          refreshSignal={props.refreshSignal}
+          currentUser={props.user}
+          reloadContent={props.reloadContent}
+        />
+      );
+    case "Công tắc khẩn cấp":
+      return (
+        <AdminsAdmin
+          forcedSection="emergency"
+          notify={props.notify}
+          refreshSignal={props.refreshSignal}
+          currentUser={props.user}
+          reloadContent={props.reloadContent}
+        />
+      );
+    case "Nhật ký hoạt động":
+      return (
+        <AuditLogPanel
+          refreshSignal={props.refreshSignal}
+          defaultScope="admin"
+          compactHeader
+        />
+      );
     case "Dịch vụ & gia hạn": return <ServicesAdmin {...props}/>;
     case "Báo cáo": return <FinanceAdmin {...props}/>;
     default:

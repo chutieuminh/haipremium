@@ -1,3 +1,4 @@
+import { getWebsiteSettings } from '../../services/websiteSettings.js';
 import { Op } from 'sequelize';
 import { sequelize } from '../../config.js';
 import { Cart, CartItem, Category, CouponUsage, Order, OrderItem, Product, ProductPackage } from '../../models.js';
@@ -40,6 +41,8 @@ export async function createCustomerOrder(userId, body, code) {
     await Cart.findByPk(selection.id, { transaction, lock: transaction.LOCK.UPDATE });
     const previous = await Order.findOne({ where: { orderCode: code, userId: userId }, include: [{ model: OrderItem, as: 'items' }], transaction, lock: transaction.LOCK.UPDATE });
     if (previous) { assertReplay(previous, body); return { order: previous, replay: true }; }
+    const settings=await getWebsiteSettings({transaction});
+    if(settings.orders_enabled==='false')throw new AppError('Cửa hàng đang tạm dừng nhận đơn mới.',503);
     const cart = await Cart.findByPk(selection.id, { include: cartInclude, transaction, lock: transaction.LOCK.UPDATE });
     const cartItems = serializeCart(cart);
     if (cartItems.length !== 1) throw new AppError('Vui lòng chọn đúng một gói còn khả dụng.', 422);
@@ -64,6 +67,11 @@ export async function createCustomerOrder(userId, body, code) {
     const discountAmount = calculateCoupon(coupon, subtotal);
     assertCheckoutSnapshot(cartItems[0], Number(lockedPackages[0].pkg.salePrice), discountAmount, body);
     const renewal = await getRenewalSource(userId, body.renewalItemId, lockedPackages[0].pkg, lockedPackages[0].quantity, transaction);
+    if(renewal){
+      if(!renewal.expiresAt&&(settings.renew_before==='false'||settings.renew_after==='false'))throw new AppError('Gói chưa xác định thời hạn. Vui lòng liên hệ hỗ trợ.',422);
+      const expired=new Date(renewal.expiresAt).getTime()<=Date.now();
+      if(settings[expired?'renew_after':'renew_before']==='false')throw new AppError('Cửa hàng chưa cho phép gia hạn ở trạng thái này.',422);
+    }
     const order = await Order.create({
       orderCode: code,
       userId: userId,

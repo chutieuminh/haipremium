@@ -18,7 +18,7 @@ export default function ServicePage({ renew = false }) {
   const { addToCart, syncing, notify } = useStore();
   const { orders, loading, loadError, loadOrders } = useCustomerOrders(user.id);
   const now = useServiceClock();
-  const services = useMemo(() => buildUserServices(orders, products, now), [orders, products, now]);
+  const services = useMemo(() => buildUserServices(orders, products, now, Number(settings.expiry_warning_days)||7), [orders, products, now,settings.expiry_warning_days]);
   const onSupportOrder = (order) => navigate('/faq#contact', { state: { supportOrder: { orderCode: order.orderCode } } });
 
   let content;
@@ -34,13 +34,13 @@ export default function ServicePage({ renew = false }) {
   } else if (renew) {
     content = (
       <RenewalPanel
-        services={services}
+        services={services.filter(s=>settings[s.state==='expired'?'renew_after':'renew_before']!=='false')}
         orders={orders}
         catalogProducts={products}
         addToCart={addToCart}
         syncing={syncing}
-        zaloUrl={safeContact(settings?.zalo_url, ZALO_CONTACT_URL)}
-        focusedKey={searchParams.get('service')}
+        zaloUrl={settings.zalo_enabled==='false'?null:safeContact(settings?.zalo_url, ZALO_CONTACT_URL)}
+        focusedKey={searchParams.get('service')||services.find(s=>String(s.itemId)===searchParams.get('item'))?.key}
         onSupportOrder={onSupportOrder}
         notify={notify}
       />
@@ -49,7 +49,7 @@ export default function ServicePage({ renew = false }) {
     content = (
       <ActiveServicesPanel
         services={services}
-        onRenewService={(service) => navigate(`/renew?service=${encodeURIComponent(service.key)}`)}
+        onRenewService={(service) => {if(settings[service.state==='expired'?'renew_after':'renew_before']==='false'){notify('Cửa hàng chưa cho phép gia hạn ở trạng thái này.','error');return;}navigate(`/renew?service=${encodeURIComponent(service.key)}`);}}
         notify={notify}
       />
     );

@@ -97,7 +97,7 @@ export function ServicesAdmin({ data = [], serverMeta, serverLoading, setServerP
         </div>
         {serverLoading && <p className="hp-admin-muted">Đang cập nhật...</p>}
         <div className="hp-admin-table-scroll">
-          <table className="hp-admin-table hp-admin-table--responsive">
+          <table className="hp-admin-table hp-admin-table--responsive hp-services-table">
             <thead>
               <tr>
                 <th>Khách hàng / Mã đơn</th>

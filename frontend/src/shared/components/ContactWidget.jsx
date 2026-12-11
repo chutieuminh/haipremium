@@ -37,8 +37,9 @@ export default function ContactWidget() {
     };
   }, [open]);
 
-  const { zalo: zaloHref, telegram: telegramHref } = getSupportLinks(settings);
+  const { zalo: zaloHref, telegram: telegramHref,group,phone,email } = getSupportLinks(settings);
 
+  if(settings.contact_widget_enabled==='false'||![zaloHref,telegramHref,group,phone,email].some(Boolean))return null;
   if (pathname === '/admin' || pathname.startsWith('/admin/')) return null;
 
   return (
@@ -56,56 +57,13 @@ export default function ContactWidget() {
             style={{ transform: `translateY(${Math.max(0, hoverIdx) * 60}px)` }}
           />
 
-          <a
-            className="cw-menu__item"
-            href={zaloHref}
-            target="_blank"
-            rel="noreferrer"
-            onMouseEnter={() => setHoverIdx(0)}
-            onFocus={() => setHoverIdx(0)}
-          >
-            <span className="cw-menu__icon cw-menu__icon--zalo">
-              <img src="/assets/zalo_icon.svg" alt="" />
-            </span>
-            <span className="cw-menu__label">Hỗ trợ Zalo</span>
-            <ArrowUpRight size={15} className="cw-menu__arrow" />
-          </a>
-
-          <a
-            className="cw-menu__item"
-            href={telegramHref}
-            target="_blank"
-            rel="noreferrer"
-            onMouseEnter={() => setHoverIdx(1)}
-            onFocus={() => setHoverIdx(1)}
-          >
-            <span className="cw-menu__icon cw-menu__icon--telegram">
-              <img src="/assets/telegram_icon.svg" alt="" />
-            </span>
-            <span className="cw-menu__label">Liên hệ Telegram</span>
-            <ArrowUpRight size={15} className="cw-menu__arrow" />
-          </a>
-
-          <a
-            className="cw-menu__item"
-            href={ZALO_GROUP_URL}
-            target="_blank"
-            rel="noreferrer"
-            onMouseEnter={() => setHoverIdx(2)}
-            onFocus={() => setHoverIdx(2)}
-          >
-            <span className="cw-menu__icon cw-menu__icon--zalo">
-              <img src="/assets/zalo_icon.svg" alt="" />
-            </span>
-            <span className="cw-menu__label">Nhóm Zalo</span>
-            <ArrowUpRight size={15} className="cw-menu__arrow" />
-          </a>
+          {[[zaloHref,'Hỗ trợ Zalo','zalo'],[telegramHref,'Liên hệ Telegram','telegram'],[group,'Nhóm Zalo','zalo'],[phone,'Gọi hotline',null],[email,'Gửi email',null]].filter(([href])=>href).map(([href,label,icon],index)=><a key={label} className="cw-menu__item" href={href} target={href.startsWith('http')?'_blank':undefined} rel="noreferrer" onMouseEnter={()=>setHoverIdx(index)} onFocus={()=>setHoverIdx(index)}>{icon&&<span className={'cw-menu__icon cw-menu__icon--'+icon}><img src={'/assets/'+icon+'_icon.svg'} alt=""/></span>}<span className="cw-menu__label">{label}</span><ArrowUpRight size={15} className="cw-menu__arrow"/></a>)}
         </nav>
       )}
 
       <button
         ref={triggerRef}
-        className={`cw-launcher tactile-3d is-resting ${open ? 'is-open' : ''}`}
+        className={`cw-launcher ${open ? 'is-open' : ''}`}
         type="button"
         aria-expanded={open}
         aria-label={open ? 'Đóng hỗ trợ' : 'Mở hỗ trợ'}
@@ -113,7 +71,6 @@ export default function ContactWidget() {
       >
         <span className="cw-launcher__pulse" aria-hidden="true" />
         <span className="cw-launcher__pulse cw-launcher__pulse--delay" aria-hidden="true" />
-        <span className="cw-launcher__shine" aria-hidden="true" />
         <span className="cw-launcher__icon-stage" aria-hidden="true">
           <span className="cw-launcher__face cw-launcher__face--front">
             <Headset size={24} />

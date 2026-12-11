@@ -74,19 +74,18 @@
   width: 248px;
   padding: 10px;
   border-radius: 22px;
-  border: 1px solid rgba(226, 232, 242, 0.92);
-  background: rgba(255, 255, 255, 0.94);
-  backdrop-filter: blur(18px) saturate(160%);
-  -webkit-backdrop-filter: blur(18px) saturate(160%);
-  box-shadow:
-    0 24px 56px -12px rgba(15, 23, 42, 0.2),
-    0 4px 14px -4px rgba(28, 54, 145, 0.08),
-    inset 0 1px 0 rgba(255, 255, 255, 0.9);
+  border: 1px solid var(--hp-border, #dce8f5);
+  background: #ffffff;
+  box-shadow: 0 24px 52px -12px rgba(2, 132, 199, 0.2);
   display: grid;
   gap: 4px;
   transform-origin: 86% 100%;
   transform-style: preserve-3d;
   animation: cwMenuPop3D 0.42s cubic-bezier(0.22, 1, 0.36, 1) backwards;
+}
+
+.cw-menu::before {
+  display: none !important;
 }
 
 .cw-menu__pill {
@@ -96,9 +95,9 @@
   right: 10px;
   height: 56px;
   border-radius: 15px;
-  background: linear-gradient(135deg, #f4f7ff 0%, #eef3fc 100%);
-  border: 1px solid rgba(36, 69, 181, 0.1);
-  box-shadow: 0 6px 16px -8px rgba(36, 69, 181, 0.18);
+  background: var(--hp-brand-soft, #e8f5fe);
+  border: 1px solid var(--hp-sky-border, #bae6fd);
+  box-shadow: none;
   opacity: 0;
   pointer-events: none;
   z-index: 0;
@@ -152,41 +151,19 @@
     box-shadow 0.3s ease;
 }
 
-.cw-menu__icon::after {
-  content: "";
-  position: absolute;
-  inset: 0;
-  background: linear-gradient(
-    120deg,
-    transparent 20%,
-    rgba(255, 255, 255, 0.65) 50%,
-    transparent 80%
-  );
-  transform: translateX(-140%);
-  transition: transform 0.5s cubic-bezier(0.22, 1, 0.36, 1);
-  pointer-events: none;
-}
-
 .cw-menu__item:hover .cw-menu__icon {
-  transform: translateZ(16px) translateY(-2px) scale(1.1) rotate(-6deg);
-  box-shadow: 0 10px 20px -6px rgba(28, 54, 145, 0.28);
+  transform: translateY(-1px) scale(1.06);
+  box-shadow: 0 8px 18px -6px rgba(2, 132, 199, 0.24);
 }
 
-.cw-menu__item:hover .cw-menu__icon::after {
-  transform: translateX(140%);
-}
-
-.cw-menu__icon--zalo {
-  background: #eaf4ff;
-}
-
+.cw-menu__icon--zalo,
 .cw-menu__icon--telegram {
-  background: #e8f6ff;
+  background: var(--hp-brand-soft, #e8f5fe);
 }
 
 .cw-menu__icon--support {
-  background: #f0edff;
-  color: #4f46e5;
+  background: var(--hp-sky-soft, #e0f2fe);
+  color: var(--hp-brand, #0284c7);
 }
 
 .cw-menu__icon img {
@@ -200,20 +177,20 @@
   font-size: 14px;
   font-weight: 750;
   letter-spacing: -0.15px;
-  color: var(--hp-ink, #111827);
+  color: var(--hp-ink, #0f172a);
   transition:
     color 0.18s ease,
     transform 0.24s cubic-bezier(0.22, 1, 0.36, 1);
 }
 
 .cw-menu__item:hover .cw-menu__label {
-  color: var(--hp-brand-deep, #1c3691);
+  color: var(--hp-brand-deep, #0369a1);
   transform: translateX(2px);
 }
 
 .cw-menu__arrow {
   margin-left: auto;
-  color: var(--hp-brand, #2445b5);
+  color: var(--hp-brand, #0284c7);
   opacity: 0;
   transform: translate(-6px, 4px) scale(0.82);
   transition:
@@ -226,45 +203,54 @@
   transform: translate(0, 0) scale(1);
 }
 
-/* 3D Floating Cobalt Orb Launcher */
+/* Unified Bright Cerulean Support Launcher */
 .cw-launcher {
   position: relative;
   width: 56px;
   height: 56px;
   border-radius: 50%;
-  border: 1px solid rgba(255, 255, 255, 0.32);
-  background: linear-gradient(145deg, #2d55d8 0%, #2445b5 52%, #182f82 100%);
+  border: 2px solid #ffffff;
+  background: var(--hp-brand, #0284c7);
+  background-image: none;
   color: #ffffff;
   display: grid;
   place-items: center;
   cursor: pointer;
   overflow: visible;
   box-shadow:
-    0 16px 34px -8px rgba(24, 47, 130, 0.55),
-    0 3px 8px rgba(15, 23, 42, 0.14),
-    inset 0 1.5px 1.5px rgba(255, 255, 255, 0.42);
+    0 14px 30px -6px rgba(2, 132, 199, 0.48),
+    0 3px 8px rgba(15, 23, 42, 0.12);
   transition:
+    transform 0.2s cubic-bezier(0.22, 1, 0.36, 1),
     box-shadow 0.24s ease,
-    background 0.28s ease;
+    background-color 0.22s ease;
 }
 
 .cw-launcher:hover {
+  transform: translateY(-2px);
+  background: var(--hp-brand-hover, #0369a1);
+  background-image: none;
   box-shadow:
-    0 22px 44px -8px rgba(24, 47, 130, 0.66),
-    0 4px 12px rgba(15, 23, 42, 0.18),
-    inset 0 1.5px 2px rgba(255, 255, 255, 0.52);
+    0 18px 36px -8px rgba(2, 132, 199, 0.56),
+    0 4px 12px rgba(15, 23, 42, 0.16);
+}
+
+.cw-launcher:active {
+  transform: translateY(0) scale(0.96);
 }
 
 .cw-launcher.is-open {
   animation: none;
-  background: linear-gradient(145deg, #1e293b 0%, #0f172a 100%);
+  background: #0f172a;
+  background-image: none;
+  border-color: #ffffff;
   box-shadow:
-    0 14px 30px -6px rgba(15, 23, 42, 0.46),
-    inset 0 1px 1px rgba(255, 255, 255, 0.22);
+    0 14px 30px -6px rgba(15, 23, 42, 0.42),
+    0 3px 8px rgba(15, 23, 42, 0.16);
 }
 
 .cw-launcher:focus-visible {
-  outline: 3px solid rgba(36, 69, 181, 0.28);
+  outline: 3px solid rgba(2, 132, 199, 0.32);
   outline-offset: 3px;
 }
 
@@ -272,7 +258,7 @@
   position: absolute;
   inset: 0;
   border-radius: 50%;
-  border: 2px solid rgba(59, 108, 255, 0.52);
+  border: 2px solid rgba(14, 165, 233, 0.5);
   pointer-events: none;
   animation: cwLauncherPulse 2.8s cubic-bezier(0.22, 1, 0.36, 1) 2;
 }
@@ -281,33 +267,8 @@
   animation-delay: 1.4s;
 }
 
-.cw-launcher.is-open .cw-launcher__pulse,
-.cw-launcher.is-open .cw-launcher__shine {
+.cw-launcher.is-open .cw-launcher__pulse {
   display: none;
-}
-
-.cw-launcher__shine {
-  position: absolute;
-  inset: 0;
-  border-radius: 50%;
-  overflow: hidden;
-  pointer-events: none;
-}
-
-.cw-launcher__shine::before {
-  content: "";
-  position: absolute;
-  top: -10%;
-  left: 0;
-  width: 45%;
-  height: 120%;
-  background: linear-gradient(
-    90deg,
-    transparent,
-    rgba(255, 255, 255, 0.42),
-    transparent
-  );
-  animation: cwOrbShine 4.5s ease-in-out 2;
 }
 
 .cw-launcher__icon-stage {

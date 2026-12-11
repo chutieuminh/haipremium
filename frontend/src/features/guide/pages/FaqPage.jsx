@@ -1,3 +1,5 @@
+import {useCatalog} from '../../catalog/CatalogContext';
+import {parseList} from '../../../shared/utils/websiteSettings';
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { Link, useLocation } from 'react-router-dom';
 import {
@@ -71,13 +73,15 @@ const FAQ_LIST = [
 ];
 
 export default function FaqPage() {
+  const {settings}=useCatalog();
+  const faqItems=useMemo(()=>parseList(settings.faq_items,FAQ_LIST.filter(x=>x.id!=='warranty-policy')).filter(x=>x.visible!==false).map((x,i)=>({...x,id:x.id||String(i)})),[settings.faq_items]);
   const { hash, state } = useLocation();
   const { notify } = useStore();
   const contactRef = useRef(null);
   const orderCode = state?.supportOrder?.orderCode;
   const [category, setCategory] = useState('all');
   const [query, setQuery] = useState('');
-  const [openId, setOpenId] = useState(FAQ_LIST[0].id);
+  const [openId, setOpenId] = useState(null);
 
   useEffect(() => {
     if (hash === '#contact') contactRef.current?.scrollIntoView({ block: 'start' });
@@ -94,13 +98,13 @@ export default function FaqPage() {
 
   const visibleFaqs = useMemo(() => {
     const keyword = query.trim().toLocaleLowerCase('vi');
-    return FAQ_LIST.filter((item) => {
+    return faqItems.filter((item) => {
       if (category !== 'all' && item.category !== category) return false;
       if (!keyword) return true;
       return item.q.toLocaleLowerCase('vi').includes(keyword)
         || item.a.toLocaleLowerCase('vi').includes(keyword);
     });
-  }, [category, query]);
+  }, [category, query,faqItems]);
 
   return (
     <div className="page page--muted gd-v2 faq-page hp-depth-enter">

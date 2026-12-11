@@ -1,7 +1,7 @@
 import { ServerPagination } from '../shared/ServerPagination.jsx';
 import { useEffect, useMemo, useState } from 'react';
 
-import { CheckCircle2, Eye, EyeOff, ImagePlus, Info, Package, Plus, ShieldCheck, TrendingUp } from 'lucide-react';
+import { ImagePlus, Package } from 'lucide-react';
 import { api, assetUrl } from "../../../services/api/client";
 import { formatCurrency } from "../../catalog/productData";
 import { extractApiError } from "../../auth/authValidation";
@@ -182,33 +182,25 @@ export function ProductsAdminCrud({ serverMeta, serverLoading, setServerPage, se
 
   const kpiCards = [
     {
-      key: 'all',
-      icon: Package,
-      tone: 'brand',
+      key: 'all',      tone: 'brand',
       label: 'Tổng sản phẩm',
       value: stats.total,
       sub: 'Trong toàn bộ cửa hàng',
     },
     {
-      key: 'active',
-      icon: CheckCircle2,
-      tone: 'emerald',
+      key: 'active',      tone: 'emerald',
       label: 'Đang hiển thị',
       value: stats.active,
       sub: 'Đang mở bán trên cửa hàng',
     },
     {
-      key: 'inactive',
-      icon: EyeOff,
-      tone: 'amber',
+      key: 'inactive',      tone: 'amber',
       label: 'Đang ẩn',
       value: stats.hidden,
       sub: stats.hidden > 0 ? 'Tạm ẩn khỏi khách hàng' : 'Tất cả đang hiển thị',
     },
     {
-      key: 'sold',
-      icon: TrendingUp,
-      tone: 'sky',
+      key: 'sold',      tone: 'sky',
       label: 'Tổng lượt bán',
       value: stats.sold,
       sub: `${stats.featured} sản phẩm nổi bật`,
@@ -278,13 +270,13 @@ export function ProductsAdminCrud({ serverMeta, serverLoading, setServerPage, se
             onClick={() => toggle(product)}
             title={isActive ? 'Ẩn sản phẩm khỏi cửa hàng' : 'Hiện lại trên cửa hàng'}
           >
-            {isActive ? <EyeOff size={13} /> : <Eye size={13} />}
+
             {isActive ? 'Ẩn' : 'Hiện'}
           </button>
 
           <AdminActionMenu
             items={[
-              { label: 'Xem thông tin', icon: Info, onClick: () => view(product) },
+              { label: 'Xem thông tin',  onClick: () => view(product) },
               { label: 'Sửa', onClick: () => edit(product) },
               { label: isActive ? 'Ẩn sản phẩm' : 'Hiện sản phẩm', onClick: () => toggle(product) },
                 { label: 'Xóa sản phẩm', danger: true, onClick: () => remove(product) },
@@ -299,9 +291,7 @@ export function ProductsAdminCrud({ serverMeta, serverLoading, setServerPage, se
     <>
       <div className="ap-workspace">
         <div className="ao-kpi-grid">
-          {kpiCards.map((card) => {
-            const Icon = card.icon;
-            const clickable = card.key !== 'sold';
+          {kpiCards.map((card) => {            const clickable = card.key !== 'sold';
             const selected = clickable && statusFilter === card.key;
             return (
               <article
@@ -318,7 +308,7 @@ export function ProductsAdminCrud({ serverMeta, serverLoading, setServerPage, se
                 } : undefined}
                 {...kpiTilt}
               >
-                <span className="ao-kpi-card__icon"><Icon size={20} /></span>
+
                 <div className="ao-kpi-card__body">
                   <small>{card.label}</small>
                   <strong>{card.value}</strong>
@@ -336,7 +326,7 @@ export function ProductsAdminCrud({ serverMeta, serverLoading, setServerPage, se
               <p>Nhấn vào bất kỳ sản phẩm nào để xem chi tiết, hoặc ẩn/hiện nhanh ở cột thao tác.</p>
             </div>
             <button className="button button--primary pressable" type="button" onClick={create}>
-              <Plus size={16} /> Thêm sản phẩm
+               Thêm sản phẩm
             </button>
           </div>
 
@@ -382,7 +372,7 @@ export function ProductsAdminCrud({ serverMeta, serverLoading, setServerPage, se
 
           {pageRows.length === 0 ? (
             <div className="admin-empty-box">
-              <Package size={26} />
+
               <strong>Không có sản phẩm phù hợp</strong>
               <span>Thử thay đổi bộ lọc trạng thái hoặc thêm sản phẩm mới.</span>
             </div>
@@ -426,9 +416,9 @@ export function ProductsAdminCrud({ serverMeta, serverLoading, setServerPage, se
           <div className="ap-modal-content">
             <div className="ap-modal-tabs ap-modal-tabs--two" role="tablist" aria-label="Nhóm thông tin sản phẩm">
               {[
-                ['basic', Package, 'Thông tin cơ bản'],
-                ['policy', ShieldCheck, 'Bảo hành & Hướng dẫn'],
-              ].map(([key, Icon, label]) => (
+                ['basic', 'Thông tin cơ bản'],
+                ['policy', 'Bảo hành & Hướng dẫn'],
+              ].map(([key, label]) => (
                 <button
                   key={key}
                   type="button"
@@ -437,7 +427,7 @@ export function ProductsAdminCrud({ serverMeta, serverLoading, setServerPage, se
                   className={formTab === key ? 'is-active' : ''}
                   onClick={() => setFormTab(key)}
                 >
-                  <Icon size={14} />
+
                   <span>{label}</span>
                 </button>
               ))}
@@ -455,7 +445,7 @@ export function ProductsAdminCrud({ serverMeta, serverLoading, setServerPage, se
                       )}
                     </div>
                     <label className="ap-file-btn">
-                      <ImagePlus size={13} />
+
                       <span>{logoFile ? 'Đổi ảnh' : 'Tải logo'}</span>
                       <input
                         type="file"

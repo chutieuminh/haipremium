@@ -1,7 +1,7 @@
 import { ServerPagination } from '../shared/ServerPagination.jsx';
 import { useEffect, useMemo, useState } from 'react';
 
-import { CheckCircle2, Eye, EyeOff, Info, Layers, Package, Plus, Search, ShieldCheck, Tag, Tags, X } from 'lucide-react';
+import { Search, X } from 'lucide-react';
 import { api, assetUrl, getAllPages } from "../../../services/api/client";
 import { formatCurrency } from "../../catalog/productData";
 import { warrantyLabel } from '../../catalog/packageDisplay';
@@ -327,33 +327,25 @@ export function PackagesAdminCrud({ serverMeta,serverLoading,setServerPage,setSe
 
   const kpiCards = [
     {
-      key: 'all',
-      icon: Tags,
-      tone: 'brand',
+      key: 'all',      tone: 'brand',
       label: 'Tổng gói sản phẩm',
       value: stats.total,
       sub: `${productFilters.length} sản phẩm đang có gói`,
     },
     {
-      key: 'active',
-      icon: CheckCircle2,
-      tone: 'emerald',
+      key: 'active',      tone: 'emerald',
       label: 'Đang bật',
       value: stats.active,
       sub: 'Đang mở bán trên cửa hàng',
     },
     {
-      key: 'inactive',
-      icon: EyeOff,
-      tone: 'amber',
+      key: 'inactive',      tone: 'amber',
       label: 'Đang ẩn',
       value: stats.inactive,
       sub: stats.inactive > 0 ? 'Tạm ngừng hiển thị' : 'Tất cả đang bật',
     },
     {
-      key: 'combo',
-      icon: Layers,
-      tone: 'sky',
+      key: 'combo',      tone: 'sky',
       label: 'Gói Combo',
       value: stats.combo,
       sub: 'Gói gộp nhiều dịch vụ',
@@ -418,12 +410,12 @@ export function PackagesAdminCrud({ serverMeta,serverLoading,setServerPage,setSe
             onClick={() => toggleActive(item)}
             title={isActive ? 'Ẩn gói khỏi cửa hàng' : 'Bật lại gói trên cửa hàng'}
           >
-            {isActive ? <EyeOff size={13} /> : <Eye size={13} />}
+
             {isActive ? 'Ẩn' : 'Bật'}
           </button>
           <AdminActionMenu
             items={[
-              { label: 'Xem thông tin', icon: Info, onClick: () => view(item) },
+              { label: 'Xem thông tin',  onClick: () => view(item) },
               { label: 'Sửa', onClick: () => edit(item) },
                 { label: isActive ? 'Ẩn gói' : 'Bật lại gói', onClick: () => toggleActive(item) },
                 { label: 'Xóa gói sản phẩm', danger: true, onClick: () => remove(item) },
@@ -440,9 +432,7 @@ export function PackagesAdminCrud({ serverMeta,serverLoading,setServerPage,setSe
     <>
       <div className="ap-workspace">
         <div className="ao-kpi-grid">
-          {kpiCards.map((card) => {
-            const Icon = card.icon;
-            const selected = statusFilter === card.key;
+          {kpiCards.map((card) => {            const selected = statusFilter === card.key;
             return (
               <article
                 key={card.key}
@@ -458,7 +448,7 @@ export function PackagesAdminCrud({ serverMeta,serverLoading,setServerPage,setSe
                 }}
                 {...kpiTilt}
               >
-                <span className="ao-kpi-card__icon"><Icon size={20} /></span>
+
                 <div className="ao-kpi-card__body">
                   <small>{card.label}</small>
                   <strong>{card.value}</strong>
@@ -476,7 +466,7 @@ export function PackagesAdminCrud({ serverMeta,serverLoading,setServerPage,setSe
               <p>Nhấn vào bất kỳ gói nào để xem chi tiết, hoặc bật/ẩn nhanh ở cột thao tác.</p>
             </div>
             <button className="button button--primary pressable" type="button" onClick={create}>
-              <Plus size={16} /> Thêm gói mới
+               Thêm gói mới
             </button>
           </div>
 
@@ -547,7 +537,7 @@ export function PackagesAdminCrud({ serverMeta,serverLoading,setServerPage,setSe
 
           {pageRows.length === 0 ? (
             <div className="admin-empty-box">
-              <Package size={26} />
+
               <strong>Không tìm thấy gói sản phẩm phù hợp</strong>
               <span>Thử đổi bộ lọc hoặc tạo gói mới cho sản phẩm.</span>
             </div>
@@ -625,11 +615,11 @@ export function PackagesAdminCrud({ serverMeta,serverLoading,setServerPage,setSe
                 className={formTab === 'basic' ? 'is-active' : ''}
                 onClick={() => setFormTab('basic')}
               >
-                <Tag size={14} />
+
                 <span>Thông tin &amp; Giá</span>
               </button>
               <button type="button" role="tab" aria-selected={formTab==='description'} className={formTab==='description'?'is-active':''} onClick={()=>setFormTab('description')}>
-                <Info size={14}/><span>Mô tả gói</span>
+                <span>Mô tả gói</span>
               </button>
               <button
                 type="button"
@@ -638,7 +628,7 @@ export function PackagesAdminCrud({ serverMeta,serverLoading,setServerPage,setSe
                 className={formTab === 'combo' ? 'is-active' : ''}
                 onClick={() => setFormTab('combo')}
               >
-                <Layers size={14} />
+
                 <span>Thành phần Combo ({form.components.length})</span>
               </button>
             </div>
@@ -747,7 +737,7 @@ export function PackagesAdminCrud({ serverMeta,serverLoading,setServerPage,setSe
                 {modalDiscountPct > 0 && (
                   <div className="ao-order-preview">
                     <span>
-                      <ShieldCheck size={14} style={{ verticalAlign: '-2px', marginRight: 6 }} />
+
                       Khách tiết kiệm so với giá gốc ({formatCurrency(Number(form.originalPrice) - Number(form.salePrice))})
                     </span>
                     <strong>Giảm {modalDiscountPct}%</strong>
@@ -782,7 +772,7 @@ export function PackagesAdminCrud({ serverMeta,serverLoading,setServerPage,setSe
 
                 {componentOptions.length === 0 ? (
                   <div className="admin-empty-box">
-                    <Layers size={22} />
+
                     <strong>Chưa có gói thành phần phù hợp</strong>
                     <span>Chỉ các gói đơn đang bật của sản phẩm khác mới ghép được vào combo.</span>
                   </div>

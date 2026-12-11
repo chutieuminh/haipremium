@@ -5,6 +5,7 @@ import { api, getAllPages } from "../../../services/api/client";
 import { useAuth } from "../../auth/AuthContext";
 import { useNotify } from "../../checkout/StoreContext";
 import { useCatalog } from "../../catalog/CatalogContext";
+import { canAccessAdminTab, getFirstAllowedTab } from "../shared/permissions";
 
 const endpointMap = {
   "Dịch vụ & gia hạn": "/admin/services",
@@ -14,8 +15,7 @@ const endpointMap = {
   "Gói sản phẩm": "/admin/packages",
   "Khách hàng": "/admin/users",
   "Mã giảm giá": "/admin/coupons",
-  "Hỗ trợ & bảo hành": "/admin/support-requests",
-  "Cài đặt": "/admin/settings",
+  "Cấu hình website": "/admin/settings",
 };
 
 const tabSlugToLabel = {
@@ -27,13 +27,45 @@ const tabSlugToLabel = {
   packages: "Gói sản phẩm",
   coupons: "Mã giảm giá",
   users: "Khách hàng",
-  support: "Hỗ trợ & bảo hành",
-  settings: "Cài đặt",
+  settings: "Cấu hình website",
+  security: "Bảo mật",
+  "system-health": "Tình trạng hệ thống",
+  "system-backups": "Sao lưu dữ liệu",
+  "system-integrations": "Tích hợp",
+  "super-admins": "Phân quyền",
+  "super-sessions": "Phiên đăng nhập",
+  "super-emergency": "Công tắc khẩn cấp",
+  "super-audit": "Nhật ký hoạt động",
 };
 
 const labelToTabSlug = Object.fromEntries(
   Object.entries(tabSlugToLabel).map(([slug, label]) => [label, slug]),
 );
+
+const legacySuperSectionToLabel = {
+  admins: "Phân quyền",
+  sessions: "Phiên đăng nhập",
+  emergency: "Công tắc khẩn cấp",
+  audit: "Nhật ký hoạt động",
+};
+
+const SELF_FETCHING_TABS = new Set([
+  "Tình trạng hệ thống", "Sao lưu dữ liệu", "Tích hợp",
+  "Bảo mật",
+  "Báo cáo",
+  "Phân quyền",
+  "Phiên đăng nhập",
+  "Công tắc khẩn cấp",
+  "Nhật ký hoạt động",
+]);
+
+const resolveRequestedTabLabel = (params) => {
+  const slug = params.get("tab");
+  if (slug === "super-admin") {
+    return legacySuperSectionToLabel[params.get("section")] || "Phân quyền";
+  }
+  return tabSlugToLabel[slug] || "Tổng quan";
+};
 
 const paginatedTabs = new Set([
   "Dịch vụ & gia hạn",
@@ -42,21 +74,25 @@ const paginatedTabs = new Set([
   "Khách hàng",
   "Gói sản phẩm",
   "Mã giảm giá",
-  "Hỗ trợ & bảo hành",
 ]);
 
 const serverPagedTabs = paginatedTabs;
 const defaultSort = (active) => ({
   "Dịch vụ & gia hạn": "expiry",
-  "Hỗ trợ & bảo hành": "pending_first",
   "Sản phẩm": "sold",
   "Gói sản phẩm": "product",
 }[active] || "newest");
 const initialFilter = (active) => ({ status: "all", sort: defaultSort(active), page: 1, q: "", productId: "all" });
 
 export function useAdminPage() {
+  const { user, logout } = useAuth();
   const [searchParams, setSearchParams] = useSearchParams();
-  const initialActive = tabSlugToLabel[searchParams.get("tab")] || "Tổng quan";
+  const resolveAllowedTab = useCallback((requestedLabel) => {
+    if (requestedLabel && canAccessAdminTab(user, requestedLabel)) return requestedLabel;
+    if (requestedLabel === "Cấu hình website" && canAccessAdminTab(user, "Bảo mật")) return "Bảo mật";
+    return getFirstAllowedTab(user);
+  }, [user]);
+  const initialActive = resolveAllowedTab(resolveRequestedTabLabel(searchParams));
   const [active, setActive] = useState(initialActive);
   const [sidebarOpen, setSidebarOpen] = useState(false);
   const [sidebarCollapsed, setSidebarCollapsed] = useState(() => {
@@ -96,7 +132,6 @@ export function useAdminPage() {
   const activeRef = useRef(active);
   activeRef.current = active;
 
-  const { user, logout } = useAuth();
   const notify = useNotify();
   const { reload: reloadCatalog, reloadContent } = useCatalog();
   const [loadError, setLoadError] = useState("");
@@ -131,17 +166,18 @@ export function useAdminPage() {
   }, []);
 
   useEffect(() => {
-    const fromUrl = tabSlugToLabel[searchParams.get("tab")] || "Tổng quan";
-    if (fromUrl !== activeRef.current) {
+    const requested = resolveRequestedTabLabel(searchParams);
+    const resolved = resolveAllowedTab(requested);
+    if (resolved !== activeRef.current) {
       ++requestId.current;
-      setLoading(true);
+      setLoading(!SELF_FETCHING_TABS.has(resolved));
       setData([]);
       setServerMeta(null);
-      setServerFilter(initialFilter(fromUrl));
+      setServerFilter(initialFilter(resolved));
       loadedActive.current = null;
-      setActive(fromUrl);
+      setActive(resolved);
     }
-  }, [searchParams]);
+  }, [searchParams, resolveAllowedTab, user]);
 
   const toggleMenu = () => {
     if (window.innerWidth <= 960) {
@@ -244,7 +280,7 @@ export function useAdminPage() {
     const current = active;
     const serverPaged = serverPagedTabs.has(active);
     if (serverPaged && loadedActive.current === active) setServerLoading(true);
-    else if (active !== "Báo cáo") setLoading(true);
+    else if (!SELF_FETCHING_TABS.has(active)) setLoading(true);
     setLoadError("");
     try {
       if (active === "Tổng quan") {
@@ -252,7 +288,7 @@ export function useAdminPage() {
         if (id === requestId.current && current === activeRef.current) {
           setDashboard(payload.data);
         }
-      } else if (active === "Báo cáo") {
+      } else if (SELF_FETCHING_TABS.has(active)) {
         setData([]);
         setTotal(0);
         loadedActive.current = active;
@@ -287,6 +323,7 @@ export function useAdminPage() {
       }
     } catch (error) {
       if (id === requestId.current && current === activeRef.current) {
+        if (error.status === 403) { setDashboard(null); setData([]); setServerMeta(null); }
         setLoadError(error.message);
       }
     } finally {
@@ -320,15 +357,16 @@ export function useAdminPage() {
 
   const choose = (label) => {
     setSidebarOpen(false);
-    if (label === active) return;
+    const resolved = resolveAllowedTab(label);
+    if (resolved === active) return;
     ++requestId.current;
-    setLoading(label !== "Báo cáo");
+    setLoading(!SELF_FETCHING_TABS.has(resolved));
     setData([]);
     setServerMeta(null);
-    setServerFilter(initialFilter(label));
+    setServerFilter(initialFilter(resolved));
     loadedActive.current = null;
-    setActive(label);
-    const slug = labelToTabSlug[label];
+    setActive(resolved);
+    const slug = labelToTabSlug[resolved];
     setSearchParams(slug && slug !== "dashboard" ? { tab: slug } : {}, { replace: true });
   };
 

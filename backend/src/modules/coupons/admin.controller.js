@@ -3,7 +3,7 @@ import { sequelize } from "../../config.js";
 import { Coupon } from "../../models.js";
 
 import { AppError, success } from '../../common/http.js';
-import { audit } from '../../common/audit.js';
+import { audit, buildFieldChanges, pickAuditSnapshot, toPlainAuditRecord } from '../../common/audit.js';
 
 import { validateCouponFields } from "../../services/coupons.js";
 
@@ -42,16 +42,20 @@ export const postCoupons = async (req, res) => {
   if (data.isActive !== undefined && typeof data.isActive !== 'boolean') throw new AppError('Trạng thái mã giảm giá không hợp lệ.', 422);
   validateCouponFields(data);
   const coupon = await Coupon.create(data);
-  await audit(req, 'COUPON_CREATED', 'Coupon', coupon.id);
+  await audit(req, 'COUPON_CREATED', 'Coupon', coupon.id, {
+    targetLabel: coupon.code,
+    snapshot: pickAuditSnapshot(coupon, fields),
+  });
   return success(res, coupon, 'Đã tạo mã giảm giá.', 201);
 };
 
 export const putCouponsById = async (req, res) => {
-  const coupon = await sequelize.transaction(async transaction => {
+  const { coupon, changes } = await sequelize.transaction(async transaction => {
     const current = await Coupon.findByPk(req.params.id, { transaction, lock: transaction.LOCK.UPDATE });
     if (!current) throw new AppError('Không tìm thấy mã giảm giá.', 404);
     const allowed = ['code','description','discountType','discountValue','minimumOrderValue','maximumDiscount','usageLimit','usageLimitPerUser','startDate','endDate','isActive'];
-    const data = { ...current.get({ plain: true }), ...pick(req.body, allowed) };
+    const before = toPlainAuditRecord(current);
+    const data = { ...before, ...pick(req.body, allowed) };
     data.code = String(data.code || '').trim().toUpperCase();
     if (!data.code || data.code.length > 60 || /\s/.test(data.code)) throw new AppError('Mã giảm giá không hợp lệ (không chứa khoảng trắng).', 422);
     if (data.description !== undefined && data.description !== null && (typeof data.description !== 'string' || data.description.length > 500)) throw new AppError('Mô tả mã giảm giá tối đa 500 ký tự.', 422);
@@ -59,9 +63,12 @@ export const putCouponsById = async (req, res) => {
     validateCouponFields(data);
     for (const key of allowed) current[key] = data[key];
     await current.save({ transaction });
-    return current;
+    return { coupon: current, changes: buildFieldChanges(before, current, allowed) };
   });
-  await audit(req, 'COUPON_UPDATED', 'Coupon', coupon.id);
+  await audit(req, 'COUPON_UPDATED', 'Coupon', coupon.id, {
+    targetLabel: coupon.code,
+    changes,
+  });
   return success(res, coupon, 'Đã cập nhật mã giảm giá.');
 };
 
@@ -73,6 +80,9 @@ export const deleteCouponsById = async (req, res) => {
     await locked.save({ transaction });
     return locked;
   });
-  await audit(req, 'COUPON_DISABLED', 'Coupon', coupon.id);
+  await audit(req, 'COUPON_DISABLED', 'Coupon', coupon.id, {
+    targetLabel: coupon.code,
+    changes: { isActive: { from: true, to: false } },
+  });
   return success(res, null, 'Đã tắt mã giảm giá, giữ lịch sử.');
 };

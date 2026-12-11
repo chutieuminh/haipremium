@@ -5,7 +5,7 @@ import { assertCheckoutSnapshot, assertReplay, requestOrderCode } from '../src/s
 import { expireReservations } from '../src/services/maintenance.js';
 import { validateImageBuffer } from '../src/services/imageValidation.js';
 import { sequelize } from '../src/config.js';
-import { Notification, Order, OrderItem, ProductPackage } from '../src/models.js';
+import { Notification, Order, OrderItem, ProductPackage, Setting } from '../src/models.js';
 const key='f3cf0ced-3f5d-4e72-82fe-811a9c128f1d';
 const quote={expectedPackageId:12,expectedQuantity:2,expectedUnitPrice:95000,expectedTotal:180000};
 test('request key deterministic, account scoped and expiry namespace scoped',()=>{
@@ -24,6 +24,7 @@ test('replay validates same order snapshot',()=>{
  assert.throws(()=>assertReplay(order,{...quote,expectedPackageId:99}),{statusCode:409});
 });
 test('expiry cancels only new pending customer requests under row lock',async t=>{
+ t.mock.method(Setting,'findAll',async()=>[]);
  const tx={LOCK:{UPDATE:'UPDATE'}},old=new Date('2020-01-01T00:00:00Z');
  const orders=[{id:1,userId:2,orderCode:'HPQ111',orderStatus:'pending',createdAt:old,async save(){}},{id:2,orderCode:'HPA222',orderStatus:'pending',createdAt:old,async save(){}},{id:3,orderCode:'HPQ333',orderStatus:'processing',createdAt:old,async save(){}}];
  t.mock.method(Notification,'create',async()=>({}));

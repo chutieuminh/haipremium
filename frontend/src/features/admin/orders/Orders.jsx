@@ -1,7 +1,7 @@
 import { ServerPagination } from '../shared/ServerPagination.jsx';
 import { useEffect, useMemo, useRef, useState } from 'react';
 
-import { BadgeCheck, Check, CheckCircle2, Copy, FileText, Hourglass, Info, Package, Phone, Plus, ReceiptText, Send, ShoppingBag, Truck, UserRound } from 'lucide-react';
+import { Check, Copy } from 'lucide-react';
 import { api } from "../../../services/api/client";
 import { formatCurrency } from "../../catalog/productData";
 import { newRequestId } from "../../../shared/utils/requestId";
@@ -311,7 +311,7 @@ export function OrdersAdminCrud({ serverMeta,serverLoading,setServerPage,setServ
       ) : (
         <section className="ao-form-section">
           <div className="ao-form-section__head">
-            <Package size={15} />
+
             <h3>Thông tin gói &amp; đặt đơn</h3>
           </div>
           <div className="ao-form-grid">
@@ -404,7 +404,7 @@ export function OrdersAdminCrud({ serverMeta,serverLoading,setServerPage,setServ
 
       <section className="ao-form-section">
         <div className="ao-form-section__head">
-          <UserRound size={15} />
+
           <h3>Khách hàng &amp; trạng thái</h3>
         </div>
         <div className="ao-form-grid">
@@ -447,7 +447,7 @@ export function OrdersAdminCrud({ serverMeta,serverLoading,setServerPage,setServ
 
       <section className="ao-form-section">
         <div className="ao-form-section__head">
-          <FileText size={15} />
+
           <h3>Ghi chú xử lý</h3>
         </div>
         <div className="ao-form-grid">
@@ -474,33 +474,25 @@ export function OrdersAdminCrud({ serverMeta,serverLoading,setServerPage,setServ
 
   const kpiCards = [
     {
-      key: 'all',
-      icon: ReceiptText,
-      tone: 'brand',
+      key: 'all',      tone: 'brand',
       label: 'Tổng đơn hàng',
       value: stats.all,
       sub: `Tổng giá trị ${formatCurrency(stats.totalValue)}`,
     },
     {
-      key: 'pending',
-      icon: Hourglass,
-      tone: 'amber',
+      key: 'pending',      tone: 'amber',
       label: 'Chờ xác nhận',
       value: stats.pending,
       sub: stats.pending > 0 ? 'Cần duyệt ngay' : 'Đã duyệt hết',
     },
     {
-      key: 'processing',
-      icon: Truck,
-      tone: 'sky',
+      key: 'processing',      tone: 'sky',
       label: 'Đang xử lý',
       value: stats.processing,
       sub: stats.processing > 0 ? 'Chờ bàn giao tài khoản' : 'Không tồn đọng',
     },
     {
-      key: 'completed',
-      icon: BadgeCheck,
-      tone: 'emerald',
+      key: 'completed',      tone: 'emerald',
       label: 'Đã hoàn thành',
       value: stats.completed,
       sub: `Thu về ${formatCurrency(stats.completedRevenue)}`,
@@ -519,9 +511,7 @@ export function OrdersAdminCrud({ serverMeta,serverLoading,setServerPage,setServ
     <>
       <div className="admin-orders-workspace ao-workspace">
         <div className="ao-kpi-grid">
-          {kpiCards.map((card) => {
-            const Icon = card.icon;
-            const active = statusFilter === card.key;
+          {kpiCards.map((card) => {            const active = statusFilter === card.key;
             return (
               <article
                 key={card.key}
@@ -537,7 +527,7 @@ export function OrdersAdminCrud({ serverMeta,serverLoading,setServerPage,setServ
                 }}
                 {...kpiTilt}
               >
-                <span className="ao-kpi-card__icon"><Icon size={20} /></span>
+
                 <div className="ao-kpi-card__body">
                   <small>{card.label}</small>
                   <strong>{card.value}</strong>
@@ -555,7 +545,7 @@ export function OrdersAdminCrud({ serverMeta,serverLoading,setServerPage,setServ
               <p>Nhấn vào bất kỳ đơn hàng nào để xem chi tiết, hoặc duyệt / bàn giao nhanh ở cột thao tác.</p>
             </div>
             <button className="button button--primary pressable" type="button" onClick={create}>
-              <Plus size={16} /> Tạo đơn mới
+               Tạo đơn mới
             </button>
           </div>
 
@@ -597,7 +587,7 @@ export function OrdersAdminCrud({ serverMeta,serverLoading,setServerPage,setServ
 
           {pageRows.length === 0 ? (
             <div className="admin-empty-box">
-              <ShoppingBag size={26} />
+
               <strong>Không tìm thấy đơn hàng phù hợp</strong>
               <span>Thử chọn bộ lọc trạng thái khác hoặc tạo đơn thủ công mới.</span>
             </div>
@@ -652,7 +642,7 @@ export function OrdersAdminCrud({ serverMeta,serverLoading,setServerPage,setServ
                           </button>
                         </div>
                         <span className="ao-item-summary" title={summarizeItems(order.items)}>
-                          <Package size={12} />
+
                           <span>{summarizeItems(order.items)}</span>
                         </span>
                       </div>
@@ -663,7 +653,7 @@ export function OrdersAdminCrud({ serverMeta,serverLoading,setServerPage,setServ
                           <small title={order.customerEmail}>{order.customerEmail || '-'}</small>
                           {order.customerPhone && (
                             <span className="ao-customer-phone">
-                              <Phone size={11} /> {order.customerPhone}
+                               {order.customerPhone}
                             </span>
                           )}
                         </div>
@@ -695,7 +685,7 @@ export function OrdersAdminCrud({ serverMeta,serverLoading,setServerPage,setServ
                             disabled={isBusy}
                             onClick={() => confirmOrder(order)}
                           >
-                            <CheckCircle2 size={14} /> Xác nhận
+                             Xác nhận
                           </button>
                         )}
                         {group === 'processing' && (
@@ -705,16 +695,16 @@ export function OrdersAdminCrud({ serverMeta,serverLoading,setServerPage,setServ
                             disabled={isBusy}
                             onClick={() => deliverOrder(order)}
                           >
-                            <Send size={14} /> Bàn giao
+                             Bàn giao
                           </button>
                         )}
 
                         <AdminActionMenu
                           items={[
-                            { label: 'Xem thông tin', icon: Info, onClick: () => view(order) },
+                            { label: 'Xem thông tin',  onClick: () => view(order) },
                             { label: 'Sửa', onClick: () => edit(order) },
-                            group === 'pending' && { label: 'Xác nhận đơn', icon: CheckCircle2, onClick: () => confirmOrder(order) },
-                            group === 'processing' && { label: 'Xác nhận bàn giao', icon: Send, primary: true, onClick: () => deliverOrder(order) },
+                            group === 'pending' && { label: 'Xác nhận đơn',  onClick: () => confirmOrder(order) },
+                            group === 'processing' && { label: 'Xác nhận bàn giao',  primary: true, onClick: () => deliverOrder(order) },
                             !['completed', 'cancelled'].includes(group) && { label: 'Hủy đơn', danger: true, onClick: () => remove(order) },
                           ]}
                         />

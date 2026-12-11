@@ -4,7 +4,11 @@ import { sequelize } from '../config.js';
 // Additive only: legacy names, prices and order snapshots are never rewritten.
 export async function ensureCatalogColumns(query = sequelize.getQueryInterface()) {
   const columns = {
-    users: {internalNote:{type:DataTypes.TEXT,allowNull:true}},
+    users: {
+      googleSubject: { type: DataTypes.STRING(255).BINARY, allowNull: true },
+      adminPermissions: { type: DataTypes.JSON, allowNull: true },
+      internalNote: { type: DataTypes.TEXT, allowNull: true },
+    },
     order_items: {
       unitCostSnapshot:{type:DataTypes.DECIMAL(12,2),allowNull:true},
       durationSnapshot:{type:DataTypes.STRING(80),allowNull:true},
@@ -22,6 +26,7 @@ export async function ensureCatalogColumns(query = sequelize.getQueryInterface()
       telegramNextAttemptAt:{type:DataTypes.DATE,allowNull:true},
       telegramAttempts:{type:DataTypes.INTEGER.UNSIGNED,allowNull:false,defaultValue:0},
     },
+    support_requests: {telegramPending:{type:DataTypes.BOOLEAN,allowNull:false,defaultValue:false},telegramNextAttemptAt:{type:DataTypes.DATE,allowNull:true},telegramAttempts:{type:DataTypes.INTEGER.UNSIGNED,allowNull:false,defaultValue:0}},
     products: {sortOrder:{type:DataTypes.INTEGER.UNSIGNED,allowNull:false,defaultValue:0}},
     product_packages: {
       costPrice:{type:DataTypes.DECIMAL(12,2),allowNull:true},
@@ -37,6 +42,15 @@ export async function ensureCatalogColumns(query = sequelize.getQueryInterface()
       try { await query.addColumn(table,name,definition); }
       catch(error) { if((error.original?.code || error.parent?.code)!=='ER_DUP_FIELDNAME') throw error; }
     }
+  }
+  const supportIndexes=await query.showIndex('support_requests');
+  if(!supportIndexes.some(i=>i.name==='hp_support_telegram_due')){try{await query.addIndex('support_requests',['telegramPending','telegramNextAttemptAt'],{name:'hp_support_telegram_due'});}catch(error){if((error.original?.code||error.parent?.code)!=='ER_DUP_KEYNAME')throw error;}}
+  const userIndexes = await query.showIndex('users');
+  const googleIndex = userIndexes.find(i => i.name === 'hp_users_google_subject');
+  if (googleIndex && !googleIndex.unique) throw new Error('Google subject index must be unique');
+  if (!googleIndex) {
+    try { await query.addIndex('users', ['googleSubject'], { name: 'hp_users_google_subject', unique: true }); }
+    catch (error) { if ((error.original?.code || error.parent?.code) !== 'ER_DUP_KEYNAME') throw error; }
   }
   const itemIndexes = await query.showIndex('order_items');
   if(!itemIndexes.some(i=>i.name==='hp_order_items_expiry')){

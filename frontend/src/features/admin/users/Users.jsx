@@ -1,7 +1,7 @@
 import { ServerPagination } from '../shared/ServerPagination.jsx';
 import { useEffect, useMemo, useState } from 'react';
 
-import { CheckCircle2, Clock3, Info, Lock, Mail, Phone, Plus, Unlock, UsersRound } from 'lucide-react';
+
 import { api } from "../../../services/api/client";
 import { extractApiError, isValidPhone, normalizePhone, utf8ByteLength } from "../../auth/authValidation";
 
@@ -134,35 +134,45 @@ export function UsersAdminCrud({ serverMeta,serverLoading,setServerPage,setServe
     }
   };
 
+  const remove = async (user) => {
+    const ok = await confirmAction(
+      `Xóa vĩnh viễn tài khoản ${user.fullName || user.email}? Chỉ xóa được tài khoản chưa phát sinh đơn hàng hoặc hỗ trợ; thao tác này không thể hoàn tác.`,
+    );
+    if (!ok) return;
+    setBusyId(user.id);
+    try {
+      const payload = await api.delete(`/admin/users/${user.id}`, { auth: true });
+      notify(payload.message);
+      setViewing((current) => (current?.id === user.id ? null : current));
+      await reload();
+    } catch (error) {
+      notify(extractApiError(error), 'error');
+    } finally {
+      setBusyId(null);
+    }
+  };
+
   const kpiCards = [
     {
-      key: 'all',
-      icon: UsersRound,
-      tone: 'brand',
+      key: 'all',      tone: 'brand',
       label: 'Tổng khách hàng',
       value: stats.total,
       sub: 'Tài khoản đã đăng ký',
     },
     {
-      key: 'active',
-      icon: CheckCircle2,
-      tone: 'emerald',
+      key: 'active',      tone: 'emerald',
       label: 'Đang hoạt động',
       value: stats.active,
       sub: 'Có thể đặt hàng bình thường',
     },
     {
-      key: 'blocked',
-      icon: Lock,
-      tone: 'amber',
+      key: 'blocked',      tone: 'amber',
       label: 'Đã khóa',
       value: stats.blocked,
       sub: stats.blocked > 0 ? 'Tạm ngừng truy cập' : 'Không có tài khoản khóa',
     },
     {
-      key: 'recent',
-      icon: Clock3,
-      tone: 'sky',
+      key: 'recent',      tone: 'sky',
       label: 'Mới trong 7 ngày',
       value: stats.recent,
       sub: `${stats.withPhone} khách có SĐT`,
@@ -179,9 +189,7 @@ export function UsersAdminCrud({ serverMeta,serverLoading,setServerPage,setServe
     <>
       <div className="ap-workspace">
         <div className="ao-kpi-grid">
-          {kpiCards.map((card) => {
-            const Icon = card.icon;
-            const clickable = card.key !== 'recent';
+          {kpiCards.map((card) => {            const clickable = card.key !== 'recent';
             const selected = clickable && statusFilter === card.key;
             return (
               <article
@@ -198,7 +206,7 @@ export function UsersAdminCrud({ serverMeta,serverLoading,setServerPage,setServe
                 } : undefined}
                 {...kpiTilt}
               >
-                <span className="ao-kpi-card__icon"><Icon size={20} /></span>
+
                 <div className="ao-kpi-card__body">
                   <small>{card.label}</small>
                   <strong>{card.value}</strong>
@@ -216,7 +224,7 @@ export function UsersAdminCrud({ serverMeta,serverLoading,setServerPage,setServe
               <p>Nhấn vào bất kỳ khách hàng nào để xem chi tiết, chỉnh sửa hoặc khóa/mở khóa nhanh.</p>
             </div>
             <button className="button button--primary pressable" type="button" onClick={create}>
-              <Plus size={16} /> Thêm khách hàng
+               Thêm khách hàng
             </button>
           </div>
 
@@ -258,7 +266,7 @@ export function UsersAdminCrud({ serverMeta,serverLoading,setServerPage,setServe
 
           {pageRows.length === 0 ? (
             <div className="admin-empty-box">
-              <UsersRound size={26} />
+
               <strong>Không tìm thấy khách hàng phù hợp</strong>
               <span>Thử thay đổi bộ lọc trạng thái hoặc thêm tài khoản mới.</span>
             </div>
@@ -296,13 +304,13 @@ export function UsersAdminCrud({ serverMeta,serverLoading,setServerPage,setServe
                           <span className="ap-badge-pill">#{user.id}</span>
                         </div>
                         <small className="au-inline-meta" title={user.email}>
-                          <Mail size={12} /> <span>{user.email}</span>
+                           <span>{user.email}</span>
                         </small>
                       </div>
 
                       <div className="ap-cell-price">
                         <div className="au-inline-meta au-inline-meta--strong">
-                          <Phone size={12} /> <span>{user.phone || 'Chưa cập nhật'}</span>
+                           <span>{user.phone || 'Chưa cập nhật'}</span>
                         </div>
                         <small>Tạo ngày {formatUserDate(user.createdAt)}</small>
                       </div>
@@ -320,15 +328,16 @@ export function UsersAdminCrud({ serverMeta,serverLoading,setServerPage,setServe
                           disabled={isBusy}
                           onClick={() => toggle(user)}
                         >
-                          {isActive ? <Lock size={13} /> : <Unlock size={13} />}
+
                           {isActive ? 'Khóa' : 'Mở'}
                         </button>
 
                         <AdminActionMenu
                           items={[
-                            { label: 'Xem thông tin', icon: Info, onClick: () => view(user) },
+                            { label: 'Xem thông tin',  onClick: () => view(user) },
                             { label: 'Sửa', onClick: () => edit(user) },
-                            { label: isActive ? 'Khóa tài khoản' : 'Mở khóa', danger: isActive, onClick: () => toggle(user) },
+                            { label: isActive ? 'Khóa tài khoản' : 'Mở khóa', onClick: () => toggle(user) },
+                            { label: 'Xóa tài khoản', danger: true, onClick: () => remove(user) },
                           ]}
                         />
                       </div>
@@ -351,6 +360,7 @@ export function UsersAdminCrud({ serverMeta,serverLoading,setServerPage,setServe
           onClose={() => setViewing(null)}
           onEdit={edit}
           onToggle={toggle}
+          onDelete={remove}
         />
       )}
 

@@ -21,10 +21,10 @@ test('new warranty modes reject inconsistent fields',()=>{
   assert.throws(()=>validatePackage({...base,warrantyMode:'none',warrantyDays:30}));
 });
 test('catalog schema migration adds only missing columns and is repeatable',async()=>{
-  const tables={users:{},products:{},product_packages:{},order_items:{},orders:{}};let adds=0;const indexes=[];
+  const tables={users:{},products:{},product_packages:{},order_items:{},orders:{},support_requests:{}};let adds=0;const indexes=[];
   const query={describeTable:async t=>({...tables[t]}),addColumn:async(t,c,d)=>{adds++;tables[t][c]=d;},showIndex:async()=>indexes,addIndex:async(t,fields,opts)=>indexes.push(opts)};
   await ensureCatalogColumns(query);await ensureCatalogColumns(query);
-  assert.equal(adds,20);assert.equal(indexes.length,4);
+  assert.equal(adds,25);assert.equal(indexes.length,6);assert.ok(tables.support_requests.telegramPending);assert.ok(tables.users.googleSubject);assert.ok(tables.users.adminPermissions);assert.ok(indexes.some(i=>i.name==="hp_users_google_subject" && i.unique));
 });
 
 

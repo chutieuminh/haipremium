@@ -1,3 +1,4 @@
+import { lines } from '../../../shared/utils/websiteSettings';
 import OrderReceipt from "./OrderReceipt.jsx";
 import { Link } from "react-router-dom";
 import {
@@ -152,7 +153,7 @@ export default function CheckoutPage() {
         </ol>
       </div>
 
-      <form className="section co-section" onSubmit={submit}>
+      <form className="section co-section" onSubmit={submit}>{settings.orders_enabled==='false'&&<p className="co-status-note">Cửa hàng đang tạm dừng nhận đơn mới.</p>}{settings.order_instructions&&<p className="hp-config-text">{settings.order_instructions}</p>}{settings.payment_instructions&&<p className="hp-config-text">{settings.payment_instructions}</p>}{settings.order_processing&&<p className="hp-config-text">Thời gian xử lý dự kiến: {settings.order_processing}</p>}
         <div className="container">
           {renewal && (
             <p
@@ -419,7 +420,7 @@ export default function CheckoutPage() {
                       <span>Ghi chú (không bắt buộc)</span>
                     </div>
                     <div className="co-note-chips">
-                      {QUICK_NOTES.map((chip) => {
+                      {(settings.quick_notes?.trim()?lines(settings.quick_notes).map(text=>({label:text,text})):QUICK_NOTES).map((chip) => {
                         const active = form.note.includes(chip.text);
                         return (
                           <button

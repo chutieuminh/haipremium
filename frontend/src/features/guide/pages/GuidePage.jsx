@@ -1,3 +1,5 @@
+import {useCatalog} from '../../catalog/CatalogContext';
+import {parseList,lines} from '../../../shared/utils/websiteSettings';
 import { useState } from 'react';
 import { Link, Navigate, useLocation } from 'react-router-dom';
 import {
@@ -86,6 +88,9 @@ const FAQ_ITEMS = [
 ];
 
 export default function GuidePage() {
+  const {settings}=useCatalog();
+  const steps=parseList(settings.guide_steps,GUIDE_STEPS).map((s,i)=>({...s,num:String(i+1).padStart(2,'0'),Icon:GUIDE_STEPS[i%GUIDE_STEPS.length].Icon}));
+  const faqs=parseList(settings.faq_items,FAQ_ITEMS).filter(x=>x.visible!==false);
   const location = useLocation();
   const [activeTab, setActiveTab] = useState('types');
   const [openFaq, setOpenFaq] = useState(0);
@@ -117,7 +122,7 @@ export default function GuidePage() {
 
       {/* 2. 4 Compact Purchase Steps */}
       <section className="gd-v2-steps" aria-label="Quy trình 4 bước">
-        {GUIDE_STEPS.map(({ num, Icon, title, desc }) => (
+        {steps.map(({ num, Icon, title, desc }) => (
           <article
             key={num}
             className="gd-v2-step tactile-3d is-resting"
@@ -175,7 +180,7 @@ export default function GuidePage() {
               <div className="sp-v2-col sp-v2-col--ok">
                 <h3><CheckCircle2 size={16} /> Nên làm</h3>
                 <ul>
-                  {DO_ITEMS.map((item) => (
+                  {lines(settings.guide_do,DO_ITEMS).map((item) => (
                     <li key={item}><Check size={14} /><span>{item}</span></li>
                   ))}
                 </ul>
@@ -183,7 +188,7 @@ export default function GuidePage() {
               <div className="sp-v2-col sp-v2-col--no">
                 <h3><XCircle size={16} /> Tránh làm</h3>
                 <ul>
-                  {DONT_ITEMS.map((item) => (
+                  {lines(settings.guide_dont,DONT_ITEMS).map((item) => (
                     <li key={item}><XCircle size={14} /><span>{item}</span></li>
                   ))}
                 </ul>
@@ -193,7 +198,7 @@ export default function GuidePage() {
 
           {activeTab === 'faq' && (
             <div className="gd-v2-faq">
-              {FAQ_ITEMS.map((item, idx) => {
+              {faqs.map((item, idx) => {
                 const expanded = openFaq === idx;
                 return (
                   <article key={item.q} className={`gd-v2-faq__item ${expanded ? 'is-open' : ''}`}>

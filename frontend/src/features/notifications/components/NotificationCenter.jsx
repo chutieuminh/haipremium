@@ -5,7 +5,7 @@ import { api } from "../../../services/api/client";
 import { displayDate } from "../../orders/orderHistory";
 import { useNotify } from "../../checkout/StoreContext";
 const PAGE_SIZE=10;
-const safeLink=link=>typeof link==='string' && (/^\/(?:account|orders)(?:\?|$)/.test(link)||/^\/checkout\?order=/.test(link))?link:null;
+const safeLink=link=>typeof link==='string' && (/^\/(?:account|orders|renew)(?:\?|$)/.test(link)||/^\/checkout\?order=/.test(link))?link:null;
 export default function NotificationCenter() {
   const [open,setOpen]=useState(false),[items,setItems]=useState([]),[unread,setUnread]=useState(0),[page,setPage]=useState(1),[totalPages,setTotalPages]=useState(1),[loading,setLoading]=useState(true),[error,setError]=useState(''),[busy,setBusy]=useState(false),[onlyUnread,setOnlyUnread]=useState(false);
   const root=useRef(null),trigger=useRef(null),serial=useRef(0),alive=useRef(true),action=useRef(false);

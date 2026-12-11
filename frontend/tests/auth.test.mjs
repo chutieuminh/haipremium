@@ -43,7 +43,7 @@ test('validateLoginForm does not artificially enforce 8-char minLength on existi
   assert.notEqual(validateLoginForm({ email: 'user@example.com', password: '' }), '');
 });
 
-test('validateRegisterForm enforces required phone, confirmPassword, UTF-8 byte limit and terms', () => {
+test('validateRegisterForm enforces required phone, confirmPassword, UTF-8 byte limit', () => {
   const valid = {
     fullName: 'Nguyễn Văn A',
     email: 'nguyen.a@gmail.com',
@@ -61,7 +61,7 @@ test('validateRegisterForm enforces required phone, confirmPassword, UTF-8 byte 
   assert.equal(utf8ByteLength(vnLong), 90);
   assert.match(validateRegisterForm({ ...valid, password: vnLong, confirmPassword: vnLong }), /72 byte/);
   assert.match(validateRegisterForm({ ...valid, confirmPassword: 'OtherPassword123' }), /không khớp/);
-  assert.match(validateRegisterForm({ ...valid, agreed: false }), /điều khoản/);
+  assert.equal(validateRegisterForm({...valid,agreed:false}),'');
 });
 
 test('extractApiError surfaces field validation messages from backend 422 payloads', () => {

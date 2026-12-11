@@ -1,6 +1,6 @@
 import { useRef } from 'react';
 import { createPortal } from 'react-dom';
-import { Calendar, Check, Copy, Eye, EyeOff, Pencil, Tag, X } from 'lucide-react';
+import { Check, Copy, X } from 'lucide-react';
 
 import { formatCurrency } from "../../catalog/productData";
 
@@ -54,7 +54,7 @@ export default function CouponDetailModal({ item, onClose, onEdit, onToggle, onC
         <div className="ao-detail-body">
           <div className="ao-detail-card">
             <div className="ao-detail-card__head">
-              <Tag size={15} />
+
               <h3>Giá trị &amp; điều kiện</h3>
             </div>
             <dl className="ao-detail-meta">
@@ -79,7 +79,7 @@ export default function CouponDetailModal({ item, onClose, onEdit, onToggle, onC
 
           <div className="ao-detail-card">
             <div className="ao-detail-card__head">
-              <Calendar size={15} />
+
               <h3>Giới hạn &amp; hiệu lực</h3>
             </div>
             <dl className="ao-detail-meta">
@@ -116,13 +116,13 @@ export default function CouponDetailModal({ item, onClose, onEdit, onToggle, onC
               className={`ao-foot-btn ${item.isActive ? 'ao-foot-btn--danger' : 'ao-foot-btn--ghost'} pressable`}
               onClick={() => onToggle(item)}
             >
-              {item.isActive ? <EyeOff size={14} /> : <Eye size={14} />}
+
               {item.isActive ? 'Tắt mã' : 'Bật lại mã'}
             </button>
           </div>
           <div className="ao-detail-footer__right">
             <button type="button" className="ao-foot-btn ao-foot-btn--primary pressable" onClick={() => onEdit(item)}>
-              <Pencil size={14} /> Chỉnh sửa
+               Chỉnh sửa
             </button>
           </div>
         </div>

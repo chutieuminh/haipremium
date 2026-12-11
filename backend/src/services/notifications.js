@@ -1,3 +1,4 @@
+import { getWebsiteSettings } from './websiteSettings.js';
 import { sequelize } from '../config.js';
 import { Notification } from '../models.js';
 
@@ -35,7 +36,10 @@ export async function notifyOrder(order, event, transaction) {
     completed: ['Đơn hàng hoàn thành', 'Đơn hàng đã hoàn thành. Bạn có thể xem lịch sử hoặc yêu cầu hỗ trợ.'],
     cancelled: ['Đơn hàng đã hủy', 'Đơn hàng đã được hủy. Bạn có thể gửi yêu cầu hỗ trợ nếu cần.'],
   };
-  const [title,message] = descriptions[event];
+  const [title,defaultMessage] = descriptions[event];
+  let message=defaultMessage;
+  try {const settings=await getWebsiteSettings({transaction});message=settings['notify_order_'+event]||defaultMessage;}catch{}
+  message=String(message).slice(0,440);
   return notify(order.userId,'order',title,`${order.orderCode}: ${message}`,`/orders?order=${encodeURIComponent(order.orderCode)}`,transaction);
 }
 export const notifySupport = (request,transaction) => notify(request.userId,'system','Cập nhật yêu cầu hỗ trợ',`Yêu cầu #${request.id} đã được cập nhật. Xem phản hồi trong trang tài khoản.`, '/account?tab=support',transaction);

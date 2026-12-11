@@ -1,6 +1,6 @@
 import { useRef } from 'react';
 import { createPortal } from 'react-dom';
-import { Eye, EyeOff, FileText, Pencil, Tag, Trash2, X } from 'lucide-react';
+import { X } from 'lucide-react';
 import { assetUrl } from "../../../services/api/client";
 import { formatCurrency } from "../../catalog/productData";
 
@@ -50,7 +50,7 @@ export default function ProductDetailModal({ product, busy = false, onClose, onE
         <div className="ao-detail-body">
           <div className="ao-detail-card">
             <div className="ao-detail-card__head">
-              <Tag size={15} />
+
               <h3>Thông số &amp; hiển thị</h3>
             </div>
             <dl className="ao-detail-meta">
@@ -101,7 +101,7 @@ export default function ProductDetailModal({ product, busy = false, onClose, onE
 
           <div className="ao-detail-card">
             <div className="ao-detail-card__head">
-              <FileText size={15} />
+
               <h3>Chính sách &amp; hướng dẫn</h3>
             </div>
             {warranty && (
@@ -131,16 +131,16 @@ export default function ProductDetailModal({ product, busy = false, onClose, onE
         <div className="ao-detail-footer">
           <div className="ao-detail-footer__left">
             <button type="button" className="ao-foot-btn ao-foot-btn--danger pressable" disabled={busy} onClick={() => onDelete(product)}>
-              <Trash2 size={14} /> Xóa sản phẩm
+               Xóa sản phẩm
             </button>
           </div>
           <div className="ao-detail-footer__right">
             <button type="button" className="ao-foot-btn ao-foot-btn--ghost pressable" disabled={busy} onClick={() => onToggle(product)}>
-              {isActive ? <EyeOff size={14} /> : <Eye size={14} />}
+
               {isActive ? 'Ẩn sản phẩm' : 'Hiện sản phẩm'}
             </button>
             <button type="button" className="ao-foot-btn ao-foot-btn--primary pressable" disabled={busy} onClick={() => onEdit(product)}>
-              <Pencil size={14} /> Chỉnh sửa
+               Chỉnh sửa
             </button>
           </div>
         </div>

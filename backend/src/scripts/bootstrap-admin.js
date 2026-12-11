@@ -10,7 +10,7 @@ try {
   await sequelize.transaction(async transaction=>{
     const existing=await User.findOne({where:{email},transaction,lock:transaction.LOCK.UPDATE});
     if(existing){if(existing.role!=='admin')throw new AppError('Email already belongs to a customer; refusing to promote.',409); console.log('Admin already exists; no changes.');return;}
-    await User.create({email,fullName:'Hải Premium Admin',passwordHash:await bcrypt.hash(password,12),role:'admin',status:'active'},{transaction});
+    await User.create({email,fullName:'Hải Premium Admin',passwordHash:await bcrypt.hash(password,12),role:'admin',adminPermissions:null,status:'active'},{transaction});
     console.log('Admin created.');
   });
 } catch(error){console.error(error instanceof AppError?error.message:error.name);process.exitCode=1;}

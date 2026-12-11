@@ -96,24 +96,25 @@
 }
 
 .admin-action-menu__trigger {
-  width: 38px;
-  height: 38px;
-  min-width: 38px !important;
+  width: 34px;
+  height: 34px;
+  min-width: 34px !important;
   padding: 0 !important;
-  border-radius: 12px !important;
-  border: 1px solid #dce5ef !important;
-  background: #fff !important;
-  color: #42526b !important;
+  border-radius: 8px !important;
+  border: 0 !important;
+  background: transparent !important;
+  color: #64748b !important;
   display: inline-grid;
   place-items: center;
-  box-shadow: 0 8px 22px rgba(15, 23, 42, 0.06);
+  box-shadow: none !important;
 }
 
 .admin-action-menu__trigger:hover,
 .admin-action-menu__trigger[aria-expanded="true"] {
-  border-color: #b9d9f4 !important;
-  color: var(--primary) !important;
-  box-shadow: 0 12px 26px rgba(22, 137, 216, 0.12);
+  border: 0 !important;
+  background: transparent !important;
+  color: #0f172a !important;
+  box-shadow: none !important;
 }
 
 .admin-action-menu__trigger--label {

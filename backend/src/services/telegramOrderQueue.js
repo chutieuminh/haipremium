@@ -1,3 +1,5 @@
+import { getIntegrationSettings } from './integrationSettings.js';
+import { audit } from '../common/audit.js';
 import { Op } from 'sequelize';
 import { Order, OrderItem } from '../models.js';
 import { sendTelegram, orderTelegramText, telegramAdminUrl } from './telegram.js';
@@ -11,8 +13,11 @@ export function nextTelegramAttempt(attempts, now = new Date()) {
 // is at-least-once, with the order code available for deduplication by admins.
 export async function flushTelegramOrders({ now = new Date(), send = sendTelegram } = {}) {
   if (!process.env.TELEGRAM_BOT_TOKEN?.trim() || !process.env.TELEGRAM_CHAT_ID?.trim()) return;
+  const {telegram}=await getIntegrationSettings();
+  if(!telegram.orders&&!telegram.renewals)return;
   const due = { telegramPending: true, telegramNextAttemptAt: { [Op.lte]: now } };
-  const candidates = await Order.findAll({ where: due, attributes: ['id', 'telegramAttempts'], order: [['telegramNextAttemptAt', 'ASC']], limit: 20 });
+  const filter=telegram.orders&&telegram.renewals?{}:telegram.orders?{renewalOrderCode:null}:{renewalOrderCode:{[Op.ne]:null}};
+  const candidates = await Order.findAll({ where: {...due,...filter}, attributes: ['id', 'telegramAttempts'], order: [['telegramNextAttemptAt', 'ASC']], limit: 20 });
   for (const candidate of candidates) {
     const attempts = Number(candidate.telegramAttempts || 0) + 1;
     const lease = new Date(Date.now() + 120000);
@@ -24,12 +29,15 @@ export async function flushTelegramOrders({ now = new Date(), send = sendTelegra
     try {
       const order = await Order.findByPk(candidate.id, { include: [{ model: OrderItem, as: 'items' }] });
       if (!order) continue;
-      const sent = await send(orderTelegramText(order), { html: true, adminUrl: telegramAdminUrl() });
+      let delivery={};
+      const sent = await send(orderTelegramText(order,telegram.heading), { html: true, adminUrl: telegramAdminUrl(),onResult:result=>{delivery=result;} });
       await Order.update(sent
         ? { telegramPending: false, telegramNextAttemptAt: null }
         : { telegramNextAttemptAt: nextTelegramAttempt(attempts) }, { where: owned });
+      await audit({},sent?'TELEGRAM_SENT':'TELEGRAM_FAILED','Order',candidate.id,{attempt:attempts,event:order.renewalOrderCode?'renewal':'order',reference:order.orderCode,...delivery});
     } catch {
       await Order.update({ telegramNextAttemptAt: nextTelegramAttempt(attempts) }, { where: owned });
+      await audit({},'TELEGRAM_FAILED','Order',candidate.id,{attempt:attempts});
     }
   }
 }

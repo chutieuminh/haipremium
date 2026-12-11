@@ -30,7 +30,7 @@ export function remainingTimeLabel(ms) {
 /**
  * Builds structured customer service records from real orders + live catalog products.
  */
-export function buildUserServices(orders = [], catalogProducts = [], now = Date.now()) {
+export function buildUserServices(orders = [], catalogProducts = [], now = Date.now(), warningDays = 7) {
   now = new Date(now).getTime();
   const services = [];
   const renewed = new Set(orders.filter(o => o.orderStatus === 'completed' && o.renewalItemId).map(o => Number(o.renewalItemId)));
@@ -74,7 +74,7 @@ export function buildUserServices(orders = [], catalogProducts = [], now = Date.
         if (expired) {
           state = 'expired';
           stateLabel = 'Đã hết hạn';
-        } else if (remainingMs != null && remainingMs <= 7 * DAY) {
+        } else if (remainingMs != null && remainingMs <= warningDays * DAY) {
           state = 'expiring';
           stateLabel = calendarDaysBetween(now, endDate) === 0 ? 'Hết hạn hôm nay' : 'Sắp hết hạn';
         } else {

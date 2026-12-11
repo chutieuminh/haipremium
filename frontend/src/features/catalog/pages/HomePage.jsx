@@ -18,7 +18,7 @@ const packageTilt = createMicroTiltHandlers(3.2);
 function RollingTotal({ value }) { return <strong>{money(useRollingNumber(value, 220))}</strong>; }
 
 export default function HomePage() {
-  const { products, loading, error, reload, totalProducts } = useCatalog();
+  const { products, loading, error, reload, totalProducts, settings } = useCatalog();
   const { cart, addToCart, updateQuantity, removeFromCart, cartTotal, cartCount, syncing } = useStore();
   const { user, openAuthModal } = useAuth();
 
@@ -34,7 +34,7 @@ export default function HomePage() {
   ), [products, query, searchResults]);
   const selectedProduct = products.find((item) => Number(item.id) === Number(selectedId ?? cart[0]?.productId))
     || (selectedFromSearch?.id === selectedId ? selectedFromSearch : null)
-    || products.find((item) => item.slug === 'chatgpt-plus')
+    || products.find((item) => item.slug === (settings.default_product??'chatgpt-plus'))
     || products[0];
 
   useEffect(() => {
@@ -71,7 +71,7 @@ export default function HomePage() {
             const selected = Number(selectedProduct?.id) === Number(product.id);
             return <button key={product.id} disabled={syncing} onClick={() => chooseProduct(product)} onPointerMove={productTilt.onPointerMove} onPointerLeave={productTilt.onPointerLeave} className={`shop-product tactile-3d is-resting ${selected ? 'is-selected' : ''}`}>
               <span className={`shop-product__logo shop-product__logo--${product.slug}`}><img src={assetUrl(product.logo)||'/assets/brand-icon.svg'} alt="" loading="lazy" /></span>
-              <span className="shop-product__copy"><strong>{product.name}</strong><small>{product.packages?.length?`Từ ${money(product.price)}`:'Chưa có gói'}</small></span>
+              <span className="shop-product__copy"><strong>{product.name}</strong>{settings.sales_visible!=='false'&&Number.isFinite(Number(product.soldCount))&&<small>{Number(product.soldCount)} lượt bán</small>}<small>{product.packages?.length?`Từ ${money(product.price)}`:'Chưa có gói'}</small></span>
             </button>;
           })}
           {!visibleProducts.length && <p className="shop-empty">Không tìm thấy sản phẩm phù hợp.</p>}
@@ -153,7 +153,7 @@ export default function HomePage() {
           className={`shop-checkout ${(!cart.length || syncing) ? 'is-disabled' : ''}`}
           to={cart.length && !syncing ? '/checkout' : '/'}
           onClick={(event) => {
-            if (!cart.length || syncing) {
+            if (!cart.length || syncing || settings.orders_enabled==='false') {
               event.preventDefault();
               return;
             }
@@ -165,6 +165,8 @@ export default function HomePage() {
         >
           <Check />Gửi yêu cầu đặt hàng
         </Link>
+        {settings.orders_enabled==='false'&&<p className="shop-note">Cửa hàng đang tạm dừng nhận đơn mới.</p>}
+        {settings.order_instructions&&<p className="hp-config-text">{settings.order_instructions}</p>}
         <p className="shop-secure-note"><ShieldCheck />Cửa hàng sẽ liên hệ để xác nhận</p>
       </aside>
 

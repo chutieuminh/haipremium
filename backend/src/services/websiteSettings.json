@@ -1,0 +1,485 @@
+[
+  [
+    "general",
+    "Thông tin chung",
+    [
+      [
+        "site_name",
+        "Tên website",
+        "text",
+        "Hải Premium"
+      ],
+      [
+        "slogan",
+        "Khẩu hiệu",
+        "text",
+        "Premium Apps"
+      ],
+      [
+        "site_logo",
+        "Logo",
+        "image",
+        ""
+      ],
+      [
+        "site_favicon",
+        "Favicon",
+        "image",
+        ""
+      ],
+      [
+        "business_name",
+        "Tên đơn vị kinh doanh",
+        "text",
+        ""
+      ],
+      [
+        "business_address",
+        "Địa chỉ",
+        "text",
+        ""
+      ],
+      [
+        "site_description",
+        "Giới thiệu cửa hàng",
+        "textarea",
+        ""
+      ],
+      [
+        "copyright",
+        "Nội dung bản quyền",
+        "text",
+        ""
+      ]
+    ]
+  ],
+  [
+    "appearance",
+    "Giao diện cửa hàng",
+    [
+      [
+        "banner_enabled",
+        "Hiện banner",
+        "boolean",
+        "false"
+      ],
+      [
+        "banner_text",
+        "Nội dung banner",
+        "textarea",
+        ""
+      ],
+      [
+        "banner_start",
+        "Bắt đầu (giờ Việt Nam)",
+        "datetime",
+        ""
+      ],
+      [
+        "banner_end",
+        "Kết thúc (giờ Việt Nam)",
+        "datetime",
+        ""
+      ],
+      [
+        "contact_widget_enabled",
+        "Hiện nút hỗ trợ nổi",
+        "boolean",
+        "true"
+      ],
+      [
+        "default_product",
+        "Sản phẩm mặc định (slug)",
+        "text",
+        "chatgpt-plus"
+      ],
+      [
+        "catalog_sort",
+        "Sắp xếp mặc định",
+        "select",
+        "featured",
+        [
+          "featured",
+          "price-asc",
+          "price-desc",
+          "discount"
+        ]
+      ],
+      [
+        "motion_enabled",
+        "Hiệu ứng chuyển động",
+        "boolean",
+        "true"
+      ],
+      [
+        "sales_visible",
+        "Hiện lượt bán",
+        "boolean",
+        "true"
+      ]
+    ]
+  ],
+  [
+    "contact",
+    "Liên hệ & hỗ trợ",
+    [
+      [
+        "hotline",
+        "Hotline",
+        "text",
+        ""
+      ],
+      [
+        "support_email",
+        "Email hỗ trợ",
+        "email",
+        ""
+      ],
+      [
+        "zalo_url",
+        "Zalo cá nhân",
+        "url",
+        "https://zalo.me/0382585350"
+      ],
+      [
+        "zalo_group_url",
+        "Nhóm Zalo",
+        "url",
+        "https://zalo.me/g/gjmweq933"
+      ],
+      [
+        "telegram_url",
+        "Telegram hỗ trợ",
+        "url",
+        "https://t.me/haiborravietnam"
+      ],
+      [
+        "hotline_enabled",
+        "Hiện hotline",
+        "boolean",
+        "true"
+      ],
+      [
+        "email_enabled",
+        "Hiện email",
+        "boolean",
+        "true"
+      ],
+      [
+        "zalo_enabled",
+        "Hiện Zalo",
+        "boolean",
+        "true"
+      ],
+      [
+        "zalo_group_enabled",
+        "Hiện nhóm Zalo",
+        "boolean",
+        "true"
+      ],
+      [
+        "telegram_enabled",
+        "Hiện Telegram",
+        "boolean",
+        "true"
+      ],
+      [
+        "support_open",
+        "Giờ mở cửa",
+        "time",
+        "08:00"
+      ],
+      [
+        "support_close",
+        "Giờ đóng cửa",
+        "time",
+        "23:00"
+      ],
+      [
+        "support_days",
+        "Ngày hỗ trợ",
+        "days",
+        "1,2,3,4,5,6,0"
+      ],
+      [
+        "support_response",
+        "Thời gian phản hồi dự kiến",
+        "text",
+        "3–10 phút"
+      ]
+    ]
+  ],
+  [
+    "orders",
+    "Đơn hàng",
+    [
+      [
+        "orders_enabled",
+        "Nhận đơn hàng mới",
+        "boolean",
+        "true"
+      ],
+      [
+        "order_processing",
+        "Thời gian xử lý dự kiến",
+        "text",
+        "3–10 phút"
+      ],
+      [
+        "order_expiry_hours",
+        "Tự hủy đơn chờ (giờ; 0 = không tự hủy)",
+        "number",
+        "24",
+        0,
+        720
+      ],
+      [
+        "customer_cancel",
+        "Khách được hủy đơn đang chờ",
+        "boolean",
+        "false"
+      ],
+      [
+        "order_instructions",
+        "Hướng dẫn đặt hàng",
+        "textarea",
+        ""
+      ],
+      [
+        "payment_instructions",
+        "Hướng dẫn thanh toán",
+        "textarea",
+        ""
+      ],
+      [
+        "order_success_message",
+        "Thông báo đặt hàng thành công",
+        "textarea",
+        ""
+      ],
+      [
+        "quick_notes",
+        "Mẫu ghi chú nhanh (mỗi dòng một mẫu)",
+        "textarea",
+        ""
+      ]
+    ]
+  ],
+  [
+    "services",
+    "Dịch vụ & gia hạn",
+    [
+      [
+        "expiry_warning_days",
+        "Ngưỡng sắp hết hạn (ngày)",
+        "number",
+        "7",
+        1,
+        90
+      ],
+      [
+        "renew_before",
+        "Cho gia hạn trước hạn",
+        "boolean",
+        "true"
+      ],
+      [
+        "renew_after",
+        "Cho gia hạn sau hạn",
+        "boolean",
+        "true"
+      ],
+      [
+        "renew_reminder_days",
+        "Nhắc hạn (ngày trước hết hạn, cách nhau bằng dấu phẩy)",
+        "reminders",
+        "7,3,1,0"
+      ]
+    ]
+  ],
+  [
+    "policies",
+    "Chính sách",
+    [
+      [
+        "terms",
+        "Điều khoản sử dụng",
+        "textarea",
+        ""
+      ],
+      [
+        "return_policy",
+        "Chính sách đổi trả",
+        "textarea",
+        ""
+      ],
+      [
+        "refund_policy",
+        "Chính sách hoàn tiền",
+        "textarea",
+        ""
+      ],
+      [
+        "payment_policy",
+        "Chính sách thanh toán",
+        "textarea",
+        ""
+      ],
+      [
+        "policy_version",
+        "Phiên bản chính sách",
+        "text",
+        ""
+      ],
+      [
+        "policy_updated",
+        "Ngày cập nhật",
+        "date",
+        ""
+      ]
+    ]
+  ],
+  [
+    "guide",
+    "Hướng dẫn & FAQ",
+    [
+      [
+        "faq_items",
+        "Câu hỏi thường gặp",
+        "faq",
+        "[{\"q\":\"Bao lâu sau khi đặt đơn thì tôi nhận được tài khoản?\",\"a\":\"Thời gian giao dự kiến được hiển thị trong phần đặt hàng và giờ hỗ trợ ở cuối trang này. Cửa hàng liên hệ xác nhận trước khi kích hoạt.\",\"category\":\"order\",\"visible\":true},{\"q\":\"Tôi có cần chuyển khoản trước khi gửi yêu cầu đặt hàng không?\",\"a\":\"Không cần. Bạn gửi yêu cầu đặt hàng miễn phí trên website, đội ngũ Hải Premium sẽ kiểm tra gói và liên hệ xác nhận qua Zalo trước khi thanh toán.\",\"category\":\"order\",\"visible\":true},{\"q\":\"Xem lại mã đơn hàng và trạng thái xử lý ở đâu?\",\"a\":\"Bạn mở mục Lịch sử đơn hàng trên thanh menu bên trái để xem chi tiết từng đơn, trạng thái giao dịch và sao chép mã đơn nhanh chóng.\",\"category\":\"order\",\"visible\":true},{\"q\":\"Gói nâng cấp chính chủ khác gì tài khoản cấp sẵn?\",\"a\":\"Nâng cấp chính chủ kích hoạt trực tiếp trên email cá nhân của bạn, dữ liệu hoàn toàn riêng tư. Tài khoản cấp sẵn có sẵn thông tin đăng nhập để dùng ngay với mức giá tối ưu hơn.\",\"category\":\"account\",\"visible\":true},{\"q\":\"Làm sao để xem lại thông tin tài khoản hoặc key đã mua?\",\"a\":\"Vào mục Gói đang sử dụng trên thanh menu, chọn dịch vụ tương ứng và bấm \\\"Xem tài khoản / Key\\\" để mở thông tin bàn giao bảo mật.\",\"category\":\"account\",\"visible\":true},{\"q\":\"Cần lưu ý gì khi sử dụng tài khoản cấp sẵn hoặc nhóm Family?\",\"a\":\"Với tài khoản cấp sẵn, vui lòng không tự ý đổi mật khẩu, đổi email hoặc bật xác thực 2 bước (2FA), không đăng nhập vượt quá số thiết bị quy định và không tự rời nhóm Family khi còn hạn.\",\"category\":\"account\",\"visible\":true},{\"q\":\"Gia hạn gói có bị mất dữ liệu và lịch sử làm việc không?\",\"a\":\"Với các gói nâng cấp chính chủ, bạn chỉ cần vào mục Gia hạn gói để đặt gia hạn trước hoặc ngay khi hết hạn — toàn bộ dữ liệu và lịch sử làm việc trên tài khoản vẫn được giữ nguyên.\",\"category\":\"warranty\",\"visible\":true}]"
+      ],
+      [
+        "guide_steps",
+        "Các bước mua hàng",
+        "steps",
+        "[{\"title\":\"Chọn gói\",\"desc\":\"Chọn sản phẩm & thời hạn phù hợp\"},{\"title\":\"Đặt đơn\",\"desc\":\"Gửi yêu cầu — chưa cần trả trước\"},{\"title\":\"Xác nhận\",\"desc\":\"Shop nhắn Zalo xác nhận & thanh toán\"},{\"title\":\"Kích hoạt\",\"desc\":\"Nhận tài khoản hoặc nâng cấp ngay\"}]"
+      ],
+      [
+        "guide_do",
+        "Lưu ý nên làm (mỗi dòng một mục)",
+        "textarea",
+        "Đọc mục chi tiết dưới gói trước khi đặt\nĐiền đúng email nhận kích hoạt & SĐT Zalo\nLưu mã đơn trong Lịch sử để gia hạn nhanh"
+      ],
+      [
+        "guide_dont",
+        "Lưu ý không nên làm (mỗi dòng một mục)",
+        "textarea",
+        "Không đổi mật khẩu / bật 2FA gói cấp sẵn\nKhông đăng nhập quá số thiết bị cho phép\nKhông tự rời nhóm Family khi còn hạn"
+      ]
+    ]
+  ],
+  [
+    "notifications",
+    "Thông báo",
+    [
+      [
+        "notice_enabled",
+        "Hiện thông báo cửa hàng",
+        "boolean",
+        "false"
+      ],
+      [
+        "notice_title",
+        "Tiêu đề",
+        "text",
+        ""
+      ],
+      [
+        "notice_message",
+        "Nội dung",
+        "textarea",
+        ""
+      ],
+      [
+        "notice_type",
+        "Loại thông báo",
+        "select",
+        "general",
+        [
+          "general",
+          "promotion",
+          "policy"
+        ]
+      ],
+      [
+        "notice_start",
+        "Bắt đầu (giờ Việt Nam)",
+        "datetime",
+        ""
+      ],
+      [
+        "notice_end",
+        "Kết thúc (giờ Việt Nam)",
+        "datetime",
+        ""
+      ],
+      [
+        "notify_order_created",
+        "Thông báo đơn mới",
+        "textarea",
+        ""
+      ],
+      [
+        "notify_order_processing",
+        "Thông báo đang xử lý",
+        "textarea",
+        ""
+      ],
+      [
+        "notify_order_completed",
+        "Thông báo hoàn thành",
+        "textarea",
+        ""
+      ],
+      [
+        "notify_order_cancelled",
+        "Thông báo hủy đơn",
+        "textarea",
+        ""
+      ],
+      [
+        "renew_notifications",
+        "Nhắc gia hạn trong tài khoản",
+        "boolean",
+        "true"
+      ]
+    ]
+  ],
+  [
+    "seo",
+    "SEO",
+    [
+      [
+        "seo_title",
+        "Tiêu đề SEO",
+        "text",
+        ""
+      ],
+      [
+        "seo_description",
+        "Mô tả SEO",
+        "textarea",
+        ""
+      ],
+      [
+        "seo_image",
+        "Ảnh chia sẻ",
+        "image",
+        ""
+      ],
+      [
+        "canonical_url",
+        "Tên miền chính thức",
+        "url",
+        ""
+      ],
+      [
+        "seo_index",
+        "Cho phép lập chỉ mục",
+        "boolean",
+        "true"
+      ]
+    ]
+  ]
+]

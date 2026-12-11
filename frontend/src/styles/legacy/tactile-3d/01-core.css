@@ -4,30 +4,30 @@
    ========================================================================== */
 
 :root {
-  --hp-bg: #f5f7fb;
-  --hp-bg-subtle: #eef2f8;
+  --hp-bg: #f5f9ff;
+  --hp-bg-subtle: #eaf3fc;
   --hp-surface: #ffffff;
-  --hp-surface-active: #f6f9ff;
-  --hp-border: #e2e8f2;
-  --hp-border-strong: #c8d5ea;
-  --hp-ink: #111827;
-  --hp-ink-2: #374151;
+  --hp-surface-active: #eff8ff;
+  --hp-border: #dce8f5;
+  --hp-border-strong: #b6d4ee;
+  --hp-ink: #0f172a;
+  --hp-ink-2: #334155;
   --hp-muted: #64748b;
-  --hp-brand: #2445b5;
-  --hp-brand-deep: #1c3691;
-  --hp-brand-hover: #1d399c;
-  --hp-brand-soft: #edf2ff;
-  --hp-hairline: rgba(36, 69, 181, 0.3);
-  --hp-success: #0f9f6e;
+  --hp-brand: #0284c7;
+  --hp-brand-deep: #0369a1;
+  --hp-brand-hover: #0369a1;
+  --hp-brand-soft: #e8f5fe;
+  --hp-hairline: rgba(14, 165, 233, 0.3);
+  --hp-success: #059669;
   --hp-success-soft: #ecfdf5;
   --hp-warning: #d97706;
   --hp-shadow-card:
     0 1px 2px rgba(15, 23, 42, 0.04), 0 4px 12px rgba(15, 23, 42, 0.04);
   --hp-shadow-hover:
     0 2px 4px rgba(15, 23, 42, 0.04), 0 12px 28px -6px rgba(15, 23, 42, 0.1),
-    0 4px 10px -2px rgba(36, 69, 181, 0.08);
+    0 4px 10px -2px rgba(2, 132, 199, 0.08);
   --hp-shadow-selected:
-    0 0 0 1.5px #2445b5, 0 10px 24px -8px rgba(36, 69, 181, 0.18);
+    0 0 0 1.5px #0284c7, 0 10px 24px -8px rgba(2, 132, 199, 0.18);
 }
 
 /* ---------- Core Tactile 3D Utility ---------- */

@@ -1,3 +1,4 @@
+import PolicyPage from '../shared/pages/PolicyPage';
 import { lazy, Suspense } from 'react';
 import { Navigate, Route, Routes, useLocation } from 'react-router-dom';
 import Layout from '../shared/components/Layout';
@@ -42,6 +43,7 @@ export default function AppRoutes() {
           <Route path="/renew" element={<ProtectedRoute><ServicePage renew /></ProtectedRoute>} />
           <Route path="/orders" element={<ProtectedRoute><OrderHistoryPage /></ProtectedRoute>} />
           <Route path="/guide" element={<GuidePage />} />
+          <Route path="/policy/:key" element={<PolicyPage />} />
           <Route path="/faq" element={<FaqPage />} />
           <Route path="/support" element={<Navigate to="/faq#contact" replace />} />
           <Route path="/login" element={<AuthPromptRedirect fromLogin />} />

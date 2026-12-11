@@ -38,7 +38,7 @@
 .auth-modal-dialog {
   width: min(460px, 100%);
   display: grid;
-  grid-template-columns: 1fr;
+  grid-template-columns: minmax(0, 1fr);
   border-radius: 24px;
   overflow: hidden;
   background: var(--hp-bg);
@@ -196,14 +196,11 @@
 .auth-modal__main {
   padding: 22px 24px 24px;
   display: grid;
+  grid-template-columns: minmax(0, 1fr);
   gap: 12px;
   align-content: start;
   background-color: var(--hp-bg);
-  background-image: radial-gradient(
-    rgba(36, 69, 181, 0.1) 1px,
-    transparent 1px
-  );
-  background-size: 22px 22px;
+  background-image: none;
 }
 
 .auth-modal__top {
@@ -291,10 +288,158 @@
   margin-top: 2px;
 }
 
+/* ---------- Seamless Google Login Block & Step Card inside Compact Modal ---------- */
+.auth-modal__main .auth-google {
+  margin: 2px 0 0;
+  padding: 0;
+  border: 0;
+  border-radius: 0;
+  background: transparent;
+  box-shadow: none;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 10px;
+  min-width: 0;
+}
+
+.auth-modal__main .auth-google__divider {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 0 6px;
+  color: var(--hp-muted);
+  font-size: 11.5px;
+  font-weight: 600;
+  letter-spacing: 0.15px;
+}
+
+.auth-modal__main .auth-google__divider::before,
+.auth-modal__main .auth-google__divider::after {
+  content: "";
+  flex: 1;
+  height: 1px;
+  background: var(--hp-border-strong, #cbd5e1);
+  opacity: 0.7;
+}
+
+.auth-modal__main .auth-google__button {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  width: 100%;
+  min-width: 0;
+  min-height: 44px;
+  overflow: hidden;
+  filter: drop-shadow(0 2px 6px rgba(15, 23, 42, 0.06));
+}
+
+.auth-modal__main .auth-google__retry {
+  height: 40px;
+  border-radius: 999px;
+  font-size: 13px;
+}
+
+.auth-modal__main .auth-google--step {
+  margin: 0;
+  padding: 20px 22px 22px;
+  border-radius: 18px;
+  border: 1px solid var(--hp-border);
+  background: #ffffff;
+  box-shadow: var(--hp-shadow-card);
+  gap: 14px;
+}
+
+.auth-modal__main .auth-google--step .auth-card__heading {
+  margin: 0;
+}
+
+.auth-modal__main .auth-google--step .auth-card__heading h3 {
+  margin: 0 0 4px;
+  font-size: 19px;
+  letter-spacing: -0.35px;
+  color: var(--hp-ink);
+}
+
+.auth-modal__main .auth-google--step .auth-card__heading p {
+  margin: 0;
+  font-size: 13px;
+  line-height: 1.5;
+  color: var(--hp-muted);
+}
+
+.auth-modal__main .auth-google--step .auth-form-error {
+  margin-bottom: 0;
+}
+
+.auth-modal__main .auth-google--step .auth-form {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 12px;
+}
+
+.auth-modal__main .auth-google--step .input-with-icon {
+  height: 44px;
+}
+
+.auth-modal__main .auth-google--step .input-with-icon input {
+  font-size: 14px !important;
+}
+
+.auth-google__back {
+  width: fit-content;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  border: 0;
+  padding: 5px 10px 5px 6px;
+  border-radius: 8px;
+  background: var(--hp-bg-subtle);
+  color: var(--hp-brand-deep);
+  font-size: 12.5px;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.auth-google__back:hover:not(:disabled) {
+  background: #dbeafe;
+}
+
+.auth-google__email-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  width: fit-content;
+  max-width: 100%;
+  padding: 6px 11px;
+  border-radius: 999px;
+  background: var(--hp-bg);
+  border: 1px solid var(--hp-border);
+  color: var(--hp-ink);
+  font-size: 12.5px;
+  font-weight: 700;
+  overflow-wrap: anywhere;
+}
+
+.auth-google__email-chip svg {
+  flex: 0 0 auto;
+  color: var(--hp-brand);
+}
+
+@keyframes hpAuthSheetUp {
+  from {
+    opacity: 0;
+    transform: translateY(24px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
 @media (max-width: 820px) {
   .auth-modal-dialog {
     width: min(460px, 100%);
-    grid-template-columns: 1fr;
+    grid-template-columns: minmax(0, 1fr);
   }
   .auth-modal__aside {
     display: none;
@@ -305,5 +450,179 @@
   .auth-face--modal {
     padding: 20px 18px;
   }
+  .auth-modal__main .auth-google--step {
+    padding: 18px 16px 20px;
+  }
 }
 
+/* ---------- Mobile-Optimized Bottom Sheet & Touch Ergonomics (<= 640px) ---------- */
+@media (max-width: 640px) {
+  .auth-modal-backdrop {
+    display: flex;
+    align-items: flex-end;
+    justify-content: center;
+    padding: 0;
+    overflow: hidden;
+  }
+
+  .auth-modal-dialog {
+    width: 100%;
+    max-width: 100%;
+    max-height: 92dvh;
+    border-radius: 22px 22px 0 0;
+    border-left: 0;
+    border-right: 0;
+    border-bottom: 0;
+    display: flex;
+    flex-direction: column;
+    overflow: hidden;
+    animation: hpAuthSheetUp 0.24s cubic-bezier(0.22, 1, 0.36, 1) both;
+  }
+
+  .auth-modal-dialog::before {
+    content: "";
+    display: block;
+    width: 38px;
+    height: 4px;
+    border-radius: 999px;
+    background: #cbd5e1;
+    margin: 9px auto 0;
+    flex-shrink: 0;
+  }
+
+  .auth-modal__main {
+    flex: 1 1 auto;
+    min-height: 0;
+    overflow-y: auto;
+    -webkit-overflow-scrolling: touch;
+    padding: 10px 14px calc(20px + env(safe-area-inset-bottom, 0px));
+    gap: 10px;
+  }
+
+  .auth-modal__top {
+    position: sticky;
+    top: 0;
+    z-index: 12;
+    background: var(--hp-bg);
+    margin-top: -10px;
+    padding: 10px 0 6px;
+  }
+
+  .auth-modal__close {
+    width: 38px;
+    height: 38px;
+  }
+
+  .auth-modal__main .auth-tabs button {
+    height: 40px;
+    font-size: 14px;
+  }
+
+  /* Avoid 3D backface / fixed-height clipping inside scrollable mobile sheet */
+  .auth-flip-scene--modal {
+    height: auto !important;
+    perspective: none;
+    transition: none;
+  }
+
+  .auth-flip-scene--modal .auth-flip-card {
+    height: auto;
+    transform: none !important;
+    transform-style: flat;
+    transition: none;
+  }
+
+  .auth-flip-scene--modal .auth-face--front,
+  .auth-flip-scene--modal .auth-face--back {
+    position: static;
+    transform: none !important;
+    backface-visibility: visible;
+    -webkit-backface-visibility: visible;
+  }
+
+  .auth-flip-scene--modal .auth-flip-card:not(.is-flipped) .auth-face--back {
+    display: none;
+  }
+
+  .auth-flip-scene--modal .auth-flip-card.is-flipped .auth-face--front {
+    display: none;
+  }
+
+  .auth-face--modal {
+    padding: 18px 16px;
+    border-radius: 16px;
+  }
+
+  .auth-face--modal .auth-card__heading {
+    margin: 0 0 12px;
+  }
+
+  .auth-face--modal .auth-card__heading h3 {
+    font-size: 18.5px;
+  }
+
+  .auth-face--modal .auth-card__heading p {
+    font-size: 12.5px;
+  }
+
+  .auth-face--modal form {
+    gap: 11px;
+  }
+
+  /* 16px prevents iOS Safari forced auto-zoom on focus */
+  .auth-face--modal .input-with-icon,
+  .auth-modal__main .auth-google--step .input-with-icon {
+    height: 46px;
+    border-radius: 11px;
+  }
+
+  .auth-face--modal .input-with-icon input,
+  .auth-modal__main .auth-google--step .input-with-icon input {
+    font-size: 16px !important;
+  }
+
+  .auth-face--modal .input-with-icon button,
+  .auth-modal__main .auth-google--step .input-with-icon button {
+    width: 38px;
+    height: 38px;
+    padding: 0;
+    display: grid;
+    place-items: center;
+  }
+
+  .auth-modal__main .auth-agree input {
+    width: 20px;
+    height: 20px;
+    flex: 0 0 20px;
+  }
+
+  .auth-modal__main .auth-submit-btn {
+    height: 46px;
+    font-size: 15px;
+  }
+
+  .auth-face--modal .auth-face-switch {
+    margin-top: 12px;
+    padding-top: 10px;
+  }
+
+  .auth-modal__main .auth-google {
+    gap: 8px;
+  }
+
+  .auth-modal__main .auth-google--step {
+    padding: 18px 16px 20px;
+    border-radius: 16px;
+  }
+}
+
+@media (max-width: 380px) {
+  .auth-modal__main {
+    padding: 8px 12px calc(18px + env(safe-area-inset-bottom, 0px));
+  }
+
+  .auth-face--modal,
+  .auth-modal__main .auth-google--step {
+    padding: 16px 14px;
+  }
+}

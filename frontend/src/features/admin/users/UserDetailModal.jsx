@@ -4,7 +4,7 @@ import { api } from '../../../services/api/client';
 import { formatCurrency } from '../../catalog/productData';
 import { formatServiceDate } from '../../services/serviceRecords';
 import { createPortal } from 'react-dom';
-import { Lock, Pencil, ShieldCheck, Unlock, UserRound, X } from 'lucide-react';
+import { X } from 'lucide-react';
 
 import { useModalFocus } from '../shared/Shared';
 
@@ -15,7 +15,7 @@ const SUPPORT_STATUS_LABELS = {
   closed: 'Đã đóng',
 };
 
-export default function UserDetailModal({ user, busy = false, notify, onNoteSaved, onClose, onEdit, onToggle }) {
+export default function UserDetailModal({ user, busy = false, notify, onNoteSaved, onClose, onEdit, onToggle, onDelete }) {
   const modalRef = useRef(null);
   useModalFocus(modalRef, onClose, false);
 
@@ -57,7 +57,7 @@ export default function UserDetailModal({ user, busy = false, notify, onNoteSave
         <div className="ao-detail-body">
           <div className="ao-detail-card">
             <div className="ao-detail-card__head">
-              <UserRound size={15} />
+
               <h3>Thông tin liên hệ</h3>
             </div>
             <dl className="ao-detail-meta">
@@ -82,7 +82,7 @@ export default function UserDetailModal({ user, busy = false, notify, onNoteSave
 
           <div className="ao-detail-card">
             <div className="ao-detail-card__head">
-              <ShieldCheck size={15} />
+
               <h3>Trạng thái tài khoản</h3>
             </div>
             <dl className="ao-detail-meta">
@@ -104,7 +104,7 @@ export default function UserDetailModal({ user, busy = false, notify, onNoteSave
 
         <div className="ao-detail-card hp-admin-extension">
           <div className="ao-detail-card__head">
-            <ShieldCheck size={15} />
+
             <h3>Hồ sơ kinh doanh</h3>
           </div>
           {error && <p role="alert">{error}</p>}
@@ -175,17 +175,27 @@ export default function UserDetailModal({ user, busy = false, notify, onNoteSave
           <div className="ao-detail-footer__left">
             <button
               type="button"
-              className={`ao-foot-btn ${isActive ? 'ao-foot-btn--danger' : 'ao-foot-btn--ghost'} pressable`}
+              className="ao-foot-btn ao-foot-btn--ghost pressable"
               disabled={busy}
               onClick={() => onToggle(user)}
             >
-              {isActive ? <Lock size={14} /> : <Unlock size={14} />}
+
               {isActive ? 'Khóa tài khoản' : 'Mở khóa tài khoản'}
             </button>
+            {onDelete && (
+              <button
+                type="button"
+                className="ao-foot-btn ao-foot-btn--danger pressable"
+                disabled={busy}
+                onClick={() => onDelete(user)}
+              >
+                 Xóa tài khoản
+              </button>
+            )}
           </div>
           <div className="ao-detail-footer__right">
             <button type="button" className="ao-foot-btn ao-foot-btn--primary pressable" disabled={busy} onClick={() => onEdit(user)}>
-              <Pencil size={14} /> Chỉnh sửa
+               Chỉnh sửa
             </button>
           </div>
         </div>
