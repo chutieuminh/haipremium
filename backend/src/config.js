@@ -51,6 +51,7 @@ export const sequelize = new Sequelize(
     host: process.env.DB_HOST || 'localhost',
     port: Number(process.env.DB_PORT || 3306),
     dialect: 'mysql',
+    ...(process.env.DB_SOCKET_PATH ? { dialectOptions: { socketPath: process.env.DB_SOCKET_PATH } } : {}),
     timezone: '+07:00',
     logging: process.env.DB_LOGGING === 'true' ? console.log : false,
     define: {

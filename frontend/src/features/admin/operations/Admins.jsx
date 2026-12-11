@@ -50,13 +50,6 @@ const MAINTENANCE_PRESETS = [
   },
 ];
 
-const getInitials = (name, email) => {
-  const src = String(name || email || 'AD').trim();
-  const parts = src.split(/\s+/).filter(Boolean);
-  if (parts.length >= 2) return `${parts[0][0]}${parts[parts.length - 1][0]}`.toUpperCase();
-  return src.slice(0, 2).toUpperCase();
-};
-
 const PERMISSION_GROUPS = [
   { label: 'Vận hành', keys: ['dashboard', 'orders', 'services', 'support'] },
   { label: 'Sản phẩm & Doanh thu', keys: ['products', 'packages', 'coupons', 'finance'] },
@@ -674,9 +667,6 @@ export function AdminsAdmin({ forcedSection = null, notify, refreshSignal = 0, c
                       <tr key={item.id}>
                         <td data-label="Quản trị viên">
                           <div className="hp-sa-person">
-                            <span className={`hp-sa-avatar ${item.isSuperAdmin ? 'is-super' : ''}`} aria-hidden="true">
-                              {getInitials(item.fullName, item.email)}
-                            </span>
                             <div className="hp-sa-person__info">
                               <strong>
                                 {item.fullName}
@@ -841,9 +831,6 @@ export function AdminsAdmin({ forcedSection = null, notify, refreshSignal = 0, c
                         <tr key={item.userId}>
                           <td data-label="Quản trị viên">
                             <div className="hp-sa-person">
-                              <span className={`hp-sa-avatar ${item.isSuperAdmin ? 'is-super' : ''}`} aria-hidden="true">
-                                {getInitials(item.fullName, item.email)}
-                              </span>
                               <div className="hp-sa-person__info">
                                 <strong>
                                   {item.fullName}

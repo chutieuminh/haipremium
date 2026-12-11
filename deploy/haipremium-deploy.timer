@@ -1,0 +1,10 @@
+[Unit]
+Description=Check for Hai Premium Git updates
+
+[Timer]
+OnBootSec=2min
+OnUnitInactiveSec=2min
+Unit=haipremium-deploy.service
+
+[Install]
+WantedBy=timers.target
