@@ -438,7 +438,7 @@ html.hp-user-theme .co-card--v2 .co-card__title h2 {
   }
 
   html.hp-user-theme .co-section {
-    padding-bottom: 16px !important;
+    padding-bottom: calc(92px + env(safe-area-inset-bottom, 0px)) !important;
   }
 
   html.hp-user-theme .co-v2 .co-layout {

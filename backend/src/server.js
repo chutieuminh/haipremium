@@ -3,16 +3,16 @@ import app from './app.js';
 import { env, sequelize } from './config.js';
 import './models.js';
 import { startMaintenance } from './services/maintenance.js';
-import { ensureSupportAttachmentTable } from './services/supportAttachments.js';
 import { ensureNotificationTable } from './services/notifications.js';
 import { ensureCatalogColumns } from './services/catalogSchema.js';
+import { ensurePasswordResetTable } from './services/passwordReset.js';
 
 const start = async () => {
   try {
     await sequelize.authenticate();
     await ensureCatalogColumns();
     await ensureNotificationTable();
-    await ensureSupportAttachmentTable();
+    await ensurePasswordResetTable();
     console.log('Da ket noi MySQL');
     const server = createServer(app);
 

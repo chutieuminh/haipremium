@@ -7,7 +7,7 @@ import { extractApiError, isValidPhone, normalizePhone, utf8ByteLength } from ".
 
 import { confirmAction } from '../shared/confirmAction';
 import { AdminActionMenu, AdminCrudModal, AdminSearchInput, Field } from '../shared/Shared';
-import { kpiTilt, formatUserDate } from './users.helpers.js';
+import { formatUserDate } from './users.helpers.js';
 import UserDetailModal from './UserDetailModal.jsx';
 
 export function UsersAdminCrud({ serverMeta,serverLoading,setServerPage,setServerQuery,data = [], reload, notify }) {
@@ -118,7 +118,10 @@ export function UsersAdminCrud({ serverMeta,serverLoading,setServerPage,setServe
   const toggle = async (user) => {
     const nextStatus = user.status === 'active' ? 'blocked' : 'active';
     if (nextStatus === 'blocked') {
-      const ok = await confirmAction(`Khóa tài khoản ${user.fullName || user.email}? Mọi phiên đăng nhập hiện tại của khách sẽ bị thu hồi ngay.`);
+      const ok = await confirmAction(
+        `Khóa tài khoản ${user.fullName || user.email}? Mọi phiên đăng nhập hiện tại của khách sẽ bị thu hồi ngay.`,
+        { title: 'Xác nhận khóa tài khoản', confirmLabel: 'Khóa tài khoản', danger: true },
+      );
       if (!ok) return;
     }
     setBusyId(user.id);
@@ -137,6 +140,7 @@ export function UsersAdminCrud({ serverMeta,serverLoading,setServerPage,setServe
   const remove = async (user) => {
     const ok = await confirmAction(
       `Xóa vĩnh viễn tài khoản ${user.fullName || user.email}? Chỉ xóa được tài khoản chưa phát sinh đơn hàng hoặc hỗ trợ; thao tác này không thể hoàn tác.`,
+      { title: 'Xác nhận xóa tài khoản', confirmLabel: 'Xóa vĩnh viễn', danger: true },
     );
     if (!ok) return;
     setBusyId(user.id);
@@ -154,25 +158,29 @@ export function UsersAdminCrud({ serverMeta,serverLoading,setServerPage,setServe
 
   const kpiCards = [
     {
-      key: 'all',      tone: 'brand',
+      key: 'all',
+      tone: 'brand',
       label: 'Tổng khách hàng',
       value: stats.total,
       sub: 'Tài khoản đã đăng ký',
     },
     {
-      key: 'active',      tone: 'emerald',
-      label: 'Đang hoạt động',
+      key: 'active',
+      tone: 'emerald',
+      label: 'Hoạt động',
       value: stats.active,
       sub: 'Có thể đặt hàng bình thường',
     },
     {
-      key: 'blocked',      tone: 'amber',
+      key: 'blocked',
+      tone: 'amber',
       label: 'Đã khóa',
       value: stats.blocked,
       sub: stats.blocked > 0 ? 'Tạm ngừng truy cập' : 'Không có tài khoản khóa',
     },
     {
-      key: 'recent',      tone: 'sky',
+      key: 'recent',
+      tone: 'sky',
       label: 'Mới trong 7 ngày',
       value: stats.recent,
       sub: `${stats.withPhone} khách có SĐT`,
@@ -189,12 +197,13 @@ export function UsersAdminCrud({ serverMeta,serverLoading,setServerPage,setServe
     <>
       <div className="ap-workspace">
         <div className="ao-kpi-grid">
-          {kpiCards.map((card) => {            const clickable = card.key !== 'recent';
+          {kpiCards.map((card) => {
+            const clickable = card.key !== 'recent';
             const selected = clickable && statusFilter === card.key;
             return (
               <article
                 key={card.key}
-                className={`ao-kpi-card ao-kpi-card--${card.tone} tactile-3d is-resting ${selected ? 'is-selected' : ''}`}
+                className={`ao-kpi-card ao-kpi-card--${card.tone} ${clickable ? '' : 'is-static'} ${selected ? 'is-selected' : ''}`}
                 role={clickable ? 'button' : undefined}
                 tabIndex={clickable ? 0 : undefined}
                 onClick={clickable ? () => setStatusFilter(card.key) : undefined}
@@ -204,9 +213,7 @@ export function UsersAdminCrud({ serverMeta,serverLoading,setServerPage,setServe
                     setStatusFilter(card.key);
                   }
                 } : undefined}
-                {...kpiTilt}
               >
-
                 <div className="ao-kpi-card__body">
                   <small>{card.label}</small>
                   <strong>{card.value}</strong>
@@ -224,7 +231,7 @@ export function UsersAdminCrud({ serverMeta,serverLoading,setServerPage,setServe
               <p>Nhấn vào bất kỳ khách hàng nào để xem chi tiết, chỉnh sửa hoặc khóa/mở khóa nhanh.</p>
             </div>
             <button className="button button--primary pressable" type="button" onClick={create}>
-               Thêm khách hàng
+              Thêm khách hàng
             </button>
           </div>
 

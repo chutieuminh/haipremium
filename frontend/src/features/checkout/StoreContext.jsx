@@ -18,25 +18,44 @@ const writeGuest = (items) => {
 
 export function StoreProvider({ children }) {
   const { user, loading } = useAuth();
-  return <StoreSession key={loading ? 'loading' : user?.id ?? 'guest'} user={user} authLoading={loading}>{children}</StoreSession>;
-}
-
-function StoreSession({ children, user, authLoading }) {
-  const { error: catalogError, loading: catalogLoading, products } = useCatalog();
-  const [cart, setCart] = useState(() => user || authLoading ? [] : readGuest());
   const [toast, setToast] = useState(null);
-  const [syncError, setSyncError] = useState('');
-  const [syncing, setSyncing] = useState(Boolean(user || authLoading));
-  const busy = useRef(false);
   const mounted = useRef(true);
   const timer = useRef(null);
   const notify = useCallback((message, type = 'success') => {
     if (!mounted.current) return;
     setToast({ message, type, id: Date.now() });
     clearTimeout(timer.current);
-    timer.current = setTimeout(() => setToast(null), type === 'error' ? 6500 : 3000);
+    timer.current = setTimeout(() => {
+      if (mounted.current) setToast(null);
+    }, type === 'error' ? 6500 : 3000);
   }, []);
-  useEffect(() => { mounted.current = true; return () => { mounted.current = false; clearTimeout(timer.current); }; }, []);
+  useEffect(() => {
+    mounted.current = true;
+    return () => {
+      mounted.current = false;
+      clearTimeout(timer.current);
+    };
+  }, []);
+
+  return (
+    <NotifyContext.Provider value={notify}>
+      <ToastContext.Provider value={toast}>
+        <StoreSession key={loading ? 'loading' : user?.id ?? 'guest'} user={user} authLoading={loading} notify={notify}>
+          {children}
+        </StoreSession>
+      </ToastContext.Provider>
+    </NotifyContext.Provider>
+  );
+}
+
+function StoreSession({ children, user, authLoading, notify }) {
+  const { error: catalogError, loading: catalogLoading, products } = useCatalog();
+  const [cart, setCart] = useState(() => user || authLoading ? [] : readGuest());
+  const [syncError, setSyncError] = useState('');
+  const [syncing, setSyncing] = useState(Boolean(user || authLoading));
+  const busy = useRef(false);
+  const mounted = useRef(true);
+  useEffect(() => { mounted.current = true; return () => { mounted.current = false; }; }, []);
 
   const store = (items) => {
     if (!mounted.current) return;
@@ -147,7 +166,7 @@ function StoreSession({ children, user, authLoading }) {
   const cartCount = cart.reduce((sum, item) => sum + Number(item.quantity), 0);
   const cartTotal = cart.reduce((sum, item) => sum + Number(item.price) * Number(item.quantity), 0);
   const value = useMemo(() => ({cart,syncing,syncError,setCart:store,addToCart,updateQuantity,removeFromCart,clearCart,cartCount,cartTotal,notify,refreshRemoteState}),[cart,syncing,syncError,catalogError,catalogLoading,user,authLoading,notify]);
-  return <NotifyContext.Provider value={notify}><ToastContext.Provider value={toast}><StoreContext.Provider value={value}>{children}</StoreContext.Provider></ToastContext.Provider></NotifyContext.Provider>;
+  return <StoreContext.Provider value={value}>{children}</StoreContext.Provider>;
 }
 export const useNotify = () => useContext(NotifyContext);
 export const useToast = () => useContext(ToastContext);

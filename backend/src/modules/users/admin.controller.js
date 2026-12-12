@@ -2,7 +2,7 @@ import bcrypt from 'bcryptjs';
 
 import { Op } from 'sequelize';
 import { sequelize } from "../../config.js";
-import { Cart, CouponUsage, Order, OrderDelivery, RefreshToken, SupportRequest, User } from "../../models.js";
+import { Cart, CouponUsage, Order, OrderDelivery, RefreshToken, User } from "../../models.js";
 
 import { hasAdminPermission } from '../../common/permissions.js';
 import { AppError, success } from '../../common/http.js';
@@ -159,15 +159,14 @@ export const deleteUsersById = async (req, res) => {
       });
       if (!current) throw new AppError('Không tìm thấy khách hàng.', 404);
 
-      const [orderCount, supportCount, couponUsageCount, deliveryCount] = await Promise.all([
+      const [orderCount, couponUsageCount, deliveryCount] = await Promise.all([
         Order.count({ where: { userId: current.id }, transaction }),
-        SupportRequest.count({ where: { userId: current.id }, transaction }),
         CouponUsage.count({ where: { userId: current.id }, transaction }),
         OrderDelivery.count({ where: { userId: current.id }, transaction }),
       ]);
-      if (orderCount + supportCount + couponUsageCount + deliveryCount > 0) {
+      if (orderCount + couponUsageCount + deliveryCount > 0) {
         throw new AppError(
-          'Không thể xóa vĩnh viễn tài khoản đã có đơn hàng hoặc lịch sử hỗ trợ/giao dịch. Hãy dùng chức năng Khóa tài khoản để giữ dữ liệu.',
+          'Không thể xóa vĩnh viễn tài khoản đã có đơn hàng hoặc lịch sử giao dịch. Hãy dùng chức năng Khóa tài khoản để giữ dữ liệu.',
           409,
         );
       }

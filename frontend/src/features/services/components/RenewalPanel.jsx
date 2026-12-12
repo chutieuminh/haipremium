@@ -1,4 +1,4 @@
-import { useMemo, useState } from 'react';
+import { useEffect, useMemo, useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import {
   AlertCircle,
@@ -32,7 +32,6 @@ const renewalStatuses = {
   cancelled: 'Đã hủy',
   refunded: 'Đã hoàn tiền',
 };
-const formatRenewalDate = new Intl.DateTimeFormat('vi-VN', { timeZone: 'Asia/Ho_Chi_Minh' });
 const isAvailable = (pkg) => pkg.isActive !== false;
 
 function getRenewalStatusTone(status) {
@@ -50,7 +49,6 @@ export default function RenewalPanel({
   syncing,
   zaloUrl,
   focusedKey,
-  onSupportOrder,
   notify,
 }) {
   const navigate = useNavigate();
@@ -156,6 +154,12 @@ export default function RenewalPanel({
     { id: 'active', label: 'Còn hạn dài', count: counts.active },
     ...(counts.waiting > 0 ? [{ id: 'waiting', label: 'Đang chờ duyệt', count: counts.waiting }] : []),
   ];
+
+  useEffect(() => {
+    if (filter === 'waiting' && counts.waiting === 0) {
+      setFilter('all');
+    }
+  }, [filter, counts.waiting]);
 
   return (
     <section className="acc-section rnw-v2 hp-depth-enter">
@@ -295,25 +299,26 @@ export default function RenewalPanel({
             const estimatedEnd = estimatedDate ? formatServiceDate(estimatedDate) : null;
             const pendingOrder = pendingByItem.get(Number(svc.itemId));
             const isFocused = focusedKey === svc.key;
+            const isUnexpiredStack = Boolean(svc.endDate && svc.endDate > new Date());
 
             return (
               <article
                 key={svc.key}
-                className={`rnw-card rnw-v2-card rnw-v2-card--${svc.state} tactile-3d is-resting ${isFocused ? 'is-focused' : ''}`}
+                className={`rnw-card rnw-v2-card rnw-v2-card--${pendingOrder ? 'pending' : svc.state} tactile-3d is-resting ${isFocused ? 'is-focused' : ''}`}
                 onPointerMove={renewTilt.onPointerMove}
                 onPointerLeave={renewTilt.onPointerLeave}
               >
                 <div className="rnw-card__head">
                   <div className="svc-card__brand">
                     <span className="shop-product__logo rnw-v2-logo">
-                      <img src={assetUrl(liveProduct?.logo || svc.logo)} alt="" loading="lazy" />
+                      <img src={assetUrl(liveProduct?.logo || svc.logo) || '/assets/brand-icon.svg'} alt="" loading="lazy" onError={(e) => { e.currentTarget.src = '/assets/brand-icon.svg'; }} />
                     </span>
                     <div className="svc-card__title">
                       <div className="rnw-v2-title-row">
                         <h3>{svc.productName}</h3>
                         {isFocused && <span className="rnw-v2-focus-tag">Đang chọn</span>}
                       </div>
-                      <span>Đang dùng: {svc.packageName}</span>
+                      <span>Đang dùng: {svc.packageName}{svc.quantity > 1 ? ` × ${svc.quantity}` : ''}</span>
                     </div>
                   </div>
                   <span className={`svc-pill svc-pill--${pendingOrder ? 'pending' : svc.state}`}>
@@ -416,7 +421,10 @@ export default function RenewalPanel({
                     <span>
                       {estimatedEnd ? (
                         <>
-                          Gia hạn cộng dồn thời gian còn lại. Hạn mới dự kiến đến <strong>{estimatedEnd}</strong>.
+                          {isUnexpiredStack
+                            ? 'Gia hạn cộng dồn thời gian còn lại. '
+                            : 'Gia hạn tính từ khi kích hoạt lại. '}
+                          Hạn mới dự kiến đến <strong>{estimatedEnd}</strong>.
                         </>
                       ) : (
                         'Shop sẽ xác nhận hạn sử dụng mới khi xử lý yêu cầu gia hạn.'
@@ -460,13 +468,15 @@ export default function RenewalPanel({
                         )}
                       </button>
                     ) : (
-                      <button
-                        type="button"
-                        className="button button--primary pressable"
-                        onClick={() => onSupportOrder(svc.order)}
-                      >
-                        Liên hệ gia hạn
-                      </button>
+                      zaloUrl ? (
+                        <a className="button button--primary pressable" href={zaloUrl} target="_blank" rel="noreferrer">
+                          Liên hệ cửa hàng
+                        </a>
+                      ) : (
+                        <button type="button" className="button button--primary pressable" disabled onClick={() => notify?.('Cửa hàng chưa cấu hình kênh liên hệ.', 'info')}>
+                          Chưa có kênh liên hệ
+                        </button>
+                      )
                     )}
                   </div>
                 </div>
@@ -534,7 +544,7 @@ export default function RenewalPanel({
                     </div>
                     <strong>{title}</strong>
                     {order.createdAt && (
-                      <small>{formatRenewalDate.format(new Date(order.createdAt))}</small>
+                      <small>{formatServiceDate(order.createdAt)}</small>
                     )}
                   </div>
                   <div className="acc-recent-item__right">

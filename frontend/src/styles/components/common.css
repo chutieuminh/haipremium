@@ -572,6 +572,173 @@
   box-shadow: 0 0 0 3px rgba(22, 137, 216, 0.08);
 }
 
+/* Global Toast Notifications */
+.toast {
+  position: fixed;
+  right: 22px;
+  bottom: 24px;
+  z-index: 320;
+  max-width: min(420px, calc(100vw - 32px));
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  padding: 12px 16px;
+  border-radius: 13px;
+  border: 1px solid #d5e2f0;
+  background: #ffffff;
+  color: var(--ink, #0f172a);
+  font-size: 13.5px;
+  font-weight: 650;
+  line-height: 1.4;
+  box-shadow: 0 18px 40px -12px rgba(15, 23, 42, 0.24);
+  animation: hpToastSlideUp 0.22s cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+.toast svg {
+  width: 18px;
+  height: 18px;
+  flex: 0 0 18px;
+}
+
+.toast--success {
+  border-color: #a7f3d0;
+  background: #ecfdf5;
+  color: #065f46;
+}
+
+.toast--success svg {
+  color: #059669;
+}
+
+.toast--error {
+  border-color: #fecaca;
+  background: #fef2f2;
+  color: #991b1b;
+}
+
+.toast--error svg {
+  color: #dc2626;
+}
+
+.toast--info {
+  border-color: #bae6fd;
+  background: #f0f9ff;
+  color: #075985;
+}
+
+.toast--info svg {
+  color: #0284c7;
+}
+
+@keyframes hpToastSlideUp {
+  from {
+    opacity: 0;
+    transform: translateY(12px) scale(0.98);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+@media (max-width: 640px) {
+  .toast {
+    left: 12px;
+    right: 12px;
+    bottom: calc(14px + env(safe-area-inset-bottom, 0px));
+    max-width: none;
+    justify-content: flex-start;
+  }
+}
+
+/* Shared Confirm Modal */
+.hp-confirm-backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: 260;
+  display: grid;
+  place-items: center;
+  padding: 18px;
+  background: rgba(15, 23, 42, 0.52);
+  backdrop-filter: blur(4px);
+  -webkit-backdrop-filter: blur(4px);
+}
+
+.hp-confirm-dialog {
+  width: min(420px, 100%);
+  padding: 22px;
+  border-radius: 18px;
+  border: 1px solid #dce8f5;
+  background: #ffffff;
+  color: var(--ink, #0f172a);
+  box-shadow: 0 28px 60px -16px rgba(15, 23, 42, 0.34);
+  display: grid;
+  gap: 12px;
+}
+
+.hp-confirm-dialog__head {
+  display: flex;
+  align-items: flex-start;
+  gap: 11px;
+}
+
+.hp-confirm-dialog__icon {
+  width: 38px;
+  height: 38px;
+  flex: 0 0 38px;
+  border-radius: 11px;
+  display: grid;
+  place-items: center;
+  background: #fef3c7;
+  color: #d97706;
+}
+
+.hp-confirm-dialog__icon.is-danger {
+  background: #fef2f2;
+  color: #dc2626;
+}
+
+.hp-confirm-dialog h3 {
+  margin: 0;
+  font-size: 16px;
+  font-weight: 800;
+  line-height: 1.35;
+}
+
+.hp-confirm-dialog p {
+  margin: 0;
+  font-size: 13.5px;
+  line-height: 1.55;
+  color: #475569;
+}
+
+.hp-confirm-dialog__actions {
+  display: flex;
+  justify-content: flex-end;
+  gap: 8px;
+  margin-top: 4px;
+}
+
+.hp-confirm-dialog__confirm.is-danger {
+  background: #dc2626 !important;
+  border-color: #dc2626 !important;
+  color: #ffffff !important;
+}
+
+.hp-confirm-dialog__confirm.is-danger:hover:not(:disabled) {
+  background: #b91c1c !important;
+  border-color: #b91c1c !important;
+}
+
+@media (max-width: 520px) {
+  .hp-confirm-dialog__actions {
+    flex-direction: column-reverse;
+  }
+  .hp-confirm-dialog__actions .button {
+    width: 100%;
+  }
+}
+
 /* Maintenance Mode Gate & Admin Notice Banner */
 .hp-maint-banner {
   position: sticky;

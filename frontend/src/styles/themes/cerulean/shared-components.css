@@ -46,3 +46,45 @@ html.hp-user-theme .product-skeleton {
   background-image: none !important;
 }
 
+html.hp-user-theme .sp-valid-ok {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 2px 8px;
+  border-radius: 999px;
+  background: var(--hp-success-soft);
+  color: var(--hp-success);
+  font-size: 11.5px;
+  font-weight: 750;
+  line-height: 1.3;
+}
+
+html.hp-user-theme .shop-note {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px 12px;
+  padding: 10px 13px;
+  border-radius: 11px;
+  border: 1px solid #fde68a;
+  background: #fffbeb;
+  color: #92400e;
+  font-size: 13px;
+  font-weight: 600;
+}
+
+html.hp-user-theme .shop-note button {
+  padding: 5px 11px;
+  border-radius: 8px;
+  border: 1px solid #f59e0b;
+  background: #ffffff;
+  color: #92400e;
+  font-size: 12.5px;
+  font-weight: 700;
+}
+
+html.hp-user-theme .shop-note button:hover {
+  background: #fef3c7;
+}
+

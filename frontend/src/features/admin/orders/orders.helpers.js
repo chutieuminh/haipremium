@@ -1,7 +1,3 @@
-import { createMicroTiltHandlers } from "../../../shared/utils/tactile3d";
-
-export const kpiTilt = createMicroTiltHandlers(2.4);
-
 export const STATUS_LABELS_VI = {
   pending: 'Chờ xác nhận',
   processing: 'Đang xử lý',
@@ -21,12 +17,12 @@ export function getOrderBadgeClass(status) {
 }
 
 export function formatDateParts(dateStr) {
-  if (!dateStr) return { date: '-', time: '' };
+  if (!dateStr) return { date: '—', time: '' };
   const date = new Date(dateStr);
-  if (Number.isNaN(date.getTime())) return { date: '-', time: '' };
+  if (Number.isNaN(date.getTime())) return { date: '—', time: '' };
   return {
-    date: date.toLocaleDateString('vi-VN', { day: '2-digit', month: '2-digit', year: 'numeric' }),
-    time: date.toLocaleTimeString('vi-VN', { hour: '2-digit', minute: '2-digit' }),
+    date: date.toLocaleDateString('vi-VN', { timeZone: 'Asia/Ho_Chi_Minh', day: '2-digit', month: '2-digit', year: 'numeric' }),
+    time: date.toLocaleTimeString('vi-VN', { timeZone: 'Asia/Ho_Chi_Minh', hour: '2-digit', minute: '2-digit' }),
   };
 }
 

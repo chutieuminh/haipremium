@@ -48,7 +48,7 @@ test.after(async () => {
 
 test('permissions helpers treat null adminPermissions as Super Admin and sanitize sub-admin keys', () => {
   const superAdmin = { id: 1, role: 'admin', adminPermissions: null };
-  const subAdmin = { id: 2, role: 'admin', adminPermissions: ['orders', 'support', 'invalid_key', 'orders'] };
+  const subAdmin = { id: 2, role: 'admin', adminPermissions: ['orders', 'invalid_key', 'orders'] };
   const customer = { id: 3, role: 'customer', adminPermissions: null };
 
   assert.equal(isSuperAdmin(superAdmin), true);
@@ -56,14 +56,14 @@ test('permissions helpers treat null adminPermissions as Super Admin and sanitiz
   assert.equal(isSuperAdmin(customer), false);
 
   assert.deepEqual(getUserPermissions(superAdmin), ADMIN_PERMISSION_KEYS);
-  assert.deepEqual(sanitizeAdminPermissions(['orders', 'support', 'bogus', 'orders']), ['orders', 'support']);
+  assert.deepEqual(sanitizeAdminPermissions(['orders', 'support', 'bogus', 'orders']), ['orders']);
   assert.equal(hasAdminPermission(subAdmin, 'orders'), true);
   assert.equal(hasAdminPermission(subAdmin, 'finance'), false);
   assert.equal(hasAdminPermission(superAdmin, 'finance'), true);
 });
 
 test('sub-admin is blocked from unauthorized endpoints and /admin/admins with 403', async (t) => {
-  const subAdmin = { id: 20, role: 'admin', status: 'active', email: 'staff@shop.vn', adminPermissions: ['orders', 'support'] };
+  const subAdmin = { id: 20, role: 'admin', status: 'active', email: 'staff@shop.vn', adminPermissions: ['orders', 'services'] };
   t.mock.method(RefreshToken, 'findOne', async () => ({
     id: 9,
     userId: subAdmin.id,
@@ -82,19 +82,19 @@ test('sub-admin is blocked from unauthorized endpoints and /admin/admins with 40
   const adminsBlocked = await request('/admin/admins', { actor: subAdmin });
   assert.equal(adminsBlocked.status, 403);
 
-  // Order update for cost fields requires finance or orders — subAdmin HAS orders, so try with support-only admin:
-  const supportOnly = { id: 21, role: 'admin', status: 'active', email: 'cs@shop.vn', adminPermissions: ['support'] };
+  // Order update for cost fields requires finance or orders — try with services-only admin:
+  const servicesOnly = { id: 21, role: 'admin', status: 'active', email: 'ops@shop.vn', adminPermissions: ['services'] };
   t.mock.method(RefreshToken, 'findOne', async () => ({
     id: 9,
-    userId: supportOnly.id,
+    userId: servicesOnly.id,
     tokenHash: 'rbac-ver',
     expiresAt: new Date(Date.now() + 60_000),
     revokedAt: null,
   }));
-  t.mock.method(User, 'findByPk', async () => supportOnly);
+  t.mock.method(User, 'findByPk', async () => servicesOnly);
   const orderPutBlocked = await request('/admin/orders/10', {
     method: 'PUT',
-    actor: supportOnly,
+    actor: servicesOnly,
     body: { internalNote: 'nope' },
   });
   assert.equal(orderPutBlocked.status, 403);
@@ -193,10 +193,10 @@ test('Super Admin can promote customer, update sub-admin permissions, revoke adm
   const updated = await request('/admin/admins/50', {
     method: 'PUT',
     actor: superAdmin,
-    body: { isSuperAdmin: false, adminPermissions: ['orders', 'support'], superAdminPassword: superPass },
+    body: { isSuperAdmin: false, adminPermissions: ['orders', 'services'], superAdminPassword: superPass },
   });
   assert.equal(updated.status, 200, JSON.stringify(updated.data));
-  assert.deepEqual(updated.data.data.adminPermissions, ['orders', 'support']);
+  assert.deepEqual(updated.data.data.adminPermissions, ['orders', 'services']);
   assert.equal(audits.at(-1), 'ADMIN_UPDATED');
 
   // Revoking without Step-Up password -> 422; wrong password -> 401; valid password -> 200
@@ -484,7 +484,7 @@ test('permissions fail closed when adminPermissions is missing', () => {
   assert.equal(hasAdminPermission(incomplete, 'finance'), false);
 });
 
-test('orders-only staff cannot change costs or read another customer support attachment', async t => {
+test('orders-only staff cannot change costs', async t => {
   const actor = { id: 71, role: 'admin', status: 'active', adminPermissions: ['orders'] };
   t.mock.method(RefreshToken, 'findOne', async () => ({
     id: 9, userId: actor.id, tokenHash: 'rbac-ver', expiresAt: new Date(Date.now() + 60000),
@@ -493,12 +493,6 @@ test('orders-only staff cannot change costs or read another customer support att
   t.mock.method(sequelize, 'transaction', async () => assert.fail('Unauthorized update must not enter transaction'));
   const cost = await request('/admin/orders/10', { method: 'PUT', actor, body: { extraCost: 10 } });
   assert.equal(cost.status, 403);
-  const { SupportRequest } = await import('../src/models.js');
-  t.mock.method(SupportRequest, 'findOne', async ({ where }) => {
-    assert.equal(where.userId, actor.id);
-    return null;
-  });
-  assert.equal((await request('/support-requests/9/attachments/7', { actor })).status, 404);
 });
 
 test('order serializer removes all cost fields for admins without finance', async () => {

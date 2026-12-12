@@ -53,9 +53,6 @@ export const schemaSpec = {
     },
     "categories": {
       "isActive": "tinyint(1) DEFAULT 1"
-    },
-    "support_requests": {
-      "status": "enum('open','in_progress','resolved','closed') DEFAULT 'open'"
     }
   },
   "restrict": {
@@ -87,10 +84,6 @@ export const schemaSpec = {
       "orderId"
     ],
     "payments": [
-      "orderId"
-    ],
-    "support_requests": [
-      "userId",
       "orderId"
     ],
     "reviews": [

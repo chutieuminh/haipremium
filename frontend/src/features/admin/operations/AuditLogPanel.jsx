@@ -1,10 +1,10 @@
 import { useEffect, useState } from 'react';
 import { useSearchParams } from 'react-router-dom';
-import { ArrowRight, MoreHorizontal, X } from 'lucide-react';
+import { ArrowRight } from 'lucide-react';
 import { api } from '../../../services/api/client';
 import { ADMIN_PERMISSION_MAP } from '../shared/permissions';
-import { AdminSearchInput } from '../shared/Shared';
-import { ServerPagination } from '../shared/ServerPagination';
+import { AdminDialog, AdminSearchInput, AdminStateBox } from '../shared/Shared';
+import { ServerPagination } from '../shared/ServerPagination.jsx';
 
 const ENTITY_OPTIONS = [
   ['all', 'Tất cả phân mục'],
@@ -13,7 +13,6 @@ const ENTITY_OPTIONS = [
   ['ProductPackage', 'Gói sản phẩm'],
   ['Coupon', 'Mã giảm giá'],
   ['User', 'Tài khoản / Admin'],
-  ['SupportRequest', 'Hỗ trợ & bảo hành'],
   ['Setting', 'Cài đặt & Khẩn cấp'],
 ];
 
@@ -23,7 +22,6 @@ const ENTITY_LABELS = {
   ProductPackage: 'Gói sản phẩm',
   Coupon: 'Mã giảm giá',
   User: 'Tài khoản',
-  SupportRequest: 'Phiếu hỗ trợ',
   Setting: 'Cài đặt',
 };
 
@@ -61,7 +59,6 @@ const ACTION_META = {
   USER_UPDATED_BY_ADMIN: { label: 'Cập nhật khách hàng', tone: 'update' },
   USER_STATUS_CHANGED: { label: 'Khóa / mở khách hàng', tone: 'warn' },
   USER_DELETED: { label: 'Xóa vĩnh viễn khách hàng', tone: 'danger' },
-  SUPPORT_REQUEST_UPDATED: { label: 'Phản hồi / cập nhật hỗ trợ', tone: 'update' },
   SETTINGS_UPDATED: { label: 'Cập nhật cấu hình website', tone: 'update' },
   ADMIN_CREATED: { label: 'Tạo quản trị viên mới', tone: 'security' },
   ADMIN_PROMOTED: { label: 'Nâng cấp khách lên Admin', tone: 'security' },
@@ -118,9 +115,6 @@ const FIELD_LABELS = {
   logo: 'Ảnh logo',
   shortDescription: 'Mô tả ngắn',
   description: 'Mô tả chi tiết',
-  warrantyDescription: 'Mô tả bảo hành',
-  usageInstructions: 'Hướng dẫn sử dụng',
-  terms: 'Điều khoản',
   components: 'Thành phần combo',
   code: 'Mã giảm giá',
   discountType: 'Loại giảm giá',
@@ -278,6 +272,7 @@ const csvCell = (raw) => {
 
 export function AuditLogPanel({
   refreshSignal = 0,
+  onLoadingChange,
   defaultScope = 'admin',
   defaultQuery = '',
   defaultFrom = '',
@@ -306,14 +301,16 @@ export function AuditLogPanel({
   const [rows, setRows] = useState([]);
   const [actors, setActors] = useState([]);
   const [meta, setMeta] = useState(null);
-  const [loading, setLoading] = useState(false);
+  const [loading, setLoading] = useState(true);
   const [error, setError] = useState('');
   const [selected, setSelected] = useState(null);
+  const [reloadTick, setReloadTick] = useState(0);
 
   useEffect(() => {
     let live = true;
     const t = setTimeout(() => {
       setLoading(true);
+      onLoadingChange?.(true);
       const params = new URLSearchParams({
         scope,
         page: String(page),
@@ -337,14 +334,18 @@ export function AuditLogPanel({
           if (live) setError(e.message || 'Không thể tải nhật ký hoạt động.');
         })
         .finally(() => {
-          if (live) setLoading(false);
+          if (live) {
+            setLoading(false);
+            onLoadingChange?.(false);
+          }
         });
     }, 180);
     return () => {
       live = false;
       clearTimeout(t);
+      onLoadingChange?.(false);
     };
-  }, [scope, actorId, entityType, from, to, q, page, refreshSignal]);
+  }, [scope, actorId, entityType, from, to, q, page, refreshSignal, reloadTick, onLoadingChange]);
 
   const hasFilters = actorId !== 'all' || entityType !== 'all' || Boolean(from) || Boolean(to) || Boolean(q.trim());
   const resetFilters = () => {
@@ -552,10 +553,16 @@ export function AuditLogPanel({
         )}
       </div>
 
-      {error && <p role="alert" className="hp-sa-error">{error}</p>}
+      {error && <AdminStateBox variant="error" message={error} actionLabel="Thử lại" onAction={() => setReloadTick((n) => n + 1)} />}
 
-      {rows.length === 0 && !loading ? (
-        <p className="hp-admin-empty">Không có bản ghi nhật ký phù hợp bộ lọc hiện tại.</p>
+      {loading && rows.length === 0 ? (
+        <AdminStateBox variant="loading" message="Đang tải nhật ký hoạt động..." />
+      ) : rows.length === 0 ? (
+        <AdminStateBox
+          variant="empty"
+          title="Không có bản ghi nhật ký phù hợp"
+          message="Thử mở rộng khoảng thời gian hoặc thay đổi bộ lọc."
+        />
       ) : (
         <div className="hp-admin-table-scroll">
           <table className="hp-admin-table hp-admin-table--responsive hp-audit-table">
@@ -653,12 +660,11 @@ export function AuditLogPanel({
                     <td className="is-action" onClick={(e) => e.stopPropagation()}>
                       <button
                         type="button"
-                        className="admin-action-menu__trigger"
+                        className="ao-foot-btn"
                         aria-label={hasDetails ? 'Xem chi tiết thay đổi' : 'Xem thông tin nhật ký'}
-                        title={hasDetails ? 'Xem chi tiết thay đổi' : 'Xem thông tin'}
                         onClick={() => setSelected(row)}
                       >
-                        <MoreHorizontal size={18} />
+                        Chi tiết
                       </button>
                     </td>
                   </tr>
@@ -683,14 +689,6 @@ export function AuditLogPanel({
 }
 
 function AuditDetailModal({ row, onClose }) {
-  useEffect(() => {
-    const onKey = (e) => {
-      if (e.key === 'Escape') onClose();
-    };
-    document.addEventListener('keydown', onKey);
-    return () => document.removeEventListener('keydown', onKey);
-  }, [onClose]);
-
   const actionInfo = ACTION_META[row.action] || { label: row.action, tone: 'neutral' };
   const entityLabel = ENTITY_LABELS[row.entityType] || row.entityType || 'Hệ thống';
   const targetLabel = row.metadata?.targetLabel || row.metadata?.orderCode || row.metadata?.email || '';
@@ -698,121 +696,125 @@ function AuditDetailModal({ row, onClose }) {
   const snapshot = extractSnapshotEntries(row.metadata);
   const extras = extractExtraEntries(row.metadata);
 
-  return (
-    <div className="ao-modal-backdrop" role="presentation" onClick={onClose}>
-      <div
-        className="ao-modal hp-audit-modal"
-        role="dialog"
-        aria-modal="true"
-        aria-labelledby="hp-audit-modal-title"
-        onClick={(e) => e.stopPropagation()}
-      >
-        <div className="ao-modal__head">
-          <div>
-            <h3 id="hp-audit-modal-title">{actionInfo.label}</h3>
-            <p className="hp-admin-muted">
-
-              {formatDateTime(row.createdAt)} · Mã thao tác: <code>{row.action}</code>
-            </p>
-          </div>
-          <button type="button" className="ao-modal__close" aria-label="Đóng" onClick={onClose}>
-            <X size={16} />
-          </button>
-        </div>
-
-        <div className="hp-audit-modal__body">
-          <div className="hp-audit-meta-grid">
-            <div>
-              <span>Người thực hiện</span>
-              <strong>{row.actor?.fullName || row.actor?.email || 'Hệ thống'}</strong>
-              {row.actor?.email && <small>{row.actor.email}</small>}
-            </div>
-            <div>
-              <span>Vai trò</span>
-              <strong>
-                {row.actor?.role === 'admin'
-                  ? (row.actor.isSuperAdmin ? 'Super Admin' : 'Admin phụ')
-                  : row.actor?.role === 'customer'
-                    ? 'Khách hàng'
-                    : 'Hệ thống'}
-              </strong>
-            </div>
-            <div>
-              <span>Đối tượng tác động</span>
-              <strong>{entityLabel}{row.entityId ? ` #${row.entityId}` : ''}</strong>
-              {targetLabel && <small>{targetLabel}</small>}
-            </div>
-            <div>
-              <span>Địa chỉ IP</span>
-              <strong>{row.ipAddress || '—'}</strong>
-            </div>
-          </div>
-
-          {diffs.length > 0 && (
-            <div className="hp-audit-detail-section">
-              <h4>Chi tiết dữ liệu đã thay đổi ({diffs.length} trường)</h4>
-              <div className="hp-admin-table-scroll">
-                <table className="hp-admin-table hp-audit-diff-table">
-                  <thead>
-                    <tr>
-                      <th>Trường dữ liệu</th>
-                      <th>Trước khi sửa</th>
-                      <th>Sau khi sửa</th>
-                    </tr>
-                  </thead>
-                  <tbody>
-                    {diffs.map((d) => (
-                      <tr key={d.field}>
-                        <td><strong>{d.label}</strong></td>
-                        <td><span className="hp-diff-chip is-old">{d.from}</span></td>
-                        <td><span className="hp-diff-chip is-new">{d.to}</span></td>
-                      </tr>
-                    ))}
-                  </tbody>
-                </table>
-              </div>
-            </div>
-          )}
-
-          {snapshot.length > 0 && (
-            <div className="hp-audit-detail-section">
-              <h4>Dữ liệu bản ghi</h4>
-              <div className="hp-audit-kv-list">
-                {snapshot.map((s) => (
-                  <div key={s.field} className="hp-admin-line">
-                    <span>{s.label}</span>
-                    <strong>{s.value}</strong>
-                  </div>
-                ))}
-              </div>
-            </div>
-          )}
-
-          {extras.length > 0 && (
-            <div className="hp-audit-detail-section">
-              <h4>Thông tin bổ sung</h4>
-              <div className="hp-audit-kv-list">
-                {extras.map((item) => (
-                  <div key={item.field} className="hp-admin-line">
-                    <span>{item.label}</span>
-                    <strong>{item.value}</strong>
-                  </div>
-                ))}
-              </div>
-            </div>
-          )}
-
-          {diffs.length === 0 && snapshot.length === 0 && extras.length === 0 && (
-            <p className="hp-admin-empty">Thao tác này không ghi nhận thay đổi trường dữ liệu chi tiết.</p>
-          )}
-        </div>
-
-        <div className="ao-modal__foot">
-          <button type="button" className="button button--primary" onClick={onClose}>
-            Đóng
-          </button>
-        </div>
+  const headerContent = (
+    <div className="ao-detail-modal__title">
+      <div className="ao-detail-modal__code-row">
+        <h2>{actionInfo.label}</h2>
+        <span className={`hp-audit-action hp-audit-action--${actionInfo.tone}`}>
+          {entityLabel}
+        </span>
       </div>
+      <p className="ap-detail-head__sub">
+        {formatDateTime(row.createdAt)} · Mã thao tác: <code>{row.action}</code>
+      </p>
     </div>
+  );
+
+  const footer = (
+    <>
+      <div className="ao-detail-footer__left" />
+      <div className="ao-detail-footer__right">
+        <button type="button" className="ao-foot-btn ao-foot-btn--primary" onClick={onClose}>
+          Đóng
+        </button>
+      </div>
+    </>
+  );
+
+  return (
+    <AdminDialog
+      ariaLabel={actionInfo.label}
+      headerContent={headerContent}
+      className="hp-audit-modal"
+      onClose={onClose}
+      footer={footer}
+    >
+      <div className="hp-audit-modal__body">
+        <div className="hp-audit-meta-grid">
+          <div>
+            <span>Người thực hiện</span>
+            <strong>{row.actor?.fullName || row.actor?.email || 'Hệ thống'}</strong>
+            {row.actor?.email && <small>{row.actor.email}</small>}
+          </div>
+          <div>
+            <span>Vai trò</span>
+            <strong>
+              {row.actor?.role === 'admin'
+                ? (row.actor.isSuperAdmin ? 'Super Admin' : 'Admin phụ')
+                : row.actor?.role === 'customer'
+                  ? 'Khách hàng'
+                  : 'Hệ thống'}
+            </strong>
+          </div>
+          <div>
+            <span>Đối tượng tác động</span>
+            <strong>{entityLabel}{row.entityId ? ` #${row.entityId}` : ''}</strong>
+            {targetLabel && <small>{targetLabel}</small>}
+          </div>
+          <div>
+            <span>Địa chỉ IP</span>
+            <strong>{row.ipAddress || '—'}</strong>
+          </div>
+        </div>
+
+        {diffs.length > 0 && (
+          <div className="hp-audit-detail-section">
+            <h4>Chi tiết dữ liệu đã thay đổi ({diffs.length} trường)</h4>
+            <div className="hp-admin-table-scroll">
+              <table className="hp-admin-table hp-admin-table--responsive hp-audit-diff-table">
+                <thead>
+                  <tr>
+                    <th>Trường dữ liệu</th>
+                    <th>Trước khi sửa</th>
+                    <th>Sau khi sửa</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  {diffs.map((d) => (
+                    <tr key={d.field}>
+                      <td data-label="Trường dữ liệu"><strong>{d.label}</strong></td>
+                      <td data-label="Trước khi sửa"><span className="hp-diff-chip is-old">{d.from}</span></td>
+                      <td data-label="Sau khi sửa"><span className="hp-diff-chip is-new">{d.to}</span></td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            </div>
+          </div>
+        )}
+
+        {snapshot.length > 0 && (
+          <div className="hp-audit-detail-section">
+            <h4>Dữ liệu bản ghi</h4>
+            <div className="hp-audit-kv-list">
+              {snapshot.map((s) => (
+                <div key={s.field} className="hp-admin-line">
+                  <span>{s.label}</span>
+                  <strong>{s.value}</strong>
+                </div>
+              ))}
+            </div>
+          </div>
+        )}
+
+        {extras.length > 0 && (
+          <div className="hp-audit-detail-section">
+            <h4>Thông tin bổ sung</h4>
+            <div className="hp-audit-kv-list">
+              {extras.map((item) => (
+                <div key={item.field} className="hp-admin-line">
+                  <span>{item.label}</span>
+                  <strong>{item.value}</strong>
+                </div>
+              ))}
+            </div>
+          </div>
+        )}
+
+        {diffs.length === 0 && snapshot.length === 0 && extras.length === 0 && (
+          <AdminStateBox variant="empty" message="Thao tác này không ghi nhận thay đổi trường dữ liệu chi tiết." compact />
+        )}
+      </div>
+    </AdminDialog>
   );
 }

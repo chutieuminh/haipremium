@@ -1,9 +1,8 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import {readFile} from 'node:fs/promises';
 import app from '../src/app.js';
 import { sequelize } from '../src/config.js';
-import { Notification, SupportAttachment, SupportRequest, AuditLog, Product, ProductPackage, RefreshToken, User, Order, OrderItem, Cart, CartItem, Coupon, Setting } from '../src/models.js';
+import { Notification, AuditLog, Product, ProductPackage, RefreshToken, User, Order, OrderItem, Cart, CartItem, Coupon, Setting } from '../src/models.js';
 import { invalidateSystemControlsCache } from '../src/services/systemControls.js';
 test.beforeEach(t => { invalidateSystemControlsCache(); t.mock.method(Setting, 'findAll', async () => []); });
 import { signAccessToken, signRefreshToken, hashToken } from '../src/common/tokens.js';
@@ -202,33 +201,6 @@ test('notification read endpoints are owner-scoped and idempotent',async t=>{
  assert.equal((await request('/notifications/7/read',{user:customer,method:'PUT'})).status,200);
  assert.equal((await request('/notifications/8/read',{user:customer,method:'PUT'})).status,404);
  assert.equal((await request('/notifications/read-all',{user:customer,method:'PUT'})).status,200);
-});
-
-test('support update notifies the owner once only when content or status changes',async t=>{
- mockAuth(t);const tx={LOCK:{UPDATE:'UPDATE'}},support={id:4,userId:2,status:'open',adminReply:null,async save(){}};let notices=0;
- t.mock.method(sequelize,'transaction',async cb=>cb(tx));t.mock.method(SupportRequest,'findByPk',async(id,opts)=>{assert.equal(opts.lock,'UPDATE');return support;});
- t.mock.method(Notification,'create',async(data,opts)=>{assert.equal(data.userId,2);assert.equal(data.link,'/account?tab=support');assert.equal(opts.transaction,tx);notices++;});
- t.mock.method(AuditLog,'create',async()=>({}));
- const body={status:'resolved',adminReply:'Test response'};
- assert.equal((await request('/admin/support-requests/4',{user:admin,method:'PUT',body})).status,200);
- assert.equal((await request('/admin/support-requests/4',{user:admin,method:'PUT',body})).status,200);assert.equal(notices,1);
-});
-
-test('support multipart accepts up to three valid images atomically and returns metadata only',async t=>{
- mockAuth(t);const tx={LOCK:{UPDATE:'UPDATE'}};const png=await readFile(new URL('../../frontend/public/assets/logos/adobe.png',import.meta.url));let saved=0;
- t.mock.method(sequelize,'transaction',async cb=>cb(tx));t.mock.method(Order,'findOne',async opts=>{assert.equal(opts.where.userId,2);return{id:4};});
- t.mock.method(SupportRequest,'create',async(data,opts)=>{assert.equal(opts.transaction,tx);assert.equal(data.userId,2);return{id:9,get:()=>({...data,id:9})};});
- t.mock.method(SupportAttachment,'create',async(data,opts)=>{assert.equal(opts.transaction,tx);assert.equal(data.requestId,9);assert.deepEqual(data.content,png);return{id:++saved,mimeType:data.mimeType,byteSize:data.byteSize,content:png};});
- const form=new FormData();form.append('subject','Test attachment');form.append('message','Testing image attachment');form.append('orderId','4');for(let i=0;i<3;i++)form.append('images',new Blob([png],{type:'image/png'}),`${i}.png`);
- const response=await fetch(base+'/support-requests',{method:'POST',headers:{Authorization:'Bearer '+token(customer)},body:form});const result=await response.json();assert.equal(response.status,201,JSON.stringify(result));assert.equal(saved,3);assert.equal(result.data.attachments.length,3);assert.equal(result.data.attachments[0].content,undefined);
-});
-test('support upload rejects fake image data before writing',async t=>{
- mockAuth(t);t.mock.method(SupportRequest,'create',async()=>{assert.fail('must not create request');});const form=new FormData();form.append('subject','Test attachment');form.append('message','Testing invalid image');form.append('images',new Blob(['fake'],{type:'image/png'}),'bad.png');const response=await fetch(base+'/support-requests',{method:'POST',headers:{Authorization:'Bearer '+token(customer)},body:form});assert.equal(response.status,422);
-});
-test('support image read is limited to owner or admin and checks attachment parent',async t=>{
- mockAuth(t);const content=Buffer.from('test image');t.mock.method(SupportRequest,'findOne',async opts=>{if(opts.where.userId!==undefined)assert.equal(opts.where.userId,2);return opts.where.id==='9'?{id:9}:null;});t.mock.method(SupportAttachment,'findOne',async opts=>{assert.equal(opts.where.requestId,9);return opts.where.id==='7'?{content,mimeType:'image/png'}:null;});
- for(const user of [customer,admin]){const r=await fetch(base+'/support-requests/9/attachments/7',{headers:{Authorization:'Bearer '+token(user)}});assert.equal(r.status,200);assert.equal(r.headers.get('cache-control'),'private, no-store');assert.deepEqual(Buffer.from(await r.arrayBuffer()),content);}
- assert.equal((await request('/support-requests/10/attachments/7',{user:customer})).status,404);assert.equal((await request('/support-requests/9/attachments/8',{user:customer})).status,404);assert.equal((await request('/support-requests/9/attachments/7')).status,401);
 });
 
 test('admin products exposes actual completed sales and ignores stored marketing counts',async t=>{

@@ -9,7 +9,6 @@ export const ADMIN_PERMISSION_KEYS = [
   'packages',
   'coupons',
   'users',
-  'support',
   'settings',
   'audit',
 ];

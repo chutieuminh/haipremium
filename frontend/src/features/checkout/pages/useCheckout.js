@@ -9,6 +9,7 @@ import { ordersApi } from "../../../services/api/orders";
 import { useRollingNumber } from "../../../shared/utils/tactile3d";
 
 import { useCheckoutCoupon } from "../hooks/useCheckoutCoupon";
+import { extractApiError, isValidEmail, isValidPhone, normalizeEmail, normalizePhone } from "../../auth/authValidation";
 
 export function useCheckout() {
   const {
@@ -194,6 +195,21 @@ export function useCheckout() {
       (appliedCode && !validCoupon)
     )
       return;
+    const trimmedName = String(form.name || "").trim();
+    const normalizedEmail = normalizeEmail(form.email);
+    const normalizedPhone = normalizePhone(form.phone);
+    if (trimmedName.length < 2 || trimmedName.length > 120) {
+      notify("Họ và tên cần có từ 2 đến 120 ký tự.", "error");
+      return;
+    }
+    if (!isValidEmail(normalizedEmail)) {
+      notify("Email không hợp lệ.", "error");
+      return;
+    }
+    if (!isValidPhone(normalizedPhone)) {
+      notify("Số điện thoại không hợp lệ (cần 8–15 chữ số).", "error");
+      return;
+    }
     const item = cart[0];
     const snapshot = {
       expectedPackageId: Number(item.packageId),
@@ -222,9 +238,9 @@ export function useCheckout() {
     setSubmitting(true);
     try {
       const payload = await ordersApi.create({
-          customerName: form.name,
-          customerEmail: form.email,
-          customerPhone: form.phone,
+          customerName: trimmedName,
+          customerEmail: normalizedEmail,
+          customerPhone: normalizedPhone,
           note: form.note,
           couponCode: validCoupon,
           requestId,
@@ -236,7 +252,7 @@ export function useCheckout() {
         savePending(null);
         setRecoveryMessage("");
         await refreshRemoteState();
-        notify(error.message + " Vui lòng kiểm tra lại đơn hàng.", "error");
+        notify(`${extractApiError(error)} Vui lòng kiểm tra lại đơn hàng.`, "error");
       } else {
         setRecoveryMessage(
           "Chưa xác nhận được kết quả gửi đơn. Hãy kiểm tra lại hoặc gửi lại cùng yêu cầu.",

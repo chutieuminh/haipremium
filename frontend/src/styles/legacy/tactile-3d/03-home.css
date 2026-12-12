@@ -1,13 +1,12 @@
 /* ==========================================================================
    HOME PAGE — TRUST STRIP, MACOS 3D TILES, PACKAGES & RECEIPT ORDER CARD
    ========================================================================== */
+/* Product Tiles on Home */
 .shop-search {
   border-radius: 10px;
   border: 1px solid var(--hp-border);
   background: var(--hp-surface);
-  transition:
-    border-color 0.2s ease,
-    box-shadow 0.2s ease;
+  transition: border-color 0.2s ease, box-shadow 0.2s ease;
 }
 
 .shop-search:focus-within {
@@ -15,7 +14,6 @@
   box-shadow: 0 0 0 3px rgba(36, 69, 181, 0.1);
 }
 
-/* Product Tiles on Home */
 .shop-product {
   border-radius: 14px;
   border: 1px solid var(--hp-border);

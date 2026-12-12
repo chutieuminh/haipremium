@@ -24,7 +24,9 @@ export function StepUpPasswordModal({
     <AdminCrudModal
       title={title}
       description={description}
-      submitLabel={busy ? 'Đang xác thực...' : confirmLabel}
+      submitLabel={confirmLabel}
+      savingLabel="Đang xác thực..."
+      busy={busy}
       onClose={() => !busy && onClose?.()}
       onSubmit={handleSubmit}
     >

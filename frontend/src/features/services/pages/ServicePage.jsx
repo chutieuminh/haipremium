@@ -16,10 +16,9 @@ export default function ServicePage({ renew = false }) {
   const { user } = useAuth();
   const { products, settings } = useCatalog();
   const { addToCart, syncing, notify } = useStore();
-  const { orders, loading, loadError, loadOrders } = useCustomerOrders(user.id);
+  const { orders, loading, loadError, loadOrders } = useCustomerOrders(user?.id);
   const now = useServiceClock();
   const services = useMemo(() => buildUserServices(orders, products, now, Number(settings.expiry_warning_days)||7), [orders, products, now,settings.expiry_warning_days]);
-  const onSupportOrder = (order) => navigate('/faq#contact', { state: { supportOrder: { orderCode: order.orderCode } } });
 
   let content;
   if (loading) {
@@ -41,7 +40,6 @@ export default function ServicePage({ renew = false }) {
         syncing={syncing}
         zaloUrl={settings.zalo_enabled==='false'?null:safeContact(settings?.zalo_url, ZALO_CONTACT_URL)}
         focusedKey={searchParams.get('service')||services.find(s=>String(s.itemId)===searchParams.get('item'))?.key}
-        onSupportOrder={onSupportOrder}
         notify={notify}
       />
     );

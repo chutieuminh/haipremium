@@ -1,9 +1,9 @@
-import { Op, fn, col, literal, where as sqlWhere } from 'sequelize';
+import { Op } from 'sequelize';
 import { Category, Product, ProductPackage } from '../../models.js';
 import { AppError, success } from '../../common/http.js';
 import { serializeProduct, serializePackage } from '../../common/serializers.js';
 import { actualSalesAttributes, completedSales } from '../../services/productSales.js';
-import { pageParams, validateMoney } from '../../services/validation.js';
+import { escapeLike, pageParams } from '../../services/validation.js';
 
 const productInclude = [
   { model: Category, as: 'category', attributes: ['id', 'code', 'name', 'slug'], required: true, where: { isActive: true } },
@@ -13,42 +13,14 @@ const productInclude = [
 export const listProducts = async (req, res) => {
   const { page, limit, offset } = pageParams(req.query, 12);
   const where = { status: 'active' };
-  if (req.query.q) {
-    const q = `%${String(req.query.q).trim()}%`;
+  const keyword = escapeLike(req.query.q, 100);
+  if (keyword) {
+    const q = `%${keyword}%`;
     where[Op.or] = [{ name: { [Op.like]: q } }, { shortDescription: { [Op.like]: q } }];
   }
-  if (req.query.featured === 'true') where.isFeatured = true;
-  if (req.query.bestSeller === 'true') where.isBestSeller = true;
-  const effectivePrice = literal('(SELECT COALESCE(MIN(pp.salePrice), Product.basePrice) FROM product_packages pp WHERE pp.productId = Product.id AND pp.isActive = 1 AND pp.deletedAt IS NULL)');
-  const conditions = [];
-  if (req.query.maxPrice !== undefined) { validateMoney(req.query.maxPrice, 'maxPrice'); conditions.push(sqlWhere(effectivePrice, { [Op.lte]: Number(req.query.maxPrice) })); }
-  if (req.query.stock === 'true') conditions.push(literal('EXISTS (SELECT 1 FROM product_packages pp WHERE pp.productId = Product.id AND pp.isActive = 1 AND pp.deletedAt IS NULL)'));
-  const originalPrice = literal('(COALESCE((SELECT pp.originalPrice FROM product_packages pp WHERE pp.productId = Product.id AND pp.isActive = 1 AND pp.deletedAt IS NULL ORDER BY pp.salePrice ASC, pp.id ASC LIMIT 1), Product.originalPrice))');
-  if (req.query.sale === 'true') conditions.push(sqlWhere(originalPrice, { [Op.gt]: effectivePrice }));
-  const badgeValues = { hot: ['hot','nổi bật'], 'best-seller': ['bán chạy','ban chay'], new: ['mới','moi'] };
-  const badges = String(req.query.badges || '').split(',').flatMap(b => Object.hasOwn(badgeValues,b) ? badgeValues[b] : []);
-  if (badges.length) conditions.push(sqlWhere(fn('LOWER', fn('TRIM', col('Product.badge'))), { [Op.in]: badges }));
-  if (conditions.length) where[Op.and] = conditions;
-
-  const orderMap = {
-    'price-asc': [[effectivePrice, 'ASC']],
-    'price-desc': [[effectivePrice, 'DESC']],
-    popular: [[completedSales, 'DESC']],
-    rating: [['averageRating', 'DESC']],
-    newest: [['createdAt', 'DESC']],
-    discount: [[literal('(COALESCE((SELECT pp.originalPrice - pp.salePrice FROM product_packages pp WHERE pp.productId = Product.id AND pp.isActive = 1 AND pp.deletedAt IS NULL ORDER BY pp.salePrice ASC, pp.id ASC LIMIT 1), Product.originalPrice - Product.basePrice))'), 'DESC']],
-    featured: [['sortOrder','ASC'], ['isFeatured', 'DESC'], [completedSales, 'DESC']],
-  };
-  const order = [...(Object.hasOwn(orderMap, req.query.sort) ? orderMap[req.query.sort] : orderMap.featured), ['id','ASC']];
-  const [{ rows, count }, maxCatalogPrice] = await Promise.all([
-    Product.findAndCountAll({ where, attributes: actualSalesAttributes, include: productInclude, distinct: true, order, limit, offset }),
-    req.query.facets === 'true' ? Promise.all([
-      ProductPackage.max('salePrice', {where:{isActive:true}}),
-      Product.max('basePrice', {where:{status:'active'}}),
-    ]).then(values => Math.max(...values.map(value => Number(value || 0)))) : undefined,
-  ]);
+  const order = [['sortOrder','ASC'], ['isFeatured', 'DESC'], [completedSales, 'DESC'], ['id','ASC']];
+  const { rows, count } = await Product.findAndCountAll({ where, attributes: actualSalesAttributes, include: productInclude, distinct: true, order, limit, offset });
   return success(res, rows.map(serializeProduct), 'Lấy danh sách sản phẩm thành công.', 200, {
-    maxCatalogPrice,
     page,
     limit,
     totalItems: count,

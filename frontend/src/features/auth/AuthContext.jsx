@@ -66,6 +66,16 @@ export function AuthProvider({ children }) {
     return payload.data.user;
   }), []);
 
+  const requestPasswordReset = useCallback(async (email) => {
+    const payload = await api.post('/auth/password-reset/request', { email });
+    return payload;
+  }, []);
+
+  const resetPassword = useCallback(async (form) => {
+    const payload = await api.post('/auth/password-reset/confirm', form);
+    return payload;
+  }, []);
+
   const logout = useCallback(async ({ remote = true } = {}) => withAuthLock(async () => {
     let remoteError = null;
     if (remote) {
@@ -96,10 +106,12 @@ export function AuthProvider({ children }) {
     login,
     loginGoogle,
     register,
+    requestPasswordReset,
+    resetPassword,
     logout,
     updateProfile,
     setUser,
-  }), [user, loading, authModal, openAuthModal, closeAuthModal, login, loginGoogle, register, logout, updateProfile]);
+  }), [user, loading, authModal, openAuthModal, closeAuthModal, login, loginGoogle, register, requestPasswordReset, resetPassword, logout, updateProfile]);
 
   return <AuthContext.Provider value={value}>{children}</AuthContext.Provider>;
 }

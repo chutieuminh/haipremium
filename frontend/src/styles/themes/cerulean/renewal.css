@@ -215,6 +215,18 @@ html.hp-user-theme .rnw-v2-search {
 }
 
 /* 4. Upgraded Renewal Cards */
+html.hp-user-theme .rnw-v2-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 16px;
+}
+
+@media (max-width: 900px) {
+  html.hp-user-theme .rnw-v2-grid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
 html.hp-user-theme .rnw-v2-card {
   padding: 20px;
   border-radius: 16px;
@@ -224,6 +236,10 @@ html.hp-user-theme .rnw-v2-card {
 
 html.hp-user-theme .rnw-v2-card--active {
   border-left-color: var(--hp-success);
+}
+
+html.hp-user-theme .rnw-v2-card--pending {
+  border-left-color: var(--hp-brand);
 }
 
 html.hp-user-theme .rnw-v2-card--expiring {

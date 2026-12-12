@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useState } from 'react';
+import { useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
 import {
   Box, Check, ChevronDown, ChevronUp, Clock3, Info, Minus, Plus, Search, ShieldCheck, ShoppingCart, X, Zap,
@@ -18,20 +18,35 @@ const packageTilt = createMicroTiltHandlers(3.2);
 function RollingTotal({ value }) { return <strong>{money(useRollingNumber(value, 220))}</strong>; }
 
 export default function HomePage() {
-  const { products, loading, error, reload, totalProducts, settings } = useCatalog();
+  const { products, loading, error, reload, settings } = useCatalog();
   const { cart, addToCart, updateQuantity, removeFromCart, cartTotal, cartCount, syncing } = useStore();
   const { user, openAuthModal } = useAuth();
 
   const [query, setQuery] = useState('');
+  const [selectedFromSearch, setSelectedFromSearch] = useState(null);
+  const [searchResults, setSearchResults] = useState(null);
   const [selectedId, setSelectedId] = useState(null);
-  const [selectedFromSearch,setSelectedFromSearch] = useState(null);
-  const [searchResults,setSearchResults] = useState(null);
   const [detailExpanded, setDetailExpanded] = useState(false);
-  useEffect(()=>{ let active=true; setSearchResults(null); if(!query.trim() || totalProducts <= products.length)return; const controller=new AbortController(); const timer=setTimeout(()=>{api.get('/products?limit=100&q='+encodeURIComponent(query.trim()),{signal:controller.signal}).then(p=>{if(active)setSearchResults(p.data)}).catch(()=>{if(active)setSearchResults(null)})},200);return()=>{active=false;clearTimeout(timer);controller.abort()};},[query,totalProducts,products.length]);
 
-  const visibleProducts = useMemo(() => (searchResults ?? products).filter((item) =>
+  useEffect(() => {
+    const keyword = query.trim();
+    if (!keyword) {
+      setSearchResults(null);
+      return undefined;
+    }
+    const controller = new AbortController();
+    const timer = setTimeout(() => {
+      api.get(`/products?limit=100&q=${encodeURIComponent(keyword)}`, { signal: controller.signal })
+        .then((payload) => setSearchResults(payload.data || []))
+        .catch(() => { if (!controller.signal.aborted) setSearchResults(null); });
+    }, 180);
+    return () => { clearTimeout(timer); controller.abort(); };
+  }, [query]);
+
+  const visibleProducts = searchResults ?? products.filter((item) =>
     item.name.toLocaleLowerCase('vi').includes(query.trim().toLocaleLowerCase('vi')),
-  ), [products, query, searchResults]);
+  );
+
   const selectedProduct = products.find((item) => Number(item.id) === Number(selectedId ?? cart[0]?.productId))
     || (selectedFromSearch?.id === selectedId ? selectedFromSearch : null)
     || products.find((item) => item.slug === (settings.default_product??'chatgpt-plus'))
@@ -54,7 +69,8 @@ export default function HomePage() {
     if (!isPackageInCart(product.id, pkg.id)) addToCart(product, pkg, 1);
   };
   const chooseProduct = (product) => {
-    setSelectedId(product.id); setSelectedFromSearch(product);
+    setSelectedId(product.id);
+    setSelectedFromSearch(product);
     addPackage(product, product.packages?.[0]);
   };
 
@@ -63,13 +79,13 @@ export default function HomePage() {
       <section className="shop-catalog">
         <div className="shop-section-head">
           <h1><Box />Chọn sản phẩm</h1>
-          <label className="shop-search"><Search /><input aria-label="Tìm sản phẩm" value={query} onChange={(event) => setQuery(event.target.value)} placeholder="Tìm sản phẩm..." /></label>
+          <label className="shop-search"><Search aria-hidden="true" /><input aria-label="Tìm sản phẩm" value={query} onChange={(event) => setQuery(event.target.value)} placeholder="Tìm sản phẩm..." />{query && <button type="button" onClick={() => setQuery('')} aria-label="Xóa tìm kiếm"><X size={16} /></button>}</label>
         </div>
-        {error && <div className="shop-note">Không thể tải sản phẩm. <button type="button" onClick={reload}>Thử lại</button></div>}
+        {error && <div className="shop-note" role="alert"><span>Không thể tải sản phẩm.</span><button type="button" onClick={() => reload()}>Thử lại</button></div>}
         {loading ? <div className="shop-loading">Đang tải sản phẩm…</div> : <div className="shop-product-grid">
           {visibleProducts.map((product) => {
             const selected = Number(selectedProduct?.id) === Number(product.id);
-            return <button key={product.id} disabled={syncing} onClick={() => chooseProduct(product)} onPointerMove={productTilt.onPointerMove} onPointerLeave={productTilt.onPointerLeave} className={`shop-product tactile-3d is-resting ${selected ? 'is-selected' : ''}`}>
+            return <button key={product.id} type="button" onClick={() => chooseProduct(product)} onPointerMove={productTilt.onPointerMove} onPointerLeave={productTilt.onPointerLeave} className={`shop-product tactile-3d is-resting ${selected ? 'is-selected' : ''}`}>
               <span className={`shop-product__logo shop-product__logo--${product.slug}`}><img src={assetUrl(product.logo)||'/assets/brand-icon.svg'} alt="" loading="lazy" /></span>
               <span className="shop-product__copy"><strong>{product.name}</strong>{settings.sales_visible!=='false'&&Number.isFinite(Number(product.soldCount))&&<small>{Number(product.soldCount)} lượt bán</small>}<small>{product.packages?.length?`Từ ${money(product.price)}`:'Chưa có gói'}</small></span>
             </button>;
@@ -103,7 +119,7 @@ export default function HomePage() {
             {cart.map((item) => (
               <article className="shop-cart-item hp-receipt-enter" key={item.key || item.id}>
                 <span className={`shop-cart-item__logo shop-cart-item__logo--${item.slug || 'default'}`}>
-                  <img src={assetUrl(item.logo)} alt="" />
+                  <img src={assetUrl(item.logo) || '/assets/brand-icon.svg'} alt="" />
                 </span>
                 <div className="shop-cart-item__info">
                   <strong>{item.name}</strong>
@@ -150,8 +166,9 @@ export default function HomePage() {
           <RollingTotal value={cartTotal} />
         </div>
         <Link
-          className={`shop-checkout ${(!cart.length || syncing) ? 'is-disabled' : ''}`}
-          to={cart.length && !syncing ? '/checkout' : '/'}
+          className={`shop-checkout ${(!cart.length || syncing || settings.orders_enabled === 'false') ? 'is-disabled' : ''}`}
+          aria-disabled={!cart.length || syncing || settings.orders_enabled === 'false'}
+          to={cart.length && !syncing && settings.orders_enabled !== 'false' ? '/checkout' : '/'}
           onClick={(event) => {
             if (!cart.length || syncing || settings.orders_enabled==='false') {
               event.preventDefault();
@@ -185,7 +202,14 @@ export default function HomePage() {
           </div>
           <div className={`shop-detail-card ${detailExpanded ? 'is-expanded' : ''}`}>
             <h3>{activeDetail.name}</h3>
+            {activeDetail.shortDescription?.trim() && <p className="shop-detail-card__lead">{activeDetail.shortDescription}</p>}
             {detailPackage?.description?.trim() && <div className="shop-detail-card__note"><strong>{detailPackage.name || detailPackage.label}:</strong><DescriptionText value={detailPackage.description}/></div>}
+            {activeDetail.description?.trim() && <div className="shop-detail-card__note"><strong>Mô tả sản phẩm:</strong><DescriptionText value={activeDetail.description}/></div>}
+            {activeDetail.features?.length > 0 && (
+              <ul className="shop-detail-card__features">
+                {activeDetail.features.map((feat, idx) => <li key={idx}><Check size={14} /> <span>{feat}</span></li>)}
+              </ul>
+            )}
           </div>
         </div>
       )}

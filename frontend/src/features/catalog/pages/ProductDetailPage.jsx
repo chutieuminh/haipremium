@@ -15,19 +15,16 @@ const detailMediaTilt = createMicroTiltHandlers(2.8);
 const optionTilt = createMicroTiltHandlers(2.5);
 
 
-const tabs = ['Mô tả gói', 'Hướng dẫn sử dụng', 'Bảo hành'];
-
 export default function ProductDetailPage() {
   const { slug } = useParams();
   const navigate = useNavigate();
   const { addToCart, syncing } = useStore();
-  const { products } = useCatalog();
+  const { products, settings } = useCatalog();
   const [product, setProduct] = useState(null);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState('');
   const [selectedPackageId, setSelectedPackageId] = useState(null);
   const [quantity, setQuantity] = useState(1);
-  const [activeTab, setActiveTab] = useState('Mô tả gói');
 
   useEffect(() => {
     let active = true;
@@ -58,13 +55,6 @@ export default function ProductDetailPage() {
     );
   }
 
-  const tabContent = {
-    'Hướng dẫn sử dụng': <p>{product.usageInstructions || 'Cửa hàng sẽ liên hệ và cung cấp hướng dẫn kích hoạt sau khi xác nhận đơn hàng.'}</p>,
-    'Bảo hành': <p>{product.warrantyDescription || product.warranty}</p>,
-    ...(product.terms?{'Điều khoản sử dụng':<p>{product.terms}</p>}:{}),
-
-  };
-
   return (
     <div className="page product-detail-page">
       <div className="container breadcrumb"><Link to="/">Trang chủ</Link><ChevronRight size={14} /><Link to="/products">Sản phẩm</Link><ChevronRight size={14} /><span>{product.name}</span></div>
@@ -74,9 +64,9 @@ export default function ProductDetailPage() {
           onPointerMove={detailMediaTilt.onPointerMove}
           onPointerLeave={detailMediaTilt.onPointerLeave}
         >
-          <button className="back-floating" onClick={() => navigate(-1)}><ArrowLeft size={17} /> Quay lại</button>
-          <div className={`product-detail-logo product-detail-logo--${product.slug}`}><img src={assetUrl(product.logo)} alt={product.name} /></div>
-          <div className="product-detail-trust"><span><BadgeCheck /> Kích hoạt trên tài khoản bạn quản lý</span><span><RefreshCcw />Chính sách hỗ trợ rõ ràng</span><span><Zap />Hướng dẫn kích hoạt chi tiết</span></div>
+          <button className="back-floating" type="button" onClick={() => (window.history.length > 1 ? navigate(-1) : navigate('/products'))}><ArrowLeft size={17} /> Quay lại</button>
+          <div className={`product-detail-logo product-detail-logo--${product.slug}`}><img src={assetUrl(product.logo) || '/assets/brand-icon.svg'} alt={product.name} /></div>
+          <div className="product-detail-trust"><span><BadgeCheck /> Kích hoạt trên tài khoản bạn quản lý</span><span><RefreshCcw />Hỗ trợ trong thời gian gói còn hiệu lực</span><span><Zap />Chọn gói và gửi yêu cầu đặt hàng</span></div>
         </div>
 
         <div className="product-detail-info">
@@ -104,16 +94,31 @@ export default function ProductDetailPage() {
           <div className="product-buy-box">
             <div className="detail-price"><small>Giá gói đã chọn</small><strong>{formatCurrency(selectedPackage?.price ?? selectedPackage?.salePrice ?? product.price)}</strong>{selectedPackage?.originalPrice > (selectedPackage?.price ?? selectedPackage?.salePrice) && <del>{formatCurrency(selectedPackage.originalPrice)}</del>}</div>
             <div className="quantity-control"><button aria-label="Giảm số lượng" disabled={quantity <= 1 || syncing} onClick={() => setQuantity(Math.max(1, quantity - 1))}><Minus size={16} /></button><span>{quantity}</span><button aria-label="Tăng số lượng" disabled={syncing || quantity >= 99} onClick={() => setQuantity(Math.min(99, quantity + 1))}><Plus size={16} /></button></div>
-            <button className="button button--primary button--large" disabled={syncing || !selectedPackage} onClick={async () => { if (await addToCart(product, selectedPackage, quantity)) navigate('/checkout'); }}>Đặt hàng</button>
+            <button className="button button--primary button--large" disabled={syncing || !selectedPackage || settings.orders_enabled === 'false'} onClick={async () => { if (await addToCart(product, selectedPackage, quantity)) navigate('/checkout'); }}>Đặt hàng</button>
           </div>
-          <div className="detail-notes"><span><ShieldCheck size={18} /> Dữ liệu bàn giao chỉ hiển thị cho chủ đơn hàng</span><span><BadgeCheck size={18} /> Hỗ trợ trong thời gian gói còn hiệu lực</span></div>
+          {settings.orders_enabled === 'false' && <p className="shop-note" role="status">Cửa hàng đang tạm dừng nhận đơn mới.</p>}
+          <div className="detail-notes"><span><ShieldCheck size={18} /> Dữ liệu bàn giao chỉ hiển thị cho chủ đơn hàng</span><span><BadgeCheck size={18} /> Thời hạn bảo hành được ghi trên gói</span></div>
         </div>
       </section>
 
       <section className="section section--muted product-tabs-section">
         <div className="container">
-          <div className="product-tabs">{[...tabs,...(product.terms?['Điều khoản sử dụng']:[])].map((tab) => <button key={tab} className={activeTab === tab ? 'active' : ''} onClick={() => setActiveTab(tab)}>{tab}</button>)}</div>
-            <div key={activeTab} className="product-tab-content hp-depth-enter"><h2>{activeTab}</h2>{activeTab==='Mô tả gói'&&(selectedPackage?.description?<DescriptionText value={selectedPackage.description}/>:<p>Chưa có mô tả gói.</p>)} {tabContent[activeTab]}</div>
+          <div className="product-tab-content hp-depth-enter">
+            <h2>Chi tiết sản phẩm &amp; gói</h2>
+            {product.shortDescription?.trim() && <p className="product-detail__lead">{product.shortDescription}</p>}
+            {selectedPackage?.description ? <DescriptionText value={selectedPackage.description} /> : !product.description?.trim() && <p>Chưa có mô tả chi tiết cho gói này.</p>}
+            {product.description?.trim() && (
+              <div className="product-tab-content__section">
+                <h3>Thông tin sản phẩm</h3>
+                <DescriptionText value={product.description} />
+              </div>
+            )}
+            {product.features?.length > 0 && (
+              <ul className="product-tab-content__features">
+                {product.features.map((feat, idx) => <li key={idx}>{feat}</li>)}
+              </ul>
+            )}
+          </div>
         </div>
       </section>
 

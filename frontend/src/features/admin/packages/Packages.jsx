@@ -1,15 +1,15 @@
 import { ServerPagination } from '../shared/ServerPagination.jsx';
 import { useEffect, useMemo, useState } from 'react';
+import { Clock, ShieldCheck, UserCheck } from 'lucide-react';
 
-import { Search, X } from 'lucide-react';
 import { api, assetUrl, getAllPages } from "../../../services/api/client";
 import { formatCurrency } from "../../catalog/productData";
 import { warrantyLabel } from '../../catalog/packageDisplay';
 import { extractApiError } from "../../auth/authValidation";
 
 import { confirmAction } from '../shared/confirmAction';
-import { AdminActionMenu, AdminCrudModal, Field } from '../shared/Shared';
-import { kpiTilt, ACCOUNT_TYPES, calcDiscountPercent } from './packages.helpers.js';
+import { AdminActionMenu, AdminCrudModal, AdminSearchInput, AdminStateBox, Field } from '../shared/Shared';
+import { ACCOUNT_TYPES, calcDiscountPercent } from './packages.helpers.js';
 import PackageDetailModal from './PackageDetailModal.jsx';
 import PackageDescriptionEditor from './PackageDescriptionEditor.jsx';
 
@@ -234,7 +234,7 @@ export function PackagesAdminCrud({ serverMeta,serverLoading,setServerPage,setSe
       reset();
       await Promise.all([reload(), refreshBase?.()]);
     } catch (error) {
-      notify(error.message, 'error');
+      notify(extractApiError(error), 'error');
     }
   };
 
@@ -247,14 +247,14 @@ export function PackagesAdminCrud({ serverMeta,serverLoading,setServerPage,setSe
       setViewing((current) => (current?.id === item.id ? { ...current, isActive: nextActive } : current));
       await Promise.all([reload(), refreshBase?.()]);
     } catch (error) {
-      notify(error.message, 'error');
+      notify(extractApiError(error), 'error');
     } finally {
       setBusyId(null);
     }
   };
 
   const remove = async (item) => {
-    if (!(await confirmAction(`Xóa gói ${item.name}? Gói sẽ không còn hiển thị; lịch sử đơn hàng vẫn được giữ lại.`))) return;
+    if (!(await confirmAction(`Xóa gói ${item.name}? Gói sẽ không còn hiển thị; lịch sử đơn hàng vẫn được giữ lại.`, { title: 'Xác nhận xóa gói', confirmLabel: 'Xóa gói', danger: true }))) return;
     setBusyId(item.id);
     try {
       const payload = await api.delete(`/admin/packages/${item.id}`, { auth: true });
@@ -262,7 +262,7 @@ export function PackagesAdminCrud({ serverMeta,serverLoading,setServerPage,setSe
       setViewing(null);
       await Promise.all([reload(), refreshBase?.()]);
     } catch (error) {
-      notify(error.message, 'error');
+      notify(extractApiError(error), 'error');
     } finally {
       setBusyId(null);
     }
@@ -327,25 +327,29 @@ export function PackagesAdminCrud({ serverMeta,serverLoading,setServerPage,setSe
 
   const kpiCards = [
     {
-      key: 'all',      tone: 'brand',
+      key: 'all',
+      tone: 'brand',
       label: 'Tổng gói sản phẩm',
       value: stats.total,
       sub: `${productFilters.length} sản phẩm đang có gói`,
     },
     {
-      key: 'active',      tone: 'emerald',
+      key: 'active',
+      tone: 'emerald',
       label: 'Đang bật',
       value: stats.active,
       sub: 'Đang mở bán trên cửa hàng',
     },
     {
-      key: 'inactive',      tone: 'amber',
-      label: 'Đang ẩn',
+      key: 'inactive',
+      tone: 'amber',
+      label: 'Đã ẩn',
       value: stats.inactive,
       sub: stats.inactive > 0 ? 'Tạm ngừng hiển thị' : 'Tất cả đang bật',
     },
     {
-      key: 'combo',      tone: 'sky',
+      key: 'combo',
+      tone: 'sky',
       label: 'Gói Combo',
       value: stats.combo,
       sub: 'Gói gộp nhiều dịch vụ',
@@ -385,10 +389,18 @@ export function PackagesAdminCrud({ serverMeta,serverLoading,setServerPage,setSe
             <strong title={item.name}>{item.name}</strong>
             {isCombo && <span className="ap-badge-pill">Combo {item.components.length} gói</span>}
           </div>
-          <small>
+          <small className="apk-specs-inline">
             {showProductName && item.product?.name ? `${item.product.name} · ` : ''}
-            {item.duration || '-'} · {item.accountType || '-'} · {warrantyLabel(item)}
+            {item.duration || '—'} · {item.accountType || '—'} · {warrantyLabel(item)}
           </small>
+          <ul className="apk-specs-vertical" aria-hidden="true">
+            {showProductName && item.product?.name && (
+              <li className="apk-specs-vertical__product">{item.product.name}</li>
+            )}
+            <li><Clock size={12} /><span>{item.duration || '—'}</span></li>
+            <li><ShieldCheck size={12} /><span>{warrantyLabel(item)}</span></li>
+            <li><UserCheck size={12} /><span>{item.accountType || '—'}</span></li>
+          </ul>
         </div>
         <div className="ap-cell-price">
           <div className="ap-cell-price__main">
@@ -432,11 +444,12 @@ export function PackagesAdminCrud({ serverMeta,serverLoading,setServerPage,setSe
     <>
       <div className="ap-workspace">
         <div className="ao-kpi-grid">
-          {kpiCards.map((card) => {            const selected = statusFilter === card.key;
+          {kpiCards.map((card) => {
+            const selected = statusFilter === card.key;
             return (
               <article
                 key={card.key}
-                className={`ao-kpi-card ao-kpi-card--${card.tone} tactile-3d is-resting ${selected ? 'is-selected' : ''}`}
+                className={`ao-kpi-card ao-kpi-card--${card.tone} ${selected ? 'is-selected' : ''}`}
                 role="button"
                 tabIndex={0}
                 onClick={() => setStatusFilter(card.key)}
@@ -446,9 +459,7 @@ export function PackagesAdminCrud({ serverMeta,serverLoading,setServerPage,setSe
                     setStatusFilter(card.key);
                   }
                 }}
-                {...kpiTilt}
               >
-
                 <div className="ao-kpi-card__body">
                   <small>{card.label}</small>
                   <strong>{card.value}</strong>
@@ -466,7 +477,7 @@ export function PackagesAdminCrud({ serverMeta,serverLoading,setServerPage,setSe
               <p>Nhấn vào bất kỳ gói nào để xem chi tiết, hoặc bật/ẩn nhanh ở cột thao tác.</p>
             </div>
             <button className="button button--primary pressable" type="button" onClick={create}>
-               Thêm gói mới
+              Thêm gói mới
             </button>
           </div>
 
@@ -488,20 +499,12 @@ export function PackagesAdminCrud({ serverMeta,serverLoading,setServerPage,setSe
             </div>
 
             <div className="ap-toolbar__right">
-              <div className="apk-inline-search">
-                <Search size={15} />
-                <input
-                  value={packageQuery}
-                  onChange={(event) => setPackageQuery(event.target.value)}
-                  placeholder="Tìm tên gói, loại TK..."
-                  aria-label="Tìm kiếm gói sản phẩm"
-                />
-                {packageQuery && (
-                  <button type="button" onClick={() => setPackageQuery('')} aria-label="Xóa từ khóa">
-                    <X size={13} />
-                  </button>
-                )}
-              </div>
+              <AdminSearchInput
+                value={packageQuery}
+                onChange={setPackageQuery}
+                placeholder="Tìm tên gói, loại TK..."
+                ariaLabel="Tìm kiếm gói sản phẩm"
+              />
 
               <label className="ao-sort-select">
                 <span>Sản phẩm</span>
@@ -550,7 +553,7 @@ export function PackagesAdminCrud({ serverMeta,serverLoading,setServerPage,setSe
                       {group.logo ? (
                         <img src={assetUrl(group.logo)} alt="" className="apk-group-logo" />
                       ) : (
-                        <span className="ap-group__dot" style={{ background: '#2445b5' }} />
+                        <span className="ap-group__dot" />
                       )}
                       <h3>{group.name}</h3>
                     </div>
@@ -563,7 +566,7 @@ export function PackagesAdminCrud({ serverMeta,serverLoading,setServerPage,setSe
                       <span>Trạng thái</span>
                       <span>Thao tác</span>
                     </div>
-                    <div className="ap-rows">
+                    <div className="ap-rows ap-rows--portrait-grid apk-rows--portrait-grid">
                       {group.items.map((item) => renderPackageRow(item, false))}
                     </div>
                   </div>
@@ -578,7 +581,7 @@ export function PackagesAdminCrud({ serverMeta,serverLoading,setServerPage,setSe
                 <span>Trạng thái</span>
                 <span>Thao tác</span>
               </div>
-              <div className="ap-rows">
+              <div className="ap-rows ap-rows--portrait-grid apk-rows--portrait-grid">
                 {pageRows.map((item) => renderPackageRow(item, true))}
               </div>
             </div>
@@ -590,10 +593,11 @@ export function PackagesAdminCrud({ serverMeta,serverLoading,setServerPage,setSe
       {viewing && (
         <PackageDetailModal
           item={viewing}
+          busy={busyId === viewing.id}
           onClose={() => setViewing(null)}
           onEdit={edit}
           onToggle={toggleActive}
-            onDelete={remove}
+          onDelete={remove}
         />
       )}
 
@@ -711,7 +715,7 @@ export function PackagesAdminCrud({ serverMeta,serverLoading,setServerPage,setSe
                       onChange={(e) => setForm({ ...form, salePrice: e.target.value })}
                     />
                   </Field>
-                  <Field label="Giá vốn (VND, nội bộ)"><input type="number" min="0" step="0.01" value={form.costPrice} placeholder="Chưa xác định" onChange={e=>setForm({...form,costPrice:e.target.value})}/></Field>
+                  <Field label="Giá vốn (VNĐ, nội bộ)"><input type="number" min="0" step="0.01" value={form.costPrice} placeholder="Chưa xác định" onChange={e=>setForm({...form,costPrice:e.target.value})}/></Field>
                   <Field label="Giá gốc (không bắt buộc)">
                     <input
                       type="number"
@@ -751,22 +755,16 @@ export function PackagesAdminCrud({ serverMeta,serverLoading,setServerPage,setSe
 
             {formTab === 'combo' && (
               <div className="ap-tab-pane">
-                {componentsLoading&&<p role="status">Đang tải toàn bộ gói sản phẩm...</p>}
-                {componentsError&&<p role="alert">{componentsError}</p>}
+                {componentsLoading && <AdminStateBox variant="loading" message="Đang tải toàn bộ gói sản phẩm..." compact />}
+                {componentsError && <AdminStateBox variant="error" message={componentsError} />}
                 <div className="apk-combo-bar">
-                  <div className="apk-inline-search apk-inline-search--wide">
-                    <Search size={15} />
-                    <input
-                      value={comboQuery}
-                      onChange={(e) => setComboQuery(e.target.value)}
-                      placeholder="Tìm gói thường để ghép vào combo..."
-                    />
-                    {comboQuery && (
-                      <button type="button" onClick={() => setComboQuery('')} aria-label="Xóa tìm kiếm">
-                        <X size={13} />
-                      </button>
-                    )}
-                  </div>
+                  <AdminSearchInput
+                    value={comboQuery}
+                    onChange={setComboQuery}
+                    placeholder="Tìm gói thường để ghép vào combo..."
+                    ariaLabel="Tìm gói thành phần combo"
+                    className="apk-inline-search--wide"
+                  />
                   <small>Bỏ chọn tất cả nếu đây là gói đơn bình thường.</small>
                 </div>
 

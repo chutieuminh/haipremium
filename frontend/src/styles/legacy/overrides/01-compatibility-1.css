@@ -23,8 +23,6 @@ button {
 .button,
 .text-link,
 .link-danger,
-.filter-block label,
-.sort-select,
 .pagination button {
   font-size: 13px;
 }
@@ -32,7 +30,6 @@ button {
 .product-card__badge,
 .product-card__category,
 .rating-row,
-.range-labels,
 .catalog-toolbar p,
 .product-detail-trust span,
 .detail-notes span,
@@ -65,7 +62,6 @@ button {
 .product-card__name,
 .support-card strong,
 .catalog-toolbar h2,
-.filter-block h3,
 .admin-product-list strong,
 .admin-review-list strong {
   font-size: 15px;
@@ -246,17 +242,14 @@ button {
 .admin-top-products small,
 .admin-review-list small,
 .admin-review-list p,
-.admin-review-list blockquote,
-.support-request-list p,
-.support-request-list blockquote {
+.admin-review-list blockquote {
   font-size: 13px;
   line-height: 1.6;
 }
 .admin-product-list span,
 .admin-simple-list span,
 .admin-simple-list b,
-.admin-review-list span,
-.support-request-list span {
+.admin-review-list span {
   font-size: 13px;
 }
 .admin-row-actions button,

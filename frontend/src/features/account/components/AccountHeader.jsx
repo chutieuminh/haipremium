@@ -13,11 +13,6 @@ const ACCOUNT_TABS = [
     label: TAB_LABELS.profile,
     shortLabel: "Thông tin",
   },
-  {
-    key: "support",
-    label: TAB_LABELS.support,
-    shortLabel: "Hỗ trợ",
-  },
 ];
 
 export default function AccountHeader({ user, active, selectAccountTab }) {

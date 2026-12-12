@@ -26,7 +26,6 @@ export async function ensureCatalogColumns(query = sequelize.getQueryInterface()
       telegramNextAttemptAt:{type:DataTypes.DATE,allowNull:true},
       telegramAttempts:{type:DataTypes.INTEGER.UNSIGNED,allowNull:false,defaultValue:0},
     },
-    support_requests: {telegramPending:{type:DataTypes.BOOLEAN,allowNull:false,defaultValue:false},telegramNextAttemptAt:{type:DataTypes.DATE,allowNull:true},telegramAttempts:{type:DataTypes.INTEGER.UNSIGNED,allowNull:false,defaultValue:0}},
     products: {sortOrder:{type:DataTypes.INTEGER.UNSIGNED,allowNull:false,defaultValue:0}},
     product_packages: {
       costPrice:{type:DataTypes.DECIMAL(12,2),allowNull:true},
@@ -43,8 +42,6 @@ export async function ensureCatalogColumns(query = sequelize.getQueryInterface()
       catch(error) { if((error.original?.code || error.parent?.code)!=='ER_DUP_FIELDNAME') throw error; }
     }
   }
-  const supportIndexes=await query.showIndex('support_requests');
-  if(!supportIndexes.some(i=>i.name==='hp_support_telegram_due')){try{await query.addIndex('support_requests',['telegramPending','telegramNextAttemptAt'],{name:'hp_support_telegram_due'});}catch(error){if((error.original?.code||error.parent?.code)!=='ER_DUP_KEYNAME')throw error;}}
   const userIndexes = await query.showIndex('users');
   const googleIndex = userIndexes.find(i => i.name === 'hp_users_google_subject');
   if (googleIndex && !googleIndex.unique) throw new Error('Google subject index must be unique');

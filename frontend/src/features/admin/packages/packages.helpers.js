@@ -1,7 +1,3 @@
-import { createMicroTiltHandlers } from "../../../shared/utils/tactile3d";
-
-export const kpiTilt = createMicroTiltHandlers(2.4);
-
 export const ACCOUNT_TYPES = [
   'Tài khoản riêng',
   'Tài khoản dùng chung',

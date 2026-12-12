@@ -12,7 +12,6 @@
 
 @import "./features/orders/styles/order-history.css";
 @import "./features/notifications/styles/notifications.css";
-@import "./features/support/styles/support-attachments.css";
 @import "./shared/styles/error-boundary.css";
 @import "./shared/styles/preloader.css";
 @import "./styles/themes/user-cerulean-light.css";

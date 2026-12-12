@@ -1,7 +1,6 @@
 import AccountHeader from "../components/AccountHeader";
 import AccountOverview from "../components/AccountOverview";
 import AccountProfile from "../components/AccountProfile";
-import AccountSupport from "../components/AccountSupport";
 import { TAB_LABELS } from "../accountTabs";
 import { useAccount } from "./useAccount";
 
@@ -10,13 +9,13 @@ export default function AccountPage() {
     active, user, selectAccountTab, needsOrders, loadError, loadOrders, loading,
     orders, completedOrders, totalSpent, services, activeServicesCount, urgentRenewCount,
     zaloUrl, profileCompletion, profile, setProfile, saving, profileDirty, saveProfile,
-    passwordForm, setPasswordForm, showPwd, setShowPwd, changePassword, supportOrderCode, notify,
+    passwordForm, setPasswordForm, showPwd, setShowPwd, changePassword,
   } = useAccount();
 
   return (
     <div className="page page--muted account-page acc-page">
       <div className="container account-layout account-layout--no-sidebar">
-        <main className="account-main acc-main acc-clean">
+        <div className="account-main acc-main acc-clean">
           <AccountHeader user={user} active={active} selectAccountTab={selectAccountTab} />
 
           {needsOrders && loadError && (
@@ -66,10 +65,7 @@ export default function AccountPage() {
             />
           )}
 
-          {active === TAB_LABELS.support && (
-            <AccountSupport supportOrderCode={supportOrderCode} notify={notify} />
-          )}
-        </main>
+        </div>
       </div>
     </div>
   );

@@ -33,8 +33,8 @@ export async function notifyOrder(order, event, transaction) {
   const descriptions = {
     created: ['Đã ghi nhận đơn hàng', 'Đơn hàng đã được ghi nhận. Hải Premium sẽ liên hệ xác nhận.'],
     processing: ['Đơn hàng đang xử lý', 'Đơn hàng đang được Hải Premium xử lý.'],
-    completed: ['Đơn hàng hoàn thành', 'Đơn hàng đã hoàn thành. Bạn có thể xem lịch sử hoặc yêu cầu hỗ trợ.'],
-    cancelled: ['Đơn hàng đã hủy', 'Đơn hàng đã được hủy. Bạn có thể gửi yêu cầu hỗ trợ nếu cần.'],
+    completed: ['Đơn hàng hoàn thành', 'Đơn hàng đã hoàn thành. Bạn có thể xem chi tiết trong lịch sử đơn hàng.'],
+    cancelled: ['Đơn hàng đã hủy', 'Đơn hàng đã được hủy. Hãy kiểm tra lịch sử đơn hàng để xem chi tiết.'],
   };
   const [title,defaultMessage] = descriptions[event];
   let message=defaultMessage;
@@ -42,4 +42,3 @@ export async function notifyOrder(order, event, transaction) {
   message=String(message).slice(0,440);
   return notify(order.userId,'order',title,`${order.orderCode}: ${message}`,`/orders?order=${encodeURIComponent(order.orderCode)}`,transaction);
 }
-export const notifySupport = (request,transaction) => notify(request.userId,'system','Cập nhật yêu cầu hỗ trợ',`Yêu cầu #${request.id} đã được cập nhật. Xem phản hồi trong trang tài khoản.`, '/account?tab=support',transaction);

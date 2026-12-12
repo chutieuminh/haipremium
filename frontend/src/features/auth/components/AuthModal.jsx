@@ -1,6 +1,6 @@
 import { assetUrl } from '../../../services/api/client';
 import { useEffect, useRef, useState } from 'react';
-import { Link, useNavigate } from 'react-router-dom';
+import { useNavigate } from 'react-router-dom';
 import {
   AlertCircle,
   ArrowRight,
@@ -39,7 +39,7 @@ const INITIAL_REGISTER_FORM = {
 };
 
 export default function AuthModal() {
-  const { authModal, closeAuthModal, login, loginGoogle, register, loading } = useAuth();
+  const { authModal, closeAuthModal, login, loginGoogle, register, requestPasswordReset, loading } = useAuth();
   const notify = useNotify();
   const { settings } = useCatalog();
   const siteName = settings.site_name?.trim() || 'Hải Premium';
@@ -57,8 +57,12 @@ export default function AuthModal() {
   const [otpRequired, setOtpRequired] = useState(false);
   const [registerForm, setRegisterForm] = useState(INITIAL_REGISTER_FORM);
   const [formError, setFormError] = useState('');
+  const [forgotMode, setForgotMode] = useState(false);
+  const [forgotEmail, setForgotEmail] = useState('');
+  const [forgotSent, setForgotSent] = useState(false);
   const [cardHeight, setCardHeight] = useState(null);
 
+  const dialogRef = useRef(null);
   const frontRef = useRef(null);
   const backRef = useRef(null);
 
@@ -73,6 +77,8 @@ export default function AuthModal() {
       setShowRegisterConfirm(false);
       setGoogleStepActive(false);
       setFormError('');
+      setForgotMode(false);
+      setForgotSent(false);
     } else {
       // Clear sensitive fields whenever the dialog closes.
       setGoogleBusy(false);
@@ -84,21 +90,51 @@ export default function AuthModal() {
       setShowRegisterPassword(false);
       setShowRegisterConfirm(false);
       setFormError('');
+      setForgotMode(false);
+      setForgotSent(false);
     }
   }, [isOpen, authModal.tab]);
 
   useEffect(() => {
     if (!isOpen) return undefined;
+    const prevFocus = document.activeElement;
     const prevOverflow = document.body.style.overflow;
     document.body.style.overflow = 'hidden';
 
+    const focusTimer = window.requestAnimationFrame(() => {
+      const firstFocusable = dialogRef.current?.querySelector(
+        'button:not([disabled]):not([tabindex="-1"]), input:not([disabled]):not([tabindex="-1"]), a[href]',
+      );
+      firstFocusable?.focus();
+    });
+
     const onKeyDown = (event) => {
-      if (event.key === 'Escape' && !submitting && !googleBusy) closeAuthModal();
+      if (event.key === 'Escape' && !submitting && !googleBusy) {
+        closeAuthModal();
+        return;
+      }
+      if (event.key === 'Tab' && dialogRef.current) {
+        const focusables = [...dialogRef.current.querySelectorAll(
+          'button:not([disabled]):not([tabindex="-1"]), input:not([disabled]):not([tabindex="-1"]), a[href], [tabindex]:not([tabindex="-1"])',
+        )].filter((el) => el.offsetParent !== null);
+        if (!focusables.length) return;
+        const first = focusables[0];
+        const last = focusables[focusables.length - 1];
+        if (event.shiftKey && document.activeElement === first) {
+          event.preventDefault();
+          last.focus();
+        } else if (!event.shiftKey && document.activeElement === last) {
+          event.preventDefault();
+          first.focus();
+        }
+      }
     };
     window.addEventListener('keydown', onKeyDown);
     return () => {
+      window.cancelAnimationFrame(focusTimer);
       document.body.style.overflow = prevOverflow;
       window.removeEventListener('keydown', onKeyDown);
+      if (prevFocus && typeof prevFocus.focus === 'function') prevFocus.focus();
     };
   }, [isOpen, submitting, googleBusy, closeAuthModal]);
 
@@ -131,6 +167,29 @@ export default function AuthModal() {
     if (submitting || googleBusy || nextTab === tab) return;
     setTab(nextTab);
     setFormError('');
+    setOtpRequired(false);
+    setLoginForm((prev) => ({ ...prev, password: '', otpCode: '' }));
+    setRegisterForm((prev) => ({ ...prev, password: '', confirmPassword: '' }));
+    setForgotMode(false);
+  };
+
+  const submitForgotPassword = async (event) => {
+    event.preventDefault();
+    const email = normalizeEmail(forgotEmail);
+    if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email) || email.length > 190) {
+      setFormError('Email không hợp lệ.');
+      return;
+    }
+    setSubmitting(true);
+    setFormError('');
+    try {
+      await requestPasswordReset(email);
+      setForgotSent(true);
+    } catch (error) {
+      setFormError(extractApiError(error));
+    } finally {
+      setSubmitting(false);
+    }
   };
 
   const handleFaceSpotlight = (event) => {
@@ -204,6 +263,7 @@ export default function AuthModal() {
       }}
     >
       <div
+        ref={dialogRef}
         className="auth-modal-dialog auth-modal-dialog--compact"
         role="dialog"
         aria-modal="true"
@@ -225,8 +285,7 @@ export default function AuthModal() {
             </button>
           </div>
 
-          {!googleStepActive && (
-            <>
+          {!googleStepActive && !forgotMode && (
               <div className="auth-tabs auth-tabs--elevated" role="tablist" aria-label="Chuyển đổi đăng nhập và đăng ký">
                 <span className={`auth-tabs__pill ${isRegister ? 'is-register' : ''}`} aria-hidden="true" />
                 <button
@@ -248,8 +307,46 @@ export default function AuthModal() {
                   Đăng ký
                 </button>
               </div>
+          )}
 
-              {/* 180° 3D Flip Auth Card */}
+          {!forgotMode && settings.google_login_enabled !== 'false' && (!isRegister || (!registrationLocked && settings.google_registration_enabled !== 'false')) && <GoogleLogin
+            login={loginGoogle}
+            disabled={submitting || loading}
+            registrationLocked={registrationLocked || settings.google_registration_enabled === 'false'}
+            dividerLabel={isRegister ? 'Hoặc đăng ký bằng email' : 'Hoặc đăng nhập bằng email'}
+            onBusy={setGoogleBusy}
+            onStepChange={setGoogleStepActive}
+            onSuccess={(user) => {
+              notify('\u0110\u0103ng nh\u1eadp Google th\u00e0nh c\u00f4ng.');
+              closeAuthModal();
+              if (authModal.redirectTo) {
+                navigate(authModal.redirectTo, { replace: true });
+              } else if (user?.role === 'admin' && authModal.redirectAdminToDashboard) {
+                navigate('/admin', { replace: true });
+              }
+            }}
+          />}
+
+          {forgotMode && (
+            <div className="auth-card auth-card--forgot">
+              <div className="auth-card__heading">
+                <h3>Quên mật khẩu?</h3>
+                <p>Nhập email tài khoản. Nếu email tồn tại, hướng dẫn đặt lại mật khẩu sẽ được gửi đến bạn.</p>
+              </div>
+              {formError && <div className="auth-form-error" role="alert"><AlertCircle size={15} /><span>{formError}</span></div>}
+              {forgotSent ? (
+                <div className="auth-form-error auth-form-success" role="status">Nếu email này có tài khoản, hướng dẫn đặt lại mật khẩu sẽ được gửi trong ít phút.</div>
+              ) : (
+                <form onSubmit={submitForgotPassword} noValidate>
+                  <label className="form-field"><span>Email</span><div className="input-with-icon"><Mail size={16} /><input type="email" inputMode="email" autoComplete="email" maxLength={190} value={forgotEmail} onChange={(event) => { setForgotEmail(event.target.value); setFormError(''); }} placeholder="email@example.com" required /></div></label>
+                  <button className="button button--primary button--large button--block auth-submit-btn" type="submit" disabled={submitting || loading}>{submitting ? 'Đang gửi...' : 'Gửi hướng dẫn đặt lại mật khẩu'}</button>
+                </form>
+              )}
+              <div className="auth-face-switch"><button type="button" onClick={() => { setForgotMode(false); setForgotSent(false); setFormError(''); }}>← Quay lại đăng nhập</button></div>
+            </div>
+          )}
+          {!googleStepActive && !forgotMode && (
+              /* 180° 3D Flip Auth Card */
               <div
                 className="auth-flip-scene auth-flip-scene--modal"
                 style={cardHeight ? { height: `${cardHeight}px` } : undefined}
@@ -262,6 +359,8 @@ export default function AuthModal() {
                     aria-hidden={isRegister}
                     onPointerMove={handleFaceSpotlight}
                   >
+
+
                     <div className="auth-card__heading">
                       <h3>Chào mừng quay lại</h3>
                       <p>Đăng nhập để đặt hàng và theo dõi bảo hành.</p>
@@ -327,17 +426,7 @@ export default function AuthModal() {
                         </div>
                       </label>
 
-                      {otpRequired && <label className="form-field"><span>Mã xác thực hai lớp / mã khôi phục</span><input type="text" autoComplete="one-time-code" maxLength={24} value={loginForm.otpCode} onChange={e => setLoginForm({...loginForm,otpCode:e.target.value})} placeholder="Nhập mã từ ứng dụng xác thực" required={!isRegister} tabIndex={isRegister ? -1 : 0} /></label>}
-                      <div className="auth-options">
-                        <Link
-                          to="/faq#contact"
-                          tabIndex={isRegister ? -1 : 0}
-                          onClick={() => closeAuthModal()}
-                        >
-                          Cần hỗ trợ đăng nhập?
-                        </Link>
-                      </div>
-
+                      {otpRequired && <label className="form-field"><span>Mã xác thực hai lớp / mã khôi phục</span><input type="text" autoComplete="one-time-code" maxLength={24} value={loginForm.otpCode} onChange={(e) => { setFormError(''); setLoginForm({ ...loginForm, otpCode: e.target.value }); }} placeholder="Nhập mã từ ứng dụng xác thực" required={!isRegister} tabIndex={isRegister ? -1 : 0} /></label>}
                       <button
                         className="button button--primary button--large button--block auth-submit-btn"
                         type="submit"
@@ -351,6 +440,8 @@ export default function AuthModal() {
                         )}
                       </button>
                     </form>
+
+                    <div className="auth-forgot-link"><button type="button" tabIndex={isRegister ? -1 : 0} onClick={() => { setForgotEmail(loginForm.email); setFormError(''); setForgotMode(true); }}>Quên mật khẩu?</button></div>
 
                     <div className="auth-face-switch">
                       <span>Chưa có tài khoản?</span>
@@ -367,6 +458,8 @@ export default function AuthModal() {
                     aria-hidden={!isRegister}
                     onPointerMove={handleFaceSpotlight}
                   >
+
+
                     <div className="auth-card__heading">
                       <h3>Tham gia {siteName}</h3>
                       <p>Tạo tài khoản miễn phí trong 30 giây.</p>
@@ -537,24 +630,8 @@ export default function AuthModal() {
                   </div>
                 </div>
               </div>
-            </>
           )}
 
-          {settings.google_login_enabled!=='false'&&(!isRegister||settings.google_registration_enabled!=='false')&&<GoogleLogin
-            login={loginGoogle}
-            disabled={submitting || loading}
-            onBusy={setGoogleBusy}
-            onStepChange={setGoogleStepActive}
-            onSuccess={(user) => {
-              notify('Đăng nhập Google thành công.');
-              closeAuthModal();
-              if (authModal.redirectTo) {
-                navigate(authModal.redirectTo, { replace: true });
-              } else if (user?.role === 'admin' && authModal.redirectAdminToDashboard) {
-                navigate('/admin', { replace: true });
-              }
-            }}
-          />}
         </section>
       </div>
     </div>

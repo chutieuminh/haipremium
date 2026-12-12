@@ -67,7 +67,10 @@ const request = async (path, options = {}) => {
     }
     return await parseResponse(response);
   } catch (error) {
-    if (error.status === 401 && auth && !retry && version === getSessionVersion()) {
+    const isCredentialError =
+      Array.isArray(error?.errors) &&
+      error.errors.some((item) => item?.field === "credential");
+    if (error.status === 401 && auth && !retry && !isCredentialError && version === getSessionVersion()) {
       publishSession(null, true);
     }
     if (error.name === "TimeoutError" || error.name === "AbortError")

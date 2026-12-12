@@ -66,12 +66,11 @@ export function AdminActionMenu({ items, triggerLabel, triggerIcon: TriggerIcon 
       </button>
       {open && createPortal(
         <div ref={panelRef} className="admin-action-menu__panel" style={panelStyle}>
-          {visibleItems.map((item) => {            return (
-              <button key={item.label} type="button" className={item.danger ? 'is-danger' : item.primary ? 'is-primary' : ''} onClick={() => run(item)}>
-                <span>{item.label}</span>
-              </button>
-            );
-          })}
+          {visibleItems.map((item) => (
+            <button key={item.label} type="button" className={item.danger ? 'is-danger' : item.primary ? 'is-primary' : ''} onClick={() => run(item)}>
+              <span>{item.label}</span>
+            </button>
+          ))}
         </div>,
         document.body,
       )}
@@ -100,44 +99,199 @@ export function useModalFocus(ref, onClose, locked) {
     return () => { document.removeEventListener('keydown', listener); prior?.focus(); };
   }, [ref]);
 }
-export function AdminCrudModal({ title, description, submitLabel, onClose, onSubmit, className = '', placement = 'center', children }) {
+export function AdminCrudModal({
+  title,
+  description,
+  submitLabel,
+  savingLabel = 'Đang lưu...',
+  busy = false,
+  onClose,
+  onSubmit,
+  className = '',
+  placement = 'center',
+  children,
+}) {
   const [saving, setSaving] = useState(false);
   const locked = useRef(false);
   const modal = useRef(null);
   const backdropPressed = useRef(false);
-  useModalFocus(modal, onClose, saving);
-  const submit = async event => {
+  const isBusy = saving || busy;
+  useModalFocus(modal, onClose, isBusy);
+  const submit = async (event) => {
     event.preventDefault();
-    if (locked.current) return;
-    locked.current = true; setSaving(true);
-    try { await onSubmit(event); } finally { locked.current = false; setSaving(false); }
+    if (locked.current || busy) return;
+    locked.current = true;
+    setSaving(true);
+    try {
+      await onSubmit(event);
+    } finally {
+      locked.current = false;
+      setSaving(false);
+    }
   };
   return createPortal(
     <div
-      className={"admin-modal-backdrop" + (placement === "right" ? " admin-modal-backdrop--right" : "")}
-      onMouseDown={(event) => { backdropPressed.current = event.target === event.currentTarget; }}
+      className={`admin-modal-backdrop${placement === 'right' ? ' admin-modal-backdrop--right' : ''}`}
+      onMouseDown={(event) => {
+        backdropPressed.current = event.target === event.currentTarget;
+      }}
       onClick={(event) => {
-        if (backdropPressed.current && event.target === event.currentTarget && !saving) onClose();
+        if (backdropPressed.current && event.target === event.currentTarget && !isBusy) onClose();
         backdropPressed.current = false;
       }}
     >
-      <section ref={modal} role="dialog" aria-modal="true" aria-label={title} tabIndex={-1} className={`admin-panel admin-order-modal admin-crud-modal ${className}`.trim()} onClick={(event) => event.stopPropagation()}>
+      <section
+        ref={modal}
+        role="dialog"
+        aria-modal="true"
+        aria-label={title}
+        tabIndex={-1}
+        className={`admin-panel admin-order-modal admin-crud-modal ${className}`.trim()}
+        onClick={(event) => event.stopPropagation()}
+      >
         <div className="admin-panel__head admin-modal-head">
-          <div><h2>{title}</h2>{description && <p>{description}</p>}</div>
-          <button type="button" className="admin-modal-close" aria-label="Đóng" title="Đóng" disabled={saving} onClick={onClose}>
+          <div>
+            <h2>{title}</h2>
+            {description && <p>{description}</p>}
+          </div>
+          <button
+            type="button"
+            className="admin-modal-close"
+            aria-label="Đóng"
+            title="Đóng"
+            disabled={isBusy}
+            onClick={onClose}
+          >
             <X size={18} />
           </button>
         </div>
         <form className="admin-form" onSubmit={submit}>
           {children}
           <div className="admin-modal-foot">
-            <button type="button" className="button admin-modal-cancel" disabled={saving} onClick={onClose}>Hủy</button>
-            <button type="submit" className="button button--primary admin-modal-submit" disabled={saving}>{saving ? 'Đang lưu...' : submitLabel}</button>
+            <button type="button" className="button button--ghost admin-modal-cancel" disabled={isBusy} onClick={onClose}>
+              Hủy
+            </button>
+            <button type="submit" className="button button--primary admin-modal-submit" disabled={isBusy}>
+              {isBusy ? savingLabel : submitLabel}
+            </button>
           </div>
         </form>
       </section>
     </div>,
     document.body,
+  );
+}
+
+export function AdminDialog({
+  ariaLabel,
+  title,
+  description,
+  headerContent,
+  onClose,
+  busy = false,
+  className = '',
+  footer,
+  children,
+}) {
+  const modal = useRef(null);
+  const backdropPressed = useRef(false);
+  useModalFocus(modal, onClose, busy);
+  return createPortal(
+    <div
+      className="admin-modal-backdrop"
+      onMouseDown={(event) => {
+        backdropPressed.current = event.target === event.currentTarget;
+      }}
+      onClick={(event) => {
+        if (backdropPressed.current && event.target === event.currentTarget && !busy) onClose();
+        backdropPressed.current = false;
+      }}
+    >
+      <section
+        ref={modal}
+        role="dialog"
+        aria-modal="true"
+        aria-label={ariaLabel || title || 'Chi tiết'}
+        tabIndex={-1}
+        className={`admin-panel admin-crud-modal ao-detail-modal ${className}`.trim()}
+        onClick={(event) => event.stopPropagation()}
+      >
+        <div className="admin-panel__head admin-modal-head ao-detail-modal__head">
+          {headerContent || (
+            <div className="ao-detail-modal__title">
+              <h2>{title}</h2>
+              {description && <p className="ap-detail-head__sub">{description}</p>}
+            </div>
+          )}
+          <button
+            type="button"
+            className="admin-modal-close"
+            aria-label="Đóng"
+            title="Đóng"
+            disabled={busy}
+            onClick={onClose}
+          >
+            <X size={18} />
+          </button>
+        </div>
+        {children}
+        {footer && <div className="ao-detail-footer">{footer}</div>}
+      </section>
+    </div>,
+    document.body,
+  );
+}
+
+export function AdminStateBox({ variant = 'empty', title, message, actionLabel, onAction, compact = false }) {
+  if (variant === 'error') {
+    return (
+      <div role="alert" className="adm-alert adm-alert--error">
+        <div className="adm-alert__copy">
+          {title && <strong>{title}</strong>}
+          {message && <p>{message}</p>}
+        </div>
+        {actionLabel && onAction && (
+          <button type="button" className="ao-foot-btn" onClick={onAction}>
+            {actionLabel}
+          </button>
+        )}
+      </div>
+    );
+  }
+  if (variant === 'loading') {
+    return (
+      <div role="status" className={`adm-state-box adm-state-box--loading${compact ? ' is-compact' : ''}`}>
+        <span className="adm-spinner" aria-hidden="true" />
+        <span>{message || 'Đang tải dữ liệu...'}</span>
+      </div>
+    );
+  }
+  return (
+    <div className={`admin-empty-box${compact ? ' admin-empty-box--compact' : ''}`}>
+      {title && <strong>{title}</strong>}
+      {message && <span>{message}</span>}
+    </div>
+  );
+}
+
+export function AdminSwitch({ label, hint, checked, disabled = false, onChange, tone = 'default', className = '' }) {
+  return (
+    <label className={`adm-switch-row ${disabled ? 'is-disabled' : ''} ${className}`.trim()}>
+      <span className="adm-switch-row__copy">
+        <strong>{label}</strong>
+        {hint && <small>{hint}</small>}
+      </span>
+      <span className={`adm-switch adm-switch--${tone} ${checked ? 'is-on' : ''}`}>
+        <input
+          type="checkbox"
+          className="adm-switch__input"
+          checked={Boolean(checked)}
+          disabled={disabled}
+          onChange={(event) => onChange(event.target.checked)}
+        />
+        <span className="adm-switch__thumb" aria-hidden="true" />
+      </span>
+    </label>
   );
 }
 
@@ -147,7 +301,7 @@ export function Field({ label, className = '', children }) {
 
 export function AdminSearchInput({ value, onChange, placeholder = 'Tìm kiếm...', ariaLabel = 'Tìm kiếm', className = '' }) {
   return (
-    <div className={`apk-inline-search admin-inline-search ${className}`.trim()}>
+    <div className={`admin-inline-search ${className}`.trim()}>
       <Search size={15} aria-hidden="true" />
       <input
         type="search"

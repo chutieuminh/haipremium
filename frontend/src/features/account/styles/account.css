@@ -238,34 +238,6 @@
   padding: 14px;
   background: #fbfdff;
 }
-.support-panel {
-  background: linear-gradient(145deg, #0d82cf, #09669f);
-  color: #fff;
-  display: flex;
-  flex-direction: column;
-  align-items: flex-start;
-  justify-content: center;
-}
-.support-panel > span {
-  width: 46px;
-  height: 46px;
-  background: rgba(255, 255, 255, 0.16);
-  border-radius: 13px;
-  display: grid;
-  place-items: center;
-}
-.support-panel h2 {
-  margin: 15px 0 6px;
-}
-.support-panel p {
-  color: #d5eaf7;
-  font-size: 8px;
-}
-.support-panel .button {
-  background: #fff;
-  color: var(--primary-dark);
-  box-shadow: none;
-}
 .account-placeholder {
   min-height: 500px;
   display: flex;

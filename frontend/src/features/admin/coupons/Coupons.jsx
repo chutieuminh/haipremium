@@ -7,7 +7,7 @@ import { formatCurrency } from "../../catalog/productData";
 import { extractApiError } from "../../auth/authValidation";
 
 import { AdminActionMenu, AdminCrudModal, AdminSearchInput, Field } from '../shared/Shared';
-import { kpiTilt, couponStatus, formatCouponRange, formatDiscountValue } from './coupons.helpers.js';
+import { couponStatus, formatCouponRange, formatDiscountValue, getCouponBadgeClass } from './coupons.helpers.js';
 import CouponDetailModal from './CouponDetailModal.jsx';
 
 export function CouponsAdmin({ serverMeta,serverLoading,setServerPage,setServerQuery,data = [], reload, notify }) {
@@ -145,7 +145,7 @@ export function CouponsAdmin({ serverMeta,serverLoading,setServerPage,setServerQ
       setViewing((current) => (current?.id === item.id ? { ...current, isActive: nextActive } : current));
       await reload();
     } catch (error) {
-      notify(error.message, 'error');
+      notify(extractApiError(error), 'error');
     } finally {
       setBusyId(null);
     }
@@ -153,25 +153,29 @@ export function CouponsAdmin({ serverMeta,serverLoading,setServerPage,setServerQ
 
   const kpiCards = [
     {
-      key: 'all',      tone: 'brand',
+      key: 'all',
+      tone: 'brand',
       label: 'Tổng mã giảm giá',
       value: stats.total,
-      sub: 'Tất cả voucher trong hệ thống',
+      sub: 'Tất cả mã giảm giá trong hệ thống',
     },
     {
-      key: 'active',      tone: 'emerald',
+      key: 'active',
+      tone: 'emerald',
       label: 'Đang hoạt động',
       value: stats.active,
       sub: 'Khách hàng có thể áp dụng',
     },
     {
-      key: 'inactive',      tone: 'amber',
+      key: 'inactive',
+      tone: 'amber',
       label: 'Đã tắt / Hết hạn',
       value: stats.inactive,
       sub: stats.inactive > 0 ? 'Không áp dụng thanh toán' : 'Tất cả đang khả dụng',
     },
     {
-      key: 'percentage',      tone: 'sky',
+      key: 'percentage',
+      tone: 'sky',
       label: 'Mã giảm theo %',
       value: stats.percentage,
       sub: `${stats.fixed} mã giảm số tiền cố định`,
@@ -189,11 +193,12 @@ export function CouponsAdmin({ serverMeta,serverLoading,setServerPage,setServerQ
     <>
       <div className="ap-workspace">
         <div className="ao-kpi-grid">
-          {kpiCards.map((card) => {            const selected = statusFilter === card.key;
+          {kpiCards.map((card) => {
+            const selected = statusFilter === card.key;
             return (
               <article
                 key={card.key}
-                className={`ao-kpi-card ao-kpi-card--${card.tone} tactile-3d is-resting ${selected ? 'is-selected' : ''}`}
+                className={`ao-kpi-card ao-kpi-card--${card.tone} ${selected ? 'is-selected' : ''}`}
                 role="button"
                 tabIndex={0}
                 onClick={() => setStatusFilter(card.key)}
@@ -203,9 +208,7 @@ export function CouponsAdmin({ serverMeta,serverLoading,setServerPage,setServerQ
                     setStatusFilter(card.key);
                   }
                 }}
-                {...kpiTilt}
               >
-
                 <div className="ao-kpi-card__body">
                   <small>{card.label}</small>
                   <strong>{card.value}</strong>
@@ -223,7 +226,7 @@ export function CouponsAdmin({ serverMeta,serverLoading,setServerPage,setServerQ
               <p>Nhấn vào bất kỳ mã nào để xem chi tiết điều kiện, sao chép mã hoặc bật/tắt nhanh.</p>
             </div>
             <button className="button button--primary pressable" type="button" onClick={create}>
-               Tạo mã mới
+              Tạo mã mới
             </button>
           </div>
 
@@ -277,7 +280,7 @@ export function CouponsAdmin({ serverMeta,serverLoading,setServerPage,setServerQ
                 <span>Trạng thái</span>
                 <span>Thao tác</span>
               </div>
-              <div className="ap-rows">
+              <div className="ap-rows ap-rows--portrait-grid acp-rows--portrait-grid">
                 {pageRows.map((item) => {
                   const status = couponStatus(item);
                   const activeNow = status.key === 'active';
@@ -334,7 +337,7 @@ export function CouponsAdmin({ serverMeta,serverLoading,setServerPage,setServerQ
                       </div>
 
                       <div className="ap-cell-status">
-                        <span className={`status-badge ${activeNow ? 'status-badge--completed' : status.key === 'disabled' ? 'status-badge--cancelled' : 'status-badge--pending'}`}>
+                        <span className={getCouponBadgeClass(status.key)}>
                           {status.label}
                         </span>
                       </div>
@@ -371,6 +374,7 @@ export function CouponsAdmin({ serverMeta,serverLoading,setServerPage,setServerQ
       {viewing && (
         <CouponDetailModal
           item={viewing}
+          busy={busyId === viewing.id}
           onClose={() => setViewing(null)}
           onEdit={edit}
           onToggle={toggle}

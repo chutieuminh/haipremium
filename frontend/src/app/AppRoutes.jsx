@@ -1,4 +1,3 @@
-import PolicyPage from '../shared/pages/PolicyPage';
 import { lazy, Suspense } from 'react';
 import { Navigate, Route, Routes, useLocation } from 'react-router-dom';
 import Layout from '../shared/components/Layout';
@@ -13,9 +12,8 @@ const OrderHistoryPage = lazy(() => import("../features/orders/pages/OrderHistor
 const AccountPage = lazy(() => import("../features/account/pages/AccountPage"));
 const ServicePage = lazy(() => import("../features/services/pages/ServicePage"));
 const AdminPage = lazy(() => import("../features/admin/pages/AdminPage"));
-const GuidePage = lazy(() => import("../features/guide/pages/GuidePage"));
-const FaqPage = lazy(() => import("../features/guide/pages/FaqPage"));
 const NotFoundPage = lazy(() => import("../shared/pages/NotFoundPage"));
+const ResetPasswordPage = lazy(() => import("../features/auth/pages/ResetPasswordPage"));
 
 function AccountRoute() {
   const location = useLocation();
@@ -42,11 +40,8 @@ export default function AppRoutes() {
           <Route path="/services" element={<ProtectedRoute><ServicePage /></ProtectedRoute>} />
           <Route path="/renew" element={<ProtectedRoute><ServicePage renew /></ProtectedRoute>} />
           <Route path="/orders" element={<ProtectedRoute><OrderHistoryPage /></ProtectedRoute>} />
-          <Route path="/guide" element={<GuidePage />} />
-          <Route path="/policy/:key" element={<PolicyPage />} />
-          <Route path="/faq" element={<FaqPage />} />
-          <Route path="/support" element={<Navigate to="/faq#contact" replace />} />
           <Route path="/login" element={<AuthPromptRedirect fromLogin />} />
+          <Route path="/reset-password" element={<ResetPasswordPage />} />
           <Route path="/admin" element={<ProtectedRoute admin><AdminPage /></ProtectedRoute>} />
           <Route path="*" element={<NotFoundPage />} />
         </Route>

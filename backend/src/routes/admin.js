@@ -9,7 +9,6 @@ import registerPackagesRoutes from "../modules/packages/admin.routes.js";
 import registerOrdersRoutes from "../modules/orders/admin.routes.js";
 import registerUsersRoutes from "../modules/users/admin.routes.js";
 import registerCouponsRoutes from "../modules/coupons/admin.routes.js";
-import registerSupportRequestsRoutes from "../modules/support-requests/admin.routes.js";
 import registerSettingsRoutes from "../modules/settings/admin.routes.js";
 import registerAuditLogsRoutes from "../modules/audit-logs/admin.routes.js";
 
@@ -40,7 +39,6 @@ registerPackagesRoutes(router);
 registerOrdersRoutes(router);
 registerUsersRoutes(router);
 registerCouponsRoutes(router);
-registerSupportRequestsRoutes(router);
 registerSettingsRoutes(router);
 registerAuditLogsRoutes(router);
 registerOperations(router);

@@ -12,13 +12,31 @@
   padding: 24px;
 }
 .api-warning {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px 12px;
   background: #fff7e6;
   border: 1px solid #f7d89d;
   color: #8a5b00;
-  border-radius: 10px;
-  padding: 10px 12px;
+  border-radius: 11px;
+  padding: 11px 14px;
   margin-bottom: 14px;
-  font-size: 9px;
+  font-size: 13px;
+  line-height: 1.45;
+}
+.api-warning button {
+  padding: 5px 11px;
+  border-radius: 8px;
+  border: 1px solid #e7be6a;
+  background: #ffffff;
+  color: #7c4d00;
+  font-size: 12.5px;
+  font-weight: 700;
+}
+.api-warning button:hover {
+  background: #fffbeb;
 }
 .product-skeleton {
   height: 285px;
@@ -427,35 +445,6 @@
   color: var(--danger);
   margin-top: 4px;
 }
-.support-request-list {
-  display: grid;
-  gap: 10px;
-  margin-top: 22px;
-}
-.support-request-list article {
-  border: 1px solid var(--line);
-  border-radius: 12px;
-  padding: 13px;
-}
-.support-request-list strong {
-  font-size: 10px;
-}
-.support-request-list span {
-  float: right;
-  font-size: 7px;
-  color: var(--primary);
-}
-.support-request-list p,
-.support-request-list blockquote {
-  font-size: 8px;
-}
-.support-request-list blockquote {
-  background: var(--primary-soft);
-  padding: 9px;
-  border-radius: 8px;
-  margin: 8px 0 0;
-}
-
 /* Functional admin */
 .admin-page-heading {
   display: flex;

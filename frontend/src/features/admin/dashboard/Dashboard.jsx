@@ -55,25 +55,29 @@ export function Dashboard({ data, onOpen, canViewFinance = false }) {
       label: 'Doanh thu tháng',
       value: statsAvailable ? formatCurrency(stats.monthRevenue) : "—",
       sub: statsAvailable ? `Hôm nay: ${formatCurrency(stats.todayRevenue)}` : "Chưa tải được",
-      tone: 'emerald',      target: 'Đơn hàng',
+      tone: 'emerald',
+      target: 'Đơn hàng',
     },
     {
       label: 'Tổng đơn hàng',
       value: statsAvailable ? stats.totalOrders : "—",
       sub: statsAvailable ? `+${stats.todayOrders || 0} đơn hôm nay` : "Chưa tải được",
-      tone: 'brand',      target: 'Đơn hàng',
+      tone: 'brand',
+      target: 'Đơn hàng',
     },
     {
       label: 'Đơn cần xử lý',
       value: statsAvailable ? stats.pendingOrders : "—",
       sub: !statsAvailable ? 'Chưa tải được' : (stats.pendingOrders || 0) > 0 ? 'Chờ xác nhận & bàn giao' : 'Đã xử lý hết',
-      tone: (stats.pendingOrders || 0) > 0 ? 'amber' : 'emerald',      target: 'Đơn hàng',
+      tone: (stats.pendingOrders || 0) > 0 ? 'amber' : 'emerald',
+      target: 'Đơn hàng',
     },
     {
       label: 'Khách hàng',
       value: statsAvailable ? stats.customers : "—",
       sub: statsAvailable ? `+${stats.newCustomers || 0} đăng ký hôm nay` : "Chưa tải được",
-      tone: 'slate',      target: 'Khách hàng',
+      tone: 'slate',
+      target: 'Khách hàng',
     },
   ];
 
@@ -89,16 +93,16 @@ export function Dashboard({ data, onOpen, canViewFinance = false }) {
         </div>
         <div className="ad-quick-bar__links">
           <button type="button" onClick={() => onOpen('Đơn hàng')}>
-             Đơn hàng
+            Đơn hàng
           </button>
           <button type="button" onClick={() => onOpen('Sản phẩm')}>
-             Sản phẩm
+            Sản phẩm
           </button>
         </div>
       </div>
 
       {warnings.length > 0 && (
-        <div className="admin-error-card" role="status">
+        <div className="admin-error-card" role="alert">
           <div>
             <strong>Một số thống kê chưa tải được</strong>
             <p>
@@ -117,29 +121,27 @@ export function Dashboard({ data, onOpen, canViewFinance = false }) {
 
       {/* Tier 1: 4 Unified Calm KPI Cards */}
       <div className="ad-kpi-grid">
-        {kpiCards.map((card) => {          return (
-            <article
-              key={card.label}
-              className={`ad-kpi-card ad-kpi-card--${card.tone}`}
-              role="button"
-              tabIndex={0}
-              onClick={() => onOpen(card.target)}
-              onKeyDown={(event) => {
-                if (event.key === 'Enter' || event.key === ' ') {
-                  event.preventDefault();
-                  onOpen(card.target);
-                }
-              }}
-            >
-              <div className="ad-kpi-card__top">
-                <span>{card.label}</span>
-
-              </div>
-              <strong>{card.value}</strong>
-              <small>{card.sub}</small>
-            </article>
-          );
-        })}
+        {kpiCards.map((card) => (
+          <article
+            key={card.label}
+            className={`ad-kpi-card ad-kpi-card--${card.tone}`}
+            role="button"
+            tabIndex={0}
+            onClick={() => onOpen(card.target)}
+            onKeyDown={(event) => {
+              if (event.key === 'Enter' || event.key === ' ') {
+                event.preventDefault();
+                onOpen(card.target);
+              }
+            }}
+          >
+            <div className="ad-kpi-card__top">
+              <span>{card.label}</span>
+            </div>
+            <strong>{card.value}</strong>
+            <small>{card.sub}</small>
+          </article>
+        ))}
       </div>
 
       {/* Operational & Finance Summary Strip */}
@@ -155,11 +157,13 @@ export function Dashboard({ data, onOpen, canViewFinance = false }) {
               <strong>{count}</strong>
             </button>
           ))}
-          {canViewFinance && <button type="button" onClick={() => onOpen('Báo cáo')}>
-            Lợi nhuận tháng đã xác định
-            <strong>{data.finance ? formatCurrency(data.finance.knownProfit) : '—'}</strong>
-            <small>{data.finance ? `${data.finance.missing} đơn chưa có giá vốn` : 'Chưa tải được'}</small>
-          </button>}
+          {canViewFinance && (
+            <button type="button" className="is-profit" onClick={() => onOpen('Báo cáo')}>
+              Lợi nhuận tháng đã xác định
+              <strong>{data.finance ? formatCurrency(data.finance.knownProfit) : '—'}</strong>
+              <small>{data.finance ? `${data.finance.missing} đơn chưa có giá vốn` : 'Chưa tải được'}</small>
+            </button>
+          )}
         </div>
       )}
 
@@ -234,7 +238,7 @@ export function Dashboard({ data, onOpen, canViewFinance = false }) {
           <div className="ad-completion-card">
             <div className="ad-completion-card__head">
               <div>
-                <span> Tiến độ hoàn thành đơn</span>
+                <span>Tiến độ hoàn thành đơn</span>
                 <small>
                   {statsAvailable ? `${stats.completedOrders || 0}/${stats.totalOrders || 0} đơn đã hoàn tất` : "Chưa tải được"}
                 </small>
@@ -309,7 +313,7 @@ export function Dashboard({ data, onOpen, canViewFinance = false }) {
               {recentOrders.map((order) => {
                 const dateObj = new Date(order.createdAt);
                 const dateStr = Number.isNaN(dateObj.getTime())
-                  ? '-'
+                  ? '—'
                   : dateObj.toLocaleDateString('vi-VN', { timeZone: 'Asia/Ho_Chi_Minh', day: '2-digit', month: '2-digit', year: 'numeric' });
                 const timeStr = Number.isNaN(dateObj.getTime())
                   ? ''
@@ -337,7 +341,7 @@ export function Dashboard({ data, onOpen, canViewFinance = false }) {
                     </div>
                     <div className="ad-recent-row__customer">
                       <strong title={order.customerName}>{order.customerName || 'Khách hàng'}</strong>
-                      <small title={order.customerEmail}>{order.customerEmail || '-'}</small>
+                      <small title={order.customerEmail}>{order.customerEmail || '—'}</small>
                     </div>
                     <b className="ad-recent-row__total">{formatCurrency(order.total)}</b>
                     <div>

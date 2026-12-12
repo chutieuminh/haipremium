@@ -4,8 +4,8 @@ import { ArrowRight, Check, ChevronRight, Layers, Phone, ReceiptText, RefreshCw,
 import { formatCurrency } from "../../catalog/productData";
 import { displayDate, orderLabel, orderState } from "../../orders/orderHistory";
 import { assetUrl } from "../../../services/api/client";
-import { TAB_LABELS } from "../accountTabs";
 
+import { TAB_LABELS } from "../accountTabs";
 import { formatServiceDate, remainingTimeLabel } from "../../services/serviceRecords";
 
 function summarizeOrder(order) {
@@ -303,25 +303,20 @@ export default function AccountOverview({
               </div>
             </div>
 
-            <div className="acc-care-card__actions">
-              <a
-                className="acc-care-strip__zalo pressable"
-                href={zaloUrl}
-                target="_blank"
-                rel="noreferrer"
-              >
-                <img src="/assets/zalo_icon.svg" alt="" />
-                <span>Hỗ trợ Zalo</span>
-                <ArrowRight size={13} />
-              </a>
-              <button
-                type="button"
-                className="acc-care-card__more"
-                onClick={() => selectAccountTab(TAB_LABELS.support)}
-              >
-                Kênh hỗ trợ khác
-              </button>
-            </div>
+            {zaloUrl && (
+              <div className="acc-care-card__actions">
+                <a
+                  className="acc-care-strip__zalo pressable"
+                  href={zaloUrl}
+                  target="_blank"
+                  rel="noreferrer"
+                >
+                  <img src="/assets/zalo_icon.svg" alt="" />
+                  <span>Hỗ trợ Zalo</span>
+                  <ArrowRight size={13} />
+                </a>
+              </div>
+            )}
           </section>
         </aside>
       </div>

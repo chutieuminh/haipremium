@@ -1,8 +1,9 @@
-import { Fragment, useEffect, useRef, useState } from "react";
+import { Fragment, useCallback, useEffect, useRef, useState } from "react";
 import '../../../styles/legacy/admin-3d.css';
+import "../operations/operations.css";
 import '../../../styles/themes/admin-shopify-slate.css';
 import { Link } from "react-router-dom";
-import { Activity, DatabaseBackup, Plug, AlertCircle, Bell, Layers, ChartNoAxesCombined, ChevronRight, ClipboardList, CreditCard, Globe, LayoutDashboard, LogOut, Menu, MonitorSmartphone, Package, Power, Settings, ShieldCheck, ShoppingBag, Store, Tags, UsersRound, X } from 'lucide-react';
+import { Activity, DatabaseBackup, Plug, AlertCircle, Bell, Layers, ChartNoAxesCombined, ChevronRight, ClipboardList, CreditCard, Globe, LayoutDashboard, LogOut, Menu, MonitorSmartphone, Package, Power, RefreshCw, Settings, ShieldCheck, ShoppingBag, Store, Tags, UsersRound, X } from 'lucide-react';
 import Brand from "../../../shared/components/Brand";
 
 import { Dashboard } from "../dashboard/Dashboard";
@@ -19,7 +20,6 @@ import { AuditLogPanel } from "../operations/AuditLogPanel";
 import { ServicesAdmin } from "../operations/Services";
 import { FinanceAdmin } from "../operations/Finance";
 import { canAccessAdminTab, hasAdminPermission, isSuperAdminUser } from "../shared/permissions";
-import "../operations/operations.css";
 
 const opsNavGroups = [
   {
@@ -139,7 +139,13 @@ export default function AdminPage() {
   const { alerts, refreshAlerts, refreshSignal, handleManualRefresh, serverMeta, serverLoading, setServerPage, setServerQuery, serverPaged, active, sidebarOpen, setSidebarOpen, sidebarCollapsed, dashboard, loading, products, packages, categories, total, pill, navRef, user, notify, reloadCatalog, reloadContent, loadError, toggleMenu, loadBase, load, data, signOut, choose } = useAdminPage();
   const pendingOrdersCount = (alerts ? alerts.pending + alerts.processing : dashboard?.stats?.pendingOrders) || 0;
   const [alertsOpen, setAlertsOpen] = useState(false);
+  const [sectionLoading, setSectionLoading] = useState(false);
   const alertsRef = useRef(null);
+  const handleSectionLoadingChange = useCallback((busy) => setSectionLoading(Boolean(busy)), []);
+
+  useEffect(() => {
+    setSectionLoading(false);
+  }, [active]);
 
   useEffect(() => {
     if (!alertsOpen) return undefined;
@@ -337,9 +343,7 @@ export default function AdminPage() {
             </div>
 
             <div className="admin-breadcrumb" aria-label="Vị trí hiện tại">
-              <span className="admin-breadcrumb__root">
-                 Admin
-              </span>
+              <span className="admin-breadcrumb__root">Admin</span>
               {isSuper && SYSTEM_TABS.has(active) && (
                 <>
                   <ChevronRight size={13} />
@@ -355,7 +359,7 @@ export default function AdminPage() {
             <div ref={alertsRef} className="hp-admin-alerts">
               <button
                 type="button"
-                className="admin-toggle-btn"
+                className="admin-toggle-btn pressable"
                 aria-label="Thông báo admin"
                 aria-expanded={alertsOpen}
                 onClick={() => setAlertsOpen((v) => !v)}
@@ -385,11 +389,12 @@ export default function AdminPage() {
             </div>
             <Link
               to="/"
-              className="admin-store-link"
+              className="admin-store-link pressable"
+              aria-label="Chuyển sang giao diện cửa hàng"
               title="Chuyển sang giao diện cửa hàng"
             >
+              <Store size={17} aria-hidden="true" />
               <span>Cửa hàng</span>
-
             </Link>
             <div className="admin-header__user">
               <span className="admin-role-dot" aria-hidden="true" />
@@ -416,10 +421,10 @@ export default function AdminPage() {
               type="button"
               className="admin-refresh-btn pressable"
               onClick={handleManualRefresh}
-              disabled={loading || serverLoading}
+              disabled={loading || serverLoading || sectionLoading}
             >
-
-              <span>{loading || serverLoading ? "Đang tải..." : "Làm mới"}</span>
+              <RefreshCw size={14} className={loading || serverLoading || sectionLoading ? "is-spinning" : ""} aria-hidden="true" />
+              <span>{loading || serverLoading || sectionLoading ? "Đang tải..." : "Làm mới"}</span>
             </button>
           </div>
 
@@ -451,7 +456,7 @@ export default function AdminPage() {
               </div>
               <button
                 type="button"
-                className="ao-foot-btn ao-foot-btn--primary"
+                className="button button--primary"
                 onClick={load}
               >
                 Thử lại
@@ -465,6 +470,7 @@ export default function AdminPage() {
               user={user}
               data={data}
               refreshSignal={refreshSignal}
+              onLoadingChange={handleSectionLoadingChange}
               serverMeta={serverPaged ? serverMeta : null}
               serverLoading={serverLoading}
               setServerPage={setServerPage}
@@ -550,6 +556,7 @@ function AdminSection(props) {
           forcedSection="admins"
           notify={props.notify}
           refreshSignal={props.refreshSignal}
+          onLoadingChange={props.onLoadingChange}
           currentUser={props.user}
           reloadContent={props.reloadContent}
         />
@@ -560,6 +567,7 @@ function AdminSection(props) {
           forcedSection="sessions"
           notify={props.notify}
           refreshSignal={props.refreshSignal}
+          onLoadingChange={props.onLoadingChange}
           currentUser={props.user}
           reloadContent={props.reloadContent}
         />
@@ -570,6 +578,7 @@ function AdminSection(props) {
           forcedSection="emergency"
           notify={props.notify}
           refreshSignal={props.refreshSignal}
+          onLoadingChange={props.onLoadingChange}
           currentUser={props.user}
           reloadContent={props.reloadContent}
         />
@@ -578,6 +587,7 @@ function AdminSection(props) {
       return (
         <AuditLogPanel
           refreshSignal={props.refreshSignal}
+          onLoadingChange={props.onLoadingChange}
           defaultScope="admin"
           compactHeader
         />

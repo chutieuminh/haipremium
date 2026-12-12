@@ -3,7 +3,7 @@ import { assetUrl } from '../../services/api/client';
 import { useEffect, useRef, useState } from 'react';
 import { Link, useLocation, useNavigate } from 'react-router-dom';
 import {
-  ArrowRight, HelpCircle, History, Layers, LayoutDashboard, LogIn, LogOut, Menu, RefreshCw, Store, UserRound, X,
+  ArrowRight, History, Layers, LayoutDashboard, LogIn, LogOut, Menu, RefreshCw, Store, UserRound, X,
 } from 'lucide-react';
 import { useNotify } from "../../features/checkout/StoreContext";
 import { useAuth } from "../../features/auth/AuthContext";
@@ -14,11 +14,10 @@ const groups = [
   { label: 'CỬA HÀNG', items: [['/', Store, 'Cửa hàng']] },
   { label: 'QUẢN LÝ TÀI KHOẢN', items: [['/account', UserRound, 'Tài khoản cá nhân'], ['/orders', History, 'Lịch sử đơn hàng']] },
   {
-    label: 'DỊCH VỤ & HỖ TRỢ',
+    label: 'DỊCH VỤ',
     items: [
       ['/services', Layers, 'Gói đang sử dụng'],
       ['/renew', RefreshCw, 'Gia hạn gói'],
-      ['/faq', HelpCircle, 'Câu hỏi thường gặp'],
     ],
   },
 ];

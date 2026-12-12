@@ -1,4 +1,8 @@
+import { useState } from "react";
 import { lines } from '../../../shared/utils/websiteSettings';
+import ConfirmDialog from "../../../shared/components/ConfirmDialog";
+import { warrantyLabel } from "../../catalog/packageDisplay";
+import { useCatalog } from "../../catalog/CatalogContext";
 import OrderReceipt from "./OrderReceipt.jsx";
 import { Link } from "react-router-dom";
 import {
@@ -34,6 +38,8 @@ const QUICK_NOTES = [
 
 import { useCheckout } from "./useCheckout.js";
 export default function CheckoutPage() {
+  const [confirmAbandonOpen, setConfirmAbandonOpen] = useState(false);
+  const { products } = useCatalog();
   const {
     cart,
     cartTotal,
@@ -96,8 +102,11 @@ export default function CheckoutPage() {
 
   if (syncError)
     return (
-      <div className="loading-panel">
-        {syncError} <button onClick={refreshRemoteState}>Thử lại</button>
+      <div className="page section">
+        <div className="container api-warning" role="alert">
+          <span>{syncError}</span>
+          <button type="button" onClick={refreshRemoteState}>Thử lại</button>
+        </div>
       </div>
     );
   if (!cart.length && !syncing && !recoveryMessage && !recovering) {
@@ -116,7 +125,9 @@ export default function CheckoutPage() {
     );
   }
 
+  const ordersDisabled = settings.orders_enabled === "false";
   const submitDisabled =
+    ordersDisabled ||
     submitting ||
     recovering ||
     syncing ||
@@ -153,8 +164,12 @@ export default function CheckoutPage() {
         </ol>
       </div>
 
-      <form className="section co-section" onSubmit={submit}>{settings.orders_enabled==='false'&&<p className="co-status-note">Cửa hàng đang tạm dừng nhận đơn mới.</p>}{settings.order_instructions&&<p className="hp-config-text">{settings.order_instructions}</p>}{settings.payment_instructions&&<p className="hp-config-text">{settings.payment_instructions}</p>}{settings.order_processing&&<p className="hp-config-text">Thời gian xử lý dự kiến: {settings.order_processing}</p>}
+      <form className="section co-section" onSubmit={submit}>
         <div className="container">
+          {ordersDisabled && <p className="co-status-note" role="status">Cửa hàng đang tạm dừng nhận đơn mới.</p>}
+          {settings.order_instructions && <p className="hp-config-text">{settings.order_instructions}</p>}
+          {settings.payment_instructions && <p className="hp-config-text">{settings.payment_instructions}</p>}
+          {settings.order_processing && <p className="hp-config-text">Thời gian xử lý dự kiến: {settings.order_processing}</p>}
           {renewal && (
             <p
               className="co-status-note"
@@ -189,16 +204,7 @@ export default function CheckoutPage() {
                 <button
                   type="button"
                   disabled={recovering || submitting || !recoveryNotFound}
-                  onClick={() => {
-                    if (
-                      window.confirm(
-                        "Bỏ theo dõi yêu cầu trước? Hãy đối chiếu lịch sử đơn hàng trước khi tiếp tục.",
-                      )
-                    ) {
-                      savePending(null);
-                      setRecoveryMessage("");
-                    }
-                  }}
+                  onClick={() => setConfirmAbandonOpen(true)}
                 >
                   Bắt đầu yêu cầu mới
                 </button>
@@ -214,10 +220,14 @@ export default function CheckoutPage() {
               onPointerLeave={receiptTilt.onPointerLeave}
             >
               <div className="co-hero-items">
-                {cart.map((item) => (
+                {cart.map((item) => {
+                  const catalogProd = products.find((p) => Number(p.id) === Number(item.productId));
+                  const catalogPkg = catalogProd?.packages?.find((pkg) => String(pkg.id) === String(item.packageId));
+                  const itemWarranty = catalogPkg ? warrantyLabel(catalogPkg) : "Theo chính sách gói";
+                  return (
                   <article className="co-hero-item" key={item.key}>
                     <div className="co-hero-item__logo">
-                      <img src={assetUrl(item.logo)} alt={item.name} />
+                      <img src={assetUrl(item.logo) || "/assets/brand-icon.svg"} alt={item.name} />
                     </div>
                     <div className="co-hero-item__body">
                       <strong className="co-hero-item__name">
@@ -244,11 +254,12 @@ export default function CheckoutPage() {
                         </small>
                       )}
                       <div className="co-hero-item__status">
-                        Không thu phí trước · Bảo hành 1-1
+                        Không thu phí trước · {itemWarranty}
                       </div>
                     </div>
                   </article>
-                ))}
+                  );
+                })}
               </div>
 
               <div className="co-hero-pay">
@@ -463,8 +474,8 @@ export default function CheckoutPage() {
                     )}
                   </button>
                   <p className="co-receipt__secure">
-                    <ShieldCheck size={14} /> Không thu phí trước · Bảo hành 1
-                    đổi 1
+                    <ShieldCheck size={14} /> Không thu phí trước · Hỗ trợ theo
+                    chính sách gói
                   </p>
                   <Link className="co-mobile-back" to="/">
                     <ArrowLeft size={14} /> Quay lại chọn gói khác
@@ -493,8 +504,8 @@ export default function CheckoutPage() {
                 <article>
                   <span className="is-green">3</span>
                   <div>
-                    <strong>Bàn giao & Bảo hành 1-1</strong>
-                    <small>Đổi mới nếu phát sinh lỗi trong thời hạn gói.</small>
+                    <strong>Bàn giao &amp; Hỗ trợ sử dụng</strong>
+                    <small>Hỗ trợ xử lý và bảo hành đúng chính sách gói đã chọn.</small>
                   </div>
                 </article>
               </section>
@@ -502,6 +513,19 @@ export default function CheckoutPage() {
           </div>
         </div>
       </form>
+      <ConfirmDialog
+        open={confirmAbandonOpen}
+        title="Bỏ theo dõi yêu cầu trước?"
+        message="Hãy đối chiếu lịch sử đơn hàng trước khi bắt đầu yêu cầu mới để tránh trùng đơn."
+        confirmLabel="Bắt đầu yêu cầu mới"
+        cancelLabel="Quay lại"
+        onCancel={() => setConfirmAbandonOpen(false)}
+        onConfirm={() => {
+          setConfirmAbandonOpen(false);
+          savePending(null);
+          setRecoveryMessage("");
+        }}
+      />
     </div>
   );
 }

@@ -14,7 +14,6 @@ test('admin route order and HTTP methods remain stable', () => {
     'GET /orders', 'POST /orders', 'GET /orders/:id', 'PUT /orders/:id', 'PUT /orders/:id/status', 'POST /orders/:id/deliver', 'POST /orders/:id/retry-telegram', 'DELETE /orders/:id',
     'GET /users', 'POST /users', 'PUT /users/:id', 'PUT /users/:id/status', 'DELETE /users/:id',
     'GET /coupons', 'POST /coupons', 'PUT /coupons/:id', 'DELETE /coupons/:id',
-    'GET /support-requests', 'PUT /support-requests/:id',
     'GET /settings', 'POST /settings/image', 'PUT /settings', 'GET /audit-logs',
     'GET /services','GET /users/:id/overview','GET /alerts','GET /sessions','POST /sessions/revoke-others','GET /finance','GET /finance/export',
     'GET /admins/sessions','POST /admins/sessions/revoke-all','GET /admins','POST /admins','PUT /admins/:id','POST /admins/:id/revoke-sessions','DELETE /admins/:id','GET /emergency','PUT /emergency',
@@ -27,6 +26,5 @@ test('customer route order and HTTP methods remain stable', () => {
     'GET /cart', 'POST /cart/items', 'PUT /cart/items/:id', 'DELETE /cart/items/:id', 'DELETE /cart',
     'POST /coupons/validate',
     'POST /orders', 'GET /orders/requests/:requestId', 'GET /orders/my-orders', 'PATCH /orders/:orderCode/cancel', 'GET /orders/:orderCode', 'GET /orders/:orderCode/deliveries',
-    'GET /support-requests', 'POST /support-requests', 'GET /support-requests/:id/attachments/:attachmentId', 'PATCH /support-requests/:id/close',
   ]);
 });

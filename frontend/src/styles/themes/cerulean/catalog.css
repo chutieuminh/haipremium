@@ -58,3 +58,32 @@ html.hp-user-theme .product-tabs button.active {
   color: var(--hp-brand) !important;
 }
 
+html.hp-user-theme .product-detail__lead {
+  margin: 0 0 12px;
+  color: var(--hp-ink-2);
+  font-size: 14.5px;
+  line-height: 1.6;
+}
+
+html.hp-user-theme .product-tab-content__section {
+  margin-top: 16px;
+  padding-top: 14px;
+  border-top: 1px solid var(--hp-border);
+}
+
+html.hp-user-theme .product-tab-content__section h3 {
+  margin: 0 0 8px;
+  font-size: 15px;
+  font-weight: 750;
+  color: var(--hp-ink);
+}
+
+html.hp-user-theme .product-tab-content__features {
+  margin: 14px 0 0;
+  padding-left: 18px;
+  display: grid;
+  gap: 6px;
+  color: var(--hp-ink-2);
+  font-size: 13.5px;
+}
+

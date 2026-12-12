@@ -1,12 +1,12 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { useNavigate, useSearchParams } from 'react-router-dom';
-import { AlertTriangle, Eye, EyeOff, MoreHorizontal, X } from 'lucide-react';
+import { AlertTriangle, Eye, EyeOff, MoreHorizontal } from 'lucide-react';
 import { api, updateSessionUser } from '../../../services/api/client';
 import { useAuth } from '../../auth/AuthContext';
 import { extractApiError, isValidEmail, isValidPhone, normalizePhone, utf8ByteLength } from '../../auth/authValidation';
 import { formatServiceDate } from '../../services/serviceRecords';
 
-import { AdminActionMenu, AdminCrudModal, AdminSearchInput, Field } from '../shared/Shared';
+import { AdminActionMenu, AdminCrudModal, AdminDialog, AdminSearchInput, AdminStateBox, Field } from '../shared/Shared';
 import { StepUpPasswordModal } from '../shared/StepUpPasswordModal';
 import { AuditLogPanel } from './AuditLogPanel';
 import {
@@ -26,7 +26,7 @@ const EMPTY_FORM = {
   password: '',
   status: 'active',
   isSuperAdmin: false,
-  adminPermissions: ['dashboard', 'orders', 'services', 'support'],
+  adminPermissions: ['dashboard', 'orders', 'services'],
 };
 
 const DEFAULT_EMERGENCY = {
@@ -51,14 +51,14 @@ const MAINTENANCE_PRESETS = [
 ];
 
 const PERMISSION_GROUPS = [
-  { label: 'Vận hành', keys: ['dashboard', 'orders', 'services', 'support'] },
+  { label: 'Vận hành', keys: ['dashboard', 'orders', 'services'] },
   { label: 'Sản phẩm & Doanh thu', keys: ['products', 'packages', 'coupons', 'finance'] },
   { label: 'Khách hàng & Hệ thống', keys: ['users', 'settings', 'audit'] },
 ];
 
 const VALID_SECTIONS = new Set(['admins', 'sessions', 'emergency', 'audit']);
 
-export function AdminsAdmin({ forcedSection = null, notify, refreshSignal = 0, currentUser, reloadContent }) {
+export function AdminsAdmin({ forcedSection = null, notify, refreshSignal = 0, onLoadingChange, currentUser, reloadContent }) {
   const { logout, openAuthModal } = useAuth();
   const navigate = useNavigate();
   const [searchParams, setSearchParams] = useSearchParams();
@@ -120,30 +120,68 @@ export function AdminsAdmin({ forcedSection = null, notify, refreshSignal = 0, c
   const load = async () => {
     const version = ++loadVersion.current;
     setLoading(true);
-    const today = new Intl.DateTimeFormat("sv-SE", { timeZone: "Asia/Ho_Chi_Minh" }).format(new Date());
-    const results = await Promise.allSettled([
-      api.get('/admin/admins', { auth: true }),
-      api.get('/admin/admins/sessions', { auth: true }),
-      api.get('/admin/emergency', { auth: true }),
-      api.get('/admin/audit-logs?' + new URLSearchParams({ scope: 'admin', action: 'ADMIN_STEPUP_FAILED', from: today, to: today, limit: '1' }), { auth: true }),
-    ]);
+    onLoadingChange?.(true);
+    const needAdmins = !forcedSection || forcedSection === 'admins';
+    const needSessions = !forcedSection || forcedSection === 'admins' || forcedSection === 'sessions';
+    const needEmergency = !forcedSection || forcedSection === 'emergency';
+    const needSecurity = !forcedSection;
+    const today = new Intl.DateTimeFormat('sv-SE', { timeZone: 'Asia/Ho_Chi_Minh' }).format(new Date());
+
+    const jobs = [];
+    if (needAdmins) jobs.push(['admins', 'Quản trị viên', api.get('/admin/admins', { auth: true })]);
+    if (needSessions) jobs.push(['sessions', 'Phiên đăng nhập', api.get('/admin/admins/sessions', { auth: true })]);
+    if (needEmergency) jobs.push(['emergency', 'Công tắc khẩn cấp', api.get('/admin/emergency', { auth: true })]);
+    if (needSecurity) {
+      jobs.push([
+        'security',
+        'Cảnh báo bảo mật',
+        api.get(`/admin/audit-logs?${new URLSearchParams({ scope: 'admin', action: 'ADMIN_STEPUP_FAILED', from: today, to: today, limit: '1' })}`, { auth: true }),
+      ]);
+    }
+
+    const settled = await Promise.allSettled(jobs.map(([, , promise]) => promise));
     if (version !== loadVersion.current) return;
-    const [admins, sessions, controls, security] = results;
-    setSecurityFailures(security.status === "fulfilled" ? security.value.pagination?.totalItems ?? null : null);
-    const available = { admins: admins.status === "fulfilled", sessions: sessions.status === "fulfilled", emergency: controls.status === "fulfilled" };
-    if (available.admins) { setRows(admins.value.data || []); setSummary(admins.value.pagination?.summary || {}); }
-    if (available.sessions) { setSessionRows(sessions.value.data || []); setSessionSummary(sessions.value.pagination?.summary || {}); }
-    if (available.emergency) { setEmergency(controls.value.data); setEmergencyDraft(controls.value.data); }
-    setAvailability(available);
-    const failed = ["Quản trị viên", "Bảo mật", "Hệ thống", "Cảnh báo bảo mật"].filter((_, i) => results[i].status === "rejected");
-    setError(failed.length ? "Chưa tải được: " + failed.join(", ") + ". Vui lòng làm mới." : "");
-    setAuditRefresh(n => n + 1);
+
+    const failed = [];
+    const nextAvailability = { ...availability };
+    jobs.forEach(([key, label], index) => {
+      const res = settled[index];
+      if (res.status === 'fulfilled') {
+        if (key === 'admins') {
+          nextAvailability.admins = true;
+          setRows(res.value.data || []);
+          setSummary(res.value.pagination?.summary || {});
+        } else if (key === 'sessions') {
+          nextAvailability.sessions = true;
+          setSessionRows(res.value.data || []);
+          setSessionSummary(res.value.pagination?.summary || {});
+        } else if (key === 'emergency') {
+          nextAvailability.emergency = true;
+          setEmergency(res.value.data);
+          setEmergencyDraft(res.value.data);
+        } else if (key === 'security') {
+          setSecurityFailures(res.value.pagination?.totalItems ?? null);
+        }
+      } else {
+        if (key !== 'security') nextAvailability[key] = false;
+        else setSecurityFailures(null);
+        failed.push(label);
+      }
+    });
+
+    setAvailability(nextAvailability);
+    setError(failed.length ? `Chưa tải được: ${failed.join(', ')}. Vui lòng làm mới.` : '');
+    setAuditRefresh((n) => n + 1);
     setLoading(false);
+    onLoadingChange?.(false);
   };
   useEffect(() => {
     void load();
-    return () => { ++loadVersion.current; };
-  }, [refreshSignal]);
+    return () => {
+      ++loadVersion.current;
+      onLoadingChange?.(false);
+    };
+  }, [refreshSignal, forcedSection, onLoadingChange]);
 
   useEffect(() => {
     if (!modalOpen || form.mode !== 'promote') return undefined;
@@ -600,15 +638,15 @@ export function AdminsAdmin({ forcedSection = null, notify, refreshSignal = 0, c
           </div>
         </>
       )}
-      {error && <p role="alert" className="hp-sa-error">{error}</p>}
-      <div id={"hp-sa-panel-" + section} role="tabpanel" aria-labelledby={"hp-sa-tab-" + section} className="hp-sa-tab-content">
+      {error && <AdminStateBox variant="error" message={error} actionLabel="Thử lại" onAction={load} />}
+      <div id={`hp-sa-panel-${section}`} role="tabpanel" aria-labelledby={`hp-sa-tab-${section}`} className="hp-sa-tab-content">
       {/* SUB-TAB 1: Admin Accounts & Granular Permissions */}
       {section === 'admins' && (
         <section className="admin-panel hp-admin-panel">
           <div className="admin-panel__head hp-sa-card-head">
             <h2>Danh sách quản trị viên</h2>
             <button type="button" className="button button--primary pressable" onClick={() => openCreate('create')} disabled={!availability.admins || loading}>
-               Thêm quản trị viên
+              Thêm quản trị viên
             </button>
           </div>
 
@@ -638,8 +676,12 @@ export function AdminsAdmin({ forcedSection = null, notify, refreshSignal = 0, c
             />
           </div>
 
-          {!availability.admins ? <p className="hp-admin-empty">{loading ? "Đang tải quản trị viên…" : "Không thể tải danh sách quản trị viên."}</p> : filteredRows.length === 0 ? (
-            <p className="hp-admin-empty">Không tìm thấy quản trị viên phù hợp bộ lọc hiện tại.</p>
+          {!availability.admins ? (
+            loading
+              ? <AdminStateBox variant="loading" message="Đang tải danh sách quản trị viên..." />
+              : <AdminStateBox variant="empty" title="Không thể tải danh sách quản trị viên" message="Vui lòng thử làm mới lại trang." />
+          ) : filteredRows.length === 0 ? (
+            <AdminStateBox variant="empty" title="Không tìm thấy quản trị viên phù hợp" message="Thử đổi bộ lọc vai trò hoặc từ khóa tìm kiếm." />
           ) : (
             <div className="hp-admin-table-scroll">
               <table className="hp-admin-table hp-admin-table--responsive hp-sa-table hp-sa-table--admins">
@@ -711,13 +753,13 @@ export function AdminsAdmin({ forcedSection = null, notify, refreshSignal = 0, c
                               {isActive ? 'Hoạt động' : 'Đã khóa'}
                             </span>
                             {availability.sessions && (
-                              <small className={`hp-sa-online-meta ${activeSessions > 0 ? 'is-online' : ''}`}>
+                              <span className={`hp-sa-online-pill ${activeSessions > 0 ? 'is-online' : ''}`}>
                                 {activeSessions > 0
-                                  ? `Đang online · ${activeSessions} phiên`
+                                  ? `Online · ${activeSessions} phiên`
                                   : sessionInfo?.lastActiveAt
                                     ? `Lần cuối: ${formatServiceDate(sessionInfo.lastActiveAt)}`
                                     : 'Ngoại tuyến'}
-                              </small>
+                              </span>
                             )}
                           </div>
                         </td>
@@ -807,9 +849,11 @@ export function AdminsAdmin({ forcedSection = null, notify, refreshSignal = 0, c
             </div>
 
             {!availability.sessions ? (
-              <p className="hp-admin-empty">{loading ? 'Đang tải phiên đăng nhập…' : 'Không thể tải phiên đăng nhập.'}</p>
+              loading
+                ? <AdminStateBox variant="loading" message="Đang tải danh sách phiên đăng nhập..." />
+                : <AdminStateBox variant="empty" title="Không thể tải phiên đăng nhập" message="Vui lòng bấm Làm mới để thử lại." />
             ) : filteredSessions.length === 0 ? (
-              <p className="hp-admin-empty">Không có quản trị viên phù hợp bộ lọc hiện tại.</p>
+              <AdminStateBox variant="empty" title="Không có quản trị viên phù hợp" message="Thử chọn bộ lọc trạng thái khác." />
             ) : (
               <div className="hp-admin-table-scroll">
                 <table className="hp-admin-table hp-admin-table--responsive hp-sa-table hp-sa-table--sessions">
@@ -891,9 +935,11 @@ export function AdminsAdmin({ forcedSection = null, notify, refreshSignal = 0, c
       {section === 'emergency' && (
         <div className="hp-sa-stack">
           {!availability.emergency ? (
-            <p className="hp-admin-empty">
-              {loading ? 'Đang tải trạng thái hệ thống…' : 'Không thể đọc trạng thái hệ thống. Các công tắc đã được vô hiệu hóa.'}
-            </p>
+            <section className="admin-panel hp-admin-panel">
+              {loading
+                ? <AdminStateBox variant="loading" message="Đang tải trạng thái hệ thống..." />
+                : <AdminStateBox variant="empty" title="Không thể đọc trạng thái hệ thống" message="Các công tắc đã được vô hiệu hóa để đảm bảo an toàn." />}
+            </section>
           ) : (
             <form className="hp-sa-emergency-layout" onSubmit={saveEmergency}>
               <div className="hp-sa-emergency-main">
@@ -1254,7 +1300,7 @@ export function AdminsAdmin({ forcedSection = null, notify, refreshSignal = 0, c
                             isSuperAdmin: false,
                             adminPermissions: current.adminPermissions.length
                               ? current.adminPermissions
-                              : ['dashboard', 'orders', 'services', 'support'],
+                              : ['dashboard', 'orders', 'services'],
                           }))
                         }
                       >
@@ -1376,59 +1422,51 @@ export function AdminsAdmin({ forcedSection = null, notify, refreshSignal = 0, c
       )}
 
       {inspectingAdmin && (
-        <div className="ao-modal-backdrop" role="presentation" onClick={() => setInspectingAdmin(null)}>
-          <div
-            className="ao-modal hp-perm-inspect-modal"
-            role="dialog"
-            aria-modal="true"
-            aria-labelledby="hp-perm-inspect-title"
-            onClick={(e) => e.stopPropagation()}
-          >
-            <div className="ao-modal__head">
-              <div>
-                <h3 id="hp-perm-inspect-title">Phạm vi quyền · {inspectingAdmin.fullName}</h3>
-                <p className="hp-admin-muted">
-                  {inspectingAdmin.email} · Đang cấp {(inspectingAdmin.adminPermissions || []).length}/{ADMIN_PERMISSIONS.length} phân mục
-                </p>
+        <AdminDialog
+          ariaLabel={`Phạm vi quyền · ${inspectingAdmin.fullName}`}
+          title={`Phạm vi quyền · ${inspectingAdmin.fullName}`}
+          description={`${inspectingAdmin.email} · Đang cấp ${(inspectingAdmin.adminPermissions || []).length}/${ADMIN_PERMISSIONS.length} phân mục`}
+          className="hp-perm-inspect-modal"
+          onClose={() => setInspectingAdmin(null)}
+          footer={(
+            <>
+              <div className="ao-detail-footer__left" />
+              <div className="ao-detail-footer__right">
+                <button type="button" className="ao-foot-btn ao-foot-btn--ghost" onClick={() => setInspectingAdmin(null)}>
+                  Đóng
+                </button>
+                <button
+                  type="button"
+                  className="ao-foot-btn ao-foot-btn--primary"
+                  onClick={() => {
+                    const target = inspectingAdmin;
+                    setInspectingAdmin(null);
+                    openEdit(target);
+                  }}
+                >
+                  Chỉnh sửa phân quyền
+                </button>
               </div>
-              <button type="button" className="ao-modal__close" aria-label="Đóng" onClick={() => setInspectingAdmin(null)}>
-                <X size={16} />
-              </button>
-            </div>
-            <div className="hp-perm-inspect__body">
-              <div className="hp-perm-inspect-grid">
-                {ADMIN_PERMISSIONS.map((perm) => {
-                  const granted = (inspectingAdmin.adminPermissions || []).includes(perm.key);
-                  return (
-                    <div key={perm.key} className={`hp-perm-inspect-item ${granted ? 'is-granted' : 'is-denied'}`}>
-                      <span className="hp-perm-inspect-status">{granted ? "Đã cấp" : "Chưa cấp"}</span>
-                      <div>
-                        <strong>{perm.label}</strong>
-                        <small>{perm.desc}</small>
-                      </div>
+            </>
+          )}
+        >
+          <div className="hp-perm-inspect__body">
+            <div className="hp-perm-inspect-grid">
+              {ADMIN_PERMISSIONS.map((perm) => {
+                const granted = (inspectingAdmin.adminPermissions || []).includes(perm.key);
+                return (
+                  <div key={perm.key} className={`hp-perm-inspect-item ${granted ? 'is-granted' : 'is-denied'}`}>
+                    <span className="hp-perm-inspect-status">{granted ? 'Đã cấp' : 'Chưa cấp'}</span>
+                    <div>
+                      <strong>{perm.label}</strong>
+                      <small>{perm.desc}</small>
                     </div>
-                  );
-                })}
-              </div>
-            </div>
-            <div className="ao-modal__foot">
-              <button type="button" className="ao-foot-btn" onClick={() => setInspectingAdmin(null)}>
-                Đóng
-              </button>
-              <button
-                type="button"
-                className="button button--primary"
-                onClick={() => {
-                  const target = inspectingAdmin;
-                  setInspectingAdmin(null);
-                  openEdit(target);
-                }}
-              >
-                 Chỉnh sửa phân quyền
-              </button>
+                  </div>
+                );
+              })}
             </div>
           </div>
-        </div>
+        </AdminDialog>
       )}
 
       {stepUp && (

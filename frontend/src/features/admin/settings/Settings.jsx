@@ -1,5 +1,7 @@
 import { useEffect, useMemo, useState } from 'react';
+import { ExternalLink } from 'lucide-react';
 import { api, assetUrl } from '../../../services/api/client';
+import { extractApiError } from '../../auth/authValidation';
 import schema from './websiteSettings.json';
 import { Field } from '../shared/Shared';
 
@@ -8,13 +10,8 @@ const fieldMap = Object.fromEntries(allFields.map((spec) => [spec[0], spec]));
 const groupKeysMap = Object.fromEntries(schema.map(([id, , items]) => [id, items.map((item) => item[0])]));
 
 const SELECT_LABELS = {
-  featured: 'Nổi bật',
-  'price-asc': 'Giá tăng dần',
-  'price-desc': 'Giá giảm dần',
-  discount: 'Giảm nhiều nhất',
   general: 'Thông báo chung',
   promotion: 'Khuyến mãi',
-  policy: 'Thay đổi chính sách',
 };
 
 const WEEK_DAYS = [
@@ -34,15 +31,6 @@ const CONTACT_CHANNELS = [
   { key: 'zalo_group_url', toggleKey: 'zalo_group_enabled', placeholder: 'https://zalo.me/g/...' },
   { key: 'telegram_url', toggleKey: 'telegram_enabled', placeholder: 'https://t.me/...' },
 ];
-
-const parseJson = (value, fallback = []) => {
-  try {
-    const parsed = JSON.parse(value);
-    return Array.isArray(parsed) ? parsed : fallback;
-  } catch {
-    return fallback;
-  }
-};
 
 const isHttpUrl = (value) => {
   const raw = String(value || '').trim();
@@ -129,142 +117,6 @@ function ImageUploader({ label, hint, value, uploading, wide = false, onUpload, 
   );
 }
 
-function ListEditor({ value, onChange, type }) {
-  const rows = parseJson(value);
-  const isFaq = type === 'faq';
-
-  const change = (index, patch) => {
-    onChange(JSON.stringify(rows.map((row, n) => (n === index ? { ...row, ...patch } : row))));
-  };
-
-  const move = (index, delta) => {
-    const next = [...rows];
-    [next[index], next[index + delta]] = [next[index + delta], next[index]];
-    onChange(JSON.stringify(next));
-  };
-
-  const remove = (index) => {
-    onChange(JSON.stringify(rows.filter((_, n) => n !== index)));
-  };
-
-  const add = () => {
-    const empty = isFaq
-      ? { q: '', a: '', category: 'order', visible: true }
-      : { title: '', desc: '' };
-    onChange(JSON.stringify([...rows, empty]));
-  };
-
-  return (
-    <div className="as-list-editor">
-      {rows.length === 0 && (
-        <p className="hp-admin-empty">Chưa có mục nào. Bấm nút bên dưới để thêm mới.</p>
-      )}
-      {rows.map((row, index) => (
-        <div className="as-list-row" key={index}>
-          <div className="as-list-row__head">
-            <span className="as-list-row__index">
-              {isFaq ? `Câu hỏi #${index + 1}` : `Bước ${index + 1}`}
-            </span>
-            <div className="as-list-row__actions">
-              <button
-                type="button"
-                className="as-mini-btn"
-                disabled={index === 0}
-                onClick={() => move(index, -1)}
-              >
-                Lên
-              </button>
-              <button
-                type="button"
-                className="as-mini-btn"
-                disabled={index === rows.length - 1}
-                onClick={() => move(index, 1)}
-              >
-                Xuống
-              </button>
-              <button
-                type="button"
-                className="as-mini-btn is-danger"
-                onClick={() => remove(index)}
-              >
-                Xóa
-              </button>
-            </div>
-          </div>
-
-          {isFaq ? (
-            <>
-              <div className="as-grid-faq-meta">
-                <Field label="Câu hỏi">
-                  <input
-                    type="text"
-                    value={row.q || ''}
-                    placeholder="Nhập câu hỏi thường gặp..."
-                    onChange={(e) => change(index, { q: e.target.value })}
-                  />
-                </Field>
-                <Field label="Phân loại">
-                  <select
-                    aria-label="Phân loại"
-                    value={row.category || 'order'}
-                    onChange={(e) => change(index, { category: e.target.value })}
-                  >
-                    <option value="order">Đặt hàng</option>
-                    <option value="account">Tài khoản</option>
-                    <option value="warranty">Dịch vụ &amp; gia hạn</option>
-                  </select>
-                </Field>
-              </div>
-              <Field label="Câu trả lời">
-                <textarea
-                  rows={3}
-                  value={row.a || ''}
-                  placeholder="Nhập câu trả lời chi tiết..."
-                  onChange={(e) => change(index, { a: e.target.value })}
-                />
-              </Field>
-              <ToggleRow
-                label="Hiển thị câu hỏi này trên cửa hàng"
-                checked={Boolean(row.visible)}
-                onChange={(checked) => change(index, { visible: checked })}
-              />
-            </>
-          ) : (
-            <div className="as-grid-2">
-              <Field label="Tiêu đề bước">
-                <input
-                  type="text"
-                  value={row.title || ''}
-                  placeholder="VD: Chọn gói"
-                  onChange={(e) => change(index, { title: e.target.value })}
-                />
-              </Field>
-              <Field label="Mô tả ngắn">
-                <input
-                  type="text"
-                  value={row.desc || ''}
-                  placeholder="Mô tả thao tác của khách hàng..."
-                  onChange={(e) => change(index, { desc: e.target.value })}
-                />
-              </Field>
-            </div>
-          )}
-        </div>
-      ))}
-      <div>
-        <button
-          type="button"
-          className="ao-foot-btn"
-          disabled={rows.length >= 60}
-          onClick={add}
-        >
-          + Thêm {isFaq ? 'câu hỏi' : 'bước mua hàng'}
-        </button>
-      </div>
-    </div>
-  );
-}
-
 export function SettingsAdmin({ data, notify, reload, products = [] }) {
   const baseline = useMemo(
     () => Object.fromEntries(allFields.map(([key, , , def]) => [key, data?.[key]?.value ?? def])),
@@ -306,7 +158,7 @@ export function SettingsAdmin({ data, notify, reload, products = [] }) {
       update(key, result.data.url);
       notify('Đã tải ảnh lên. Bấm "Lưu thay đổi" để áp dụng.');
     } catch (e) {
-      notify(e.message, 'error');
+      notify(extractApiError(e), 'error');
     } finally {
       setUploading('');
     }
@@ -325,7 +177,7 @@ export function SettingsAdmin({ data, notify, reload, products = [] }) {
       notify(result.message);
       await reload?.();
     } catch (e) {
-      notify(e.message, 'error');
+      notify(extractApiError(e), 'error');
     } finally {
       setSaving(false);
     }
@@ -363,10 +215,6 @@ export function SettingsAdmin({ data, notify, reload, products = [] }) {
           onChange={onChange}
         />
       );
-    }
-
-    if (type === 'faq' || type === 'steps') {
-      return <ListEditor key={key} type={type} value={value} onChange={onChange} />;
     }
 
     if (type === 'days') {
@@ -513,7 +361,7 @@ export function SettingsAdmin({ data, notify, reload, products = [] }) {
             </div>
             <div className="as-grid-2">
               {renderField('business_name', { placeholder: 'VD: Hộ kinh doanh Hải Premium' })}
-              {renderField('business_address', { placeholder: 'Địa chỉ liên hệ (tuỳ chọn)' })}
+              {renderField('business_address', { placeholder: 'Địa chỉ liên hệ (tùy chọn)' })}
             </div>
             {renderField('site_description', { rows: 3, placeholder: 'Giới thiệu ngắn gọn về dịch vụ của cửa hàng...' })}
             {renderField('copyright', { placeholder: '© 2026 Hải Premium' })}
@@ -544,12 +392,11 @@ export function SettingsAdmin({ data, notify, reload, products = [] }) {
             <div className="as-card__head">
               <div>
                 <h2>Bố cục danh mục &amp; Hiển thị</h2>
-                <p>Tuỳ chỉnh sản phẩm chọn sẵn, thứ tự sắp xếp và các thành phần giao diện.</p>
+                <p>Tùy chỉnh sản phẩm chọn sẵn, thứ tự sắp xếp và các thành phần giao diện.</p>
               </div>
             </div>
             <div className="as-grid-2">
               {renderField('default_product')}
-              {renderField('catalog_sort')}
             </div>
             <div className="as-switch-list">
               {renderField('contact_widget_enabled', { hint: 'Hiển thị nút liên hệ nhanh ở góc màn hình' })}
@@ -584,7 +431,8 @@ export function SettingsAdmin({ data, notify, reload, products = [] }) {
                         <span>{spec?.[1]}</span>
                         {canOpen && (
                           <a href={value} target="_blank" rel="noreferrer" className="as-test-link">
-                            Mở thử ↗
+                            <span>Mở thử</span>
+                            <ExternalLink size={12} aria-hidden="true" />
                           </a>
                         )}
                       </div>
@@ -638,12 +486,12 @@ export function SettingsAdmin({ data, notify, reload, products = [] }) {
             <div className="as-card__head">
               <div>
                 <h2>Quy tắc tiếp nhận &amp; Xử lý đơn</h2>
-                <p>Kiểm soát trạng thái nhận đơn mới và thời gian tự động huỷ đơn chờ.</p>
+                <p>Kiểm soát trạng thái nhận đơn mới và thời gian tự động hủy đơn chờ.</p>
               </div>
             </div>
             <div className="as-switch-list">
               {renderField('orders_enabled', { hint: 'Tắt tạm thời nếu bạn muốn ngừng nhận đơn hàng mới' })}
-              {renderField('customer_cancel', { hint: 'Cho phép khách tự bấm huỷ khi đơn vẫn đang ở trạng thái chờ' })}
+              {renderField('customer_cancel', { hint: 'Cho phép khách tự bấm hủy khi đơn vẫn đang ở trạng thái chờ' })}
             </div>
             <div className="as-grid-2">
               {renderField('order_processing', { placeholder: '3–10 phút' })}
@@ -692,79 +540,6 @@ export function SettingsAdmin({ data, notify, reload, products = [] }) {
       );
     }
 
-    if (tab === 'policies') {
-      return (
-        <div className="as-cards-stack">
-          <section className="admin-panel as-card">
-            <div className="as-card__head">
-              <div>
-                <h2>Thông tin phiên bản chính sách</h2>
-                <p>Theo dõi số phiên bản và ngày cập nhật gần nhất của bộ điều khoản.</p>
-              </div>
-            </div>
-            <div className="as-grid-2">
-              {renderField('policy_version', { placeholder: 'VD: v1.2' })}
-              {renderField('policy_updated')}
-            </div>
-          </section>
-
-          <section className="admin-panel as-card">
-            <div className="as-card__head">
-              <div>
-                <h2>Nội dung chính sách &amp; Điều khoản</h2>
-                <p>Các nội dung pháp lý và cam kết áp dụng cho khách hàng khi sử dụng dịch vụ.</p>
-              </div>
-            </div>
-            <div className="as-stack">
-              {renderField('terms', { rows: 5, placeholder: 'Quy định sử dụng tài khoản và dịch vụ...' })}
-              {renderField('return_policy', { rows: 4, placeholder: 'Điều kiện và thời gian xử lý đổi trả...' })}
-              {renderField('refund_policy', { rows: 4, placeholder: 'Quy định hoàn tiền khi không thể cung cấp dịch vụ...' })}
-              {renderField('payment_policy', { rows: 4, placeholder: 'Quy định thanh toán và xác nhận giao dịch...' })}
-            </div>
-          </section>
-        </div>
-      );
-    }
-
-    if (tab === 'guide') {
-      return (
-        <div className="as-cards-stack">
-          <section className="admin-panel as-card">
-            <div className="as-card__head">
-              <div>
-                <h2>Các bước mua hàng</h2>
-                <p>Quy trình đặt hàng ngắn gọn hiển thị trên trang Hướng dẫn / FAQ.</p>
-              </div>
-            </div>
-            {renderField('guide_steps')}
-          </section>
-
-          <section className="admin-panel as-card">
-            <div className="as-card__head">
-              <div>
-                <h2>Lưu ý cho khách hàng</h2>
-                <p>Mỗi dòng tương ứng một gạch đầu dòng hiển thị cho khách.</p>
-              </div>
-            </div>
-            <div className="as-grid-2">
-              {renderField('guide_do', { rows: 5 })}
-              {renderField('guide_dont', { rows: 5 })}
-            </div>
-          </section>
-
-          <section className="admin-panel as-card">
-            <div className="as-card__head">
-              <div>
-                <h2>Câu hỏi thường gặp (FAQ)</h2>
-                <p>Quản lý nội dung, phân loại và thứ tự hiển thị các câu hỏi trên cửa hàng.</p>
-              </div>
-            </div>
-            {renderField('faq_items')}
-          </section>
-        </div>
-      );
-    }
-
     if (tab === 'notifications') {
       return (
         <div className="as-cards-stack">
@@ -772,7 +547,7 @@ export function SettingsAdmin({ data, notify, reload, products = [] }) {
             <div className="as-card__head">
               <div>
                 <h2>Thông báo toàn cửa hàng</h2>
-                <p>Hiển thị hộp thông báo nổi bật trên cửa hàng trong khoảng thời gian tuỳ chọn.</p>
+                <p>Hiển thị hộp thông báo nổi bật trên cửa hàng trong khoảng thời gian tùy chọn.</p>
               </div>
             </div>
             {renderField('notice_enabled', { hint: 'Bật để hiển thị thông báo trên giao diện cửa hàng' })}
@@ -791,7 +566,7 @@ export function SettingsAdmin({ data, notify, reload, products = [] }) {
             <div className="as-card__head">
               <div>
                 <h2>Mẫu thông báo trạng thái đơn &amp; Gia hạn</h2>
-                <p>Tuỳ biến nội dung gửi tới hộp thông báo trong tài khoản khách hàng.</p>
+                <p>Tùy biến nội dung gửi tới hộp thông báo trong tài khoản khách hàng.</p>
               </div>
             </div>
             {renderField('renew_notifications', { hint: 'Tự động gửi thông báo nhắc hạn trong tài khoản khách' })}
@@ -877,7 +652,7 @@ export function SettingsAdmin({ data, notify, reload, products = [] }) {
           {dirtyFields.length > 0 && (
             <button
               type="button"
-              className="ao-foot-btn ao-foot-btn--ghost pressable"
+              className="button button--ghost"
               disabled={saving}
               onClick={() => setForm(baseline)}
             >
@@ -886,7 +661,7 @@ export function SettingsAdmin({ data, notify, reload, products = [] }) {
           )}
           <button
             type="submit"
-            className="ao-foot-btn ao-foot-btn--primary pressable"
+            className="button button--primary"
             disabled={!dirtyFields.length || saving || Boolean(uploading)}
           >
             {saving

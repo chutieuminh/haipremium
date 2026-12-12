@@ -204,6 +204,18 @@
   line-height: 1.5;
 }
 
+.auth-forgot-link { display: flex; justify-content: flex-end; margin-top: 10px; }
+.auth-forgot-link button { border: 0; background: transparent; padding: 2px 0; color: var(--primary-dark); font-size: 12px; font-weight: 700; }
+.auth-card--forgot { margin: 20px auto 0; }
+.auth-card--forgot .auth-card__heading { margin-top: 4px; }
+.auth-card--forgot .auth-face-switch { margin-top: 18px; }
+.auth-form-success { color: #147d4b; background: #ecfdf3; border-color: #b7ebca; }
+.auth-reset-page { min-height: 68vh; display: grid; place-items: center; padding: 40px 18px; background: #f6f8fb; }
+.auth-reset-card { width: min(480px, 100%); margin: 0; }
+.auth-reset-card .auth-card__heading { margin-top: 0; }
+.auth-reset-card h2 { margin: 0 0 10px; }
+.auth-reset-card .auth-face-switch { margin-top: 18px; }
+
 .auth-google { display: grid; gap: 10px; margin: 12px 0 4px; }
 .auth-google__divider { display: flex; align-items: center; gap: 12px; color: #64748b; font-size: 12px; }
 .auth-google__divider::before, .auth-google__divider::after { content: ''; flex: 1; height: 1px; background: #dce3eb; }

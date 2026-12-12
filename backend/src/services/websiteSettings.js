@@ -28,13 +28,6 @@ export function validateWebsiteValue(key,raw){
   if(type==='date'&&value&&(!/^\d{4}-\d{2}-\d{2}$/.test(value)||!Number.isFinite(Date.parse(value))))throw error(label);
   if(type==='days'&&value&&(!/^[0-6](,[0-6])*$/.test(value)||new Set(value.split(',')).size!==value.split(',').length))throw error(label);
   if(type==='reminders'&&value&&(!/^\d{1,2}(,\d{1,2})*$/.test(value)||value.split(',').some(x=>Number(x)>90)||new Set(value.split(',')).size!==value.split(',').length))throw error(label);
-  if(['faq','steps'].includes(type)&&value){
-    let list;try{list=JSON.parse(value);}catch{throw error(label);}
-    if(!Array.isArray(list)||list.length>60)throw error(label);
-    const valid=list.every(item=>item&&typeof item==='object'&&(type==='faq'?typeof item.q==='string'&&item.q.trim()&&item.q.length<=300&&typeof item.a==='string'&&item.a.trim()&&item.a.length<=3000&&['order','account','warranty'].includes(item.category)&&typeof item.visible==='boolean':typeof item.title==='string'&&item.title.trim()&&item.title.length<=150&&typeof item.desc==='string'&&item.desc.trim()&&item.desc.length<=1000));
-    if(!valid)throw error(label);
-    value=JSON.stringify(list.map(item=>type==='faq'?{q:item.q.trim(),a:item.a.trim(),category:item.category,visible:item.visible}:{title:item.title.trim(),desc:item.desc.trim()}));
-  }
   if(type==='text'&&value.length>300)throw error(label);
   if(key==='site_name'&&!value)throw error(label);
   if(type==='textarea'&&value.length>10000)throw error(label);

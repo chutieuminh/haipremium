@@ -776,6 +776,110 @@ html.hp-user-theme .acc-section-head__top {
   gap: 12px 16px;
 }
 
+html.hp-user-theme .sp-filter-pills {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+}
+
+html.hp-user-theme .sp-filter-pills button {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  min-height: 35px;
+  padding: 0 12px;
+  border-radius: 999px;
+  border: 1px solid var(--hp-border);
+  background: var(--hp-surface);
+  color: var(--hp-ink-2);
+  font-size: 12.5px;
+  font-weight: 700;
+  white-space: nowrap;
+  flex: 0 0 auto;
+  transition: border-color 0.16s ease, background-color 0.16s ease, color 0.16s ease;
+}
+
+html.hp-user-theme .sp-filter-pills button:hover:not(.is-active) {
+  border-color: var(--hp-border-strong);
+  background: var(--hp-bg);
+  color: var(--hp-ink);
+}
+
+html.hp-user-theme .sp-filter-pills button.is-active {
+  border-color: var(--hp-brand);
+  background: var(--hp-brand-soft);
+  color: var(--hp-brand-deep);
+}
+
+html.hp-user-theme .sp-filter-pills button b {
+  display: inline-grid;
+  place-items: center;
+  min-width: 20px;
+  height: 19px;
+  padding: 0 6px;
+  border-radius: 999px;
+  background: var(--hp-bg-subtle);
+  color: var(--hp-ink-2);
+  font-size: 11px;
+  font-weight: 800;
+  line-height: 1;
+}
+
+html.hp-user-theme .sp-filter-pills button.is-active b {
+  background: var(--hp-brand);
+  color: #ffffff;
+}
+
+html.hp-user-theme .sp-ticket-search {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  height: 39px;
+  padding: 0 11px;
+  border-radius: 11px;
+  border: 1px solid var(--hp-border);
+  background: var(--hp-surface);
+  color: var(--hp-muted);
+  transition: border-color 0.16s ease, box-shadow 0.16s ease;
+}
+
+html.hp-user-theme .sp-ticket-search:focus-within {
+  border-color: var(--hp-brand);
+  box-shadow: 0 0 0 3px rgba(14, 165, 233, 0.14);
+}
+
+html.hp-user-theme .sp-ticket-search svg {
+  flex: 0 0 auto;
+}
+
+html.hp-user-theme .sp-ticket-search input {
+  width: 100%;
+  min-width: 0;
+  border: 0;
+  background: transparent;
+  color: var(--hp-ink);
+  font-size: 13px;
+  font-weight: 600;
+}
+
+html.hp-user-theme .sp-ticket-search input::placeholder {
+  color: var(--hp-muted);
+  font-weight: 500;
+}
+
+html.hp-user-theme .sp-ticket-search button {
+  width: 22px;
+  height: 22px;
+  border: 0;
+  border-radius: 999px;
+  background: var(--hp-bg-subtle);
+  color: var(--hp-ink-2);
+  display: grid;
+  place-items: center;
+  flex: 0 0 22px;
+}
+
 html.hp-user-theme .acc-filter-pills {
   padding-top: 12px;
   border-top: 1px solid #edf3fa;
@@ -792,53 +896,6 @@ html.hp-user-theme .acc-filter-pills::-webkit-scrollbar {
 html.hp-user-theme .acc-filter-pills button {
   flex: 0 0 auto;
   white-space: nowrap;
-}
-
-/* Support Tab inside Account */
-html.hp-user-theme .acc-support-panel {
-  display: grid;
-  gap: 16px;
-}
-
-html.hp-user-theme .acc-support-panel .acc-card-clean__head {
-  margin-bottom: 0;
-}
-
-html.hp-user-theme .acc-support-order-banner {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  justify-content: space-between;
-  gap: 12px;
-  padding: 13px 16px;
-  border-radius: 12px;
-  border: 1px solid var(--hp-sky-border);
-  background: var(--hp-brand-soft);
-}
-
-html.hp-user-theme .acc-support-order-banner > div {
-  display: grid;
-  gap: 2px;
-}
-
-html.hp-user-theme .acc-support-order-banner small {
-  font-size: 11px;
-  font-weight: 750;
-  text-transform: uppercase;
-  letter-spacing: 0.04em;
-  color: var(--hp-brand-deep);
-}
-
-html.hp-user-theme .acc-support-order-banner strong {
-  font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
-  font-size: 14px;
-  font-weight: 800;
-  color: var(--hp-ink);
-}
-
-html.hp-user-theme .acc-support-order-banner span {
-  font-size: 12px;
-  color: var(--hp-ink-2);
 }
 
 /* Tablet Breakpoint (<= 900px) */
@@ -860,6 +917,9 @@ html.hp-user-theme .acc-support-order-banner span {
 
 /* Mobile Breakpoint (<= 640px) */
 @media (max-width: 640px) {
+  html.hp-user-theme .acc-page {
+    padding-bottom: calc(92px + env(safe-area-inset-bottom, 0px)) !important;
+  }
   html.hp-user-theme .acc-clean .tactile-3d,
   html.hp-user-theme .acc-clean .tactile-3d:hover {
     transform: none !important;
@@ -1085,7 +1145,7 @@ html.hp-user-theme .acc-support-order-banner span {
     text-align: center;
   }
 
-  /* Account Support Center & Forms: strict mobile width containment */
+  /* Account forms: strict mobile width containment */
   html.hp-user-theme .acc-form,
   html.hp-user-theme .form-field,
   html.hp-user-theme .input-with-icon,

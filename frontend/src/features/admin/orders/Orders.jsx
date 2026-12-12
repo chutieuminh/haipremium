@@ -10,7 +10,7 @@ import { extractApiError } from "../../auth/authValidation";
 import { confirmAction } from '../shared/confirmAction';
 import { AdminActionMenu, AdminCrudModal, AdminSearchInput, Field } from '../shared/Shared';
 import { toVnDateTimeLocal, toVnIsoString } from '../shared/vnDateTime';
-import { kpiTilt, STATUS_LABELS_VI, normalizeStatusGroup, getOrderBadgeClass, formatDateParts, summarizeItems } from './orders.helpers.js';
+import { STATUS_LABELS_VI, normalizeStatusGroup, getOrderBadgeClass, formatDateParts, summarizeItems } from './orders.helpers.js';
 import OrderDetailModal from './OrderDetailModal.jsx';
 
 export function OrdersAdminCrud({ serverMeta,serverLoading,setServerPage,setServerQuery,data = [], reload, notify, packages = [], refreshBase }) {
@@ -125,7 +125,7 @@ export function OrdersAdminCrud({ serverMeta,serverLoading,setServerPage,setServ
       setViewing(null);
       await reloadAll();
     } catch (error) {
-      notify(error.message, 'error');
+      notify(extractApiError(error), 'error');
     } finally {
       setBusyId(null);
     }
@@ -179,7 +179,7 @@ export function OrdersAdminCrud({ serverMeta,serverLoading,setServerPage,setServ
   };
 
   const remove = async (order) => {
-    if (!(await confirmAction(`Hủy đơn ${order.orderCode}? Lịch sử vẫn được giữ lại.`))) return;
+    if (!(await confirmAction(`Hủy đơn ${order.orderCode}? Lịch sử vẫn được giữ lại.`, { title: 'Xác nhận hủy đơn', confirmLabel: 'Hủy đơn', danger: true }))) return;
     setBusyId(order.id);
     try {
       const payload = await api.delete(`/admin/orders/${order.id}`, { auth: true });
@@ -187,7 +187,7 @@ export function OrdersAdminCrud({ serverMeta,serverLoading,setServerPage,setServ
       setViewing(null);
       await reloadAll();
     } catch (error) {
-      notify(error.message, 'error');
+      notify(extractApiError(error), 'error');
     } finally {
       setBusyId(null);
     }
@@ -474,26 +474,30 @@ export function OrdersAdminCrud({ serverMeta,serverLoading,setServerPage,setServ
 
   const kpiCards = [
     {
-      key: 'all',      tone: 'brand',
+      key: 'all',
+      tone: 'brand',
       label: 'Tổng đơn hàng',
       value: stats.all,
       sub: `Tổng giá trị ${formatCurrency(stats.totalValue)}`,
     },
     {
-      key: 'pending',      tone: 'amber',
+      key: 'pending',
+      tone: 'amber',
       label: 'Chờ xác nhận',
       value: stats.pending,
       sub: stats.pending > 0 ? 'Cần duyệt ngay' : 'Đã duyệt hết',
     },
     {
-      key: 'processing',      tone: 'sky',
+      key: 'processing',
+      tone: 'sky',
       label: 'Đang xử lý',
       value: stats.processing,
       sub: stats.processing > 0 ? 'Chờ bàn giao tài khoản' : 'Không tồn đọng',
     },
     {
-      key: 'completed',      tone: 'emerald',
-      label: 'Đã hoàn thành',
+      key: 'completed',
+      tone: 'emerald',
+      label: 'Hoàn thành',
       value: stats.completed,
       sub: `Thu về ${formatCurrency(stats.completedRevenue)}`,
     },
@@ -511,11 +515,12 @@ export function OrdersAdminCrud({ serverMeta,serverLoading,setServerPage,setServ
     <>
       <div className="admin-orders-workspace ao-workspace">
         <div className="ao-kpi-grid">
-          {kpiCards.map((card) => {            const active = statusFilter === card.key;
+          {kpiCards.map((card) => {
+            const active = statusFilter === card.key;
             return (
               <article
                 key={card.key}
-                className={`ao-kpi-card ao-kpi-card--${card.tone} tactile-3d is-resting ${active ? 'is-selected' : ''}`}
+                className={`ao-kpi-card ao-kpi-card--${card.tone} ${active ? 'is-selected' : ''}`}
                 role="button"
                 tabIndex={0}
                 onClick={() => setStatusFilter(card.key)}
@@ -525,9 +530,7 @@ export function OrdersAdminCrud({ serverMeta,serverLoading,setServerPage,setServ
                     setStatusFilter(card.key);
                   }
                 }}
-                {...kpiTilt}
               >
-
                 <div className="ao-kpi-card__body">
                   <small>{card.label}</small>
                   <strong>{card.value}</strong>
@@ -545,7 +548,7 @@ export function OrdersAdminCrud({ serverMeta,serverLoading,setServerPage,setServ
               <p>Nhấn vào bất kỳ đơn hàng nào để xem chi tiết, hoặc duyệt / bàn giao nhanh ở cột thao tác.</p>
             </div>
             <button className="button button--primary pressable" type="button" onClick={create}>
-               Tạo đơn mới
+              Tạo đơn mới
             </button>
           </div>
 
@@ -650,10 +653,10 @@ export function OrdersAdminCrud({ serverMeta,serverLoading,setServerPage,setServ
                       <div className="ao-cell-customer">
                         <div className="ao-customer-copy">
                           <strong title={order.customerName}>{order.customerName || 'Khách hàng'}</strong>
-                          <small title={order.customerEmail}>{order.customerEmail || '-'}</small>
+                          <small title={order.customerEmail}>{order.customerEmail || '—'}</small>
                           {order.customerPhone && (
                             <span className="ao-customer-phone">
-                               {order.customerPhone}
+                              {order.customerPhone}
                             </span>
                           )}
                         </div>
@@ -685,7 +688,7 @@ export function OrdersAdminCrud({ serverMeta,serverLoading,setServerPage,setServ
                             disabled={isBusy}
                             onClick={() => confirmOrder(order)}
                           >
-                             Xác nhận
+                            Xác nhận
                           </button>
                         )}
                         {group === 'processing' && (
@@ -695,7 +698,7 @@ export function OrdersAdminCrud({ serverMeta,serverLoading,setServerPage,setServ
                             disabled={isBusy}
                             onClick={() => deliverOrder(order)}
                           >
-                             Bàn giao
+                            Bàn giao
                           </button>
                         )}
 
@@ -732,11 +735,11 @@ export function OrdersAdminCrud({ serverMeta,serverLoading,setServerPage,setServ
           onSubmit={submitDelivery}
         >
           {((deliveryOrder.items?.length || 0) > 1
-            ? [['activatedAt', 'Giờ kích hoạt (tuỳ chọn)']]
+            ? [['activatedAt', 'Giờ kích hoạt (tùy chọn)']]
             : [
-              ['activatedAt', 'Giờ kích hoạt (tuỳ chọn)'],
-              ['expiresAt', 'Hạn sử dụng thực tế (tuỳ chọn)'],
-              ['warrantyExpiresAt', 'Hạn bảo hành (tuỳ chọn)'],
+              ['activatedAt', 'Giờ kích hoạt (tùy chọn)'],
+              ['expiresAt', 'Hạn sử dụng thực tế (tùy chọn)'],
+              ['warrantyExpiresAt', 'Hạn bảo hành (tùy chọn)'],
             ]).map(([key, label]) => (
               <Field key={key} label={label}>
                 <input

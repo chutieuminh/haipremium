@@ -136,7 +136,7 @@ export function GoogleVerifyButton({ onCredential, disabled = false }) {
   );
 }
 
-export default function GoogleLogin({ login, onSuccess, disabled, onBusy, onStepChange }) {
+export default function GoogleLogin({ login, onSuccess, disabled, registrationLocked = false, onBusy, onStepChange, dividerLabel = 'Hoặc tiếp tục bằng email' }) {
   const buttonRef = useRef(null);
   const mounted = useRef(false);
   const busy = useRef(false);
@@ -149,7 +149,7 @@ export default function GoogleLogin({ login, onSuccess, disabled, onBusy, onStep
   const [working, setWorking] = useState(false);
   const [attempt, setAttempt] = useState(0);
 
-  latest.current = { login, onSuccess, disabled, onBusy, onStepChange, step };
+  latest.current = { login, onSuccess, disabled, registrationLocked, onBusy, onStepChange, step };
 
   useEffect(() => {
     onStepChange?.(Boolean(step));
@@ -165,6 +165,10 @@ export default function GoogleLogin({ login, onSuccess, disabled, onBusy, onStep
       const data = await latest.current.login({ credential, ...extra });
       if (!mounted.current) return;
       if (data.next) {
+        if (latest.current.registrationLocked && data.next !== 'link') {
+          setError('Hệ thống hiện tạm khóa đăng ký tài khoản mới.');
+          return;
+        }
         setStep({ ...data, credential });
         setShowPassword(false);
       } else if (data.user) {
@@ -389,9 +393,6 @@ export default function GoogleLogin({ login, onSuccess, disabled, onBusy, onStep
 
   return (
     <div key="google-btn" className="auth-google">
-      <div className="auth-google__divider">
-        <span>Hoặc tiếp tục với</span>
-      </div>
       {error && (
         <div className="auth-form-error" role="alert">
           <AlertCircle size={15} />
@@ -416,6 +417,9 @@ export default function GoogleLogin({ login, onSuccess, disabled, onBusy, onStep
           Thử lại đăng nhập Google
         </button>
       )}
+      <div className="auth-google__divider">
+        <span>{dividerLabel}</span>
+      </div>
     </div>
   );
 }

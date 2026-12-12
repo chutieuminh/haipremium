@@ -14,9 +14,7 @@ import {
   X,
 } from 'lucide-react';
 import { api, assetUrl } from "../../../services/api/client";
-import { getSupportLinks } from "../../../shared/constants/contact";
 import { createMicroTiltHandlers } from "../../../shared/utils/tactile3d";
-import { useCatalog } from "../../catalog/CatalogContext";
 
 import { formatServiceDate, remainingTimeLabel } from "../serviceRecords";
 
@@ -35,16 +33,13 @@ export default function ActiveServicesPanel({
   onRenewService,
   notify,
 }) {
-  const { settings } = useCatalog();
-  const { zalo: zaloUrl, telegram: telegramUrl } = getSupportLinks(settings);
   const [filter, setFilter] = useState('all');
   const [query, setQuery] = useState('');
   const [deliveriesByOrder, setDeliveriesByOrder] = useState({});
-  const [loadingCode, setLoadingCode] = useState('');
-  const [openCode, setOpenCode] = useState('');
+  const [loadingKey, setLoadingKey] = useState('');
+  const [openKey, setOpenKey] = useState('');
   const [revealedMap, setRevealedMap] = useState({});
   const [copiedKey, setCopiedKey] = useState('');
-  const [supportKey, setSupportKey] = useState(null);
 
   const counts = useMemo(() => {
     const map = { all: services.length, active: 0, expiring: 0, expired: 0, pending: 0 };
@@ -66,22 +61,22 @@ export default function ActiveServicesPanel({
   }, [services, filter, query]);
 
   const toggleDeliveries = async (service) => {
-    const code = service.orderCode;
-    if (openCode === code) {
-      setOpenCode('');
+    const { orderCode: code, key } = service;
+    if (openKey === key) {
+      setOpenKey('');
       return;
     }
-    setOpenCode(code);
+    setOpenKey(key);
     if (deliveriesByOrder[code]) return;
-    setLoadingCode(code);
+    setLoadingKey(key);
     try {
       const payload = await api.get(`/orders/${encodeURIComponent(code)}/deliveries`, { auth: true });
       setDeliveriesByOrder((prev) => ({ ...prev, [code]: payload.data || [] }));
     } catch (error) {
       notify(error.message || 'Không thể tải thông tin bàn giao.', 'error');
-      setOpenCode(current => current === code ? '' : current);
+      setOpenKey((current) => (current === key ? '' : current));
     } finally {
-      setLoadingCode('');
+      setLoadingKey((current) => (current === key ? '' : current));
     }
   };
 
@@ -104,7 +99,7 @@ export default function ActiveServicesPanel({
         <div className="acc-section-head__top">
           <div>
             <h1><Layers size={18} /> Gói đang sử dụng</h1>
-            <p>Theo dõi thời hạn sử dụng, mở khóa thông tin bàn giao bảo mật và yêu cầu bảo hành 1-1.</p>
+            <p>Theo dõi thời hạn sử dụng và xem thông tin bàn giao bảo mật.</p>
           </div>
 
           <label className="sp-ticket-search acc-search">
@@ -143,12 +138,10 @@ export default function ActiveServicesPanel({
         <div className="svc-grid">
           {visibleServices.map((svc) => {
             const isCompleted = svc.orderStatus === 'completed';
-            const isCredOpen = openCode === svc.orderCode;
-            const isLoadingCred = loadingCode === svc.orderCode;
+            const isCredOpen = openKey === svc.key;
+            const isLoadingCred = loadingKey === svc.key;
             const deliveries = deliveriesByOrder[svc.orderCode] || [];
-            const isRevealed = Boolean(revealedMap[svc.orderCode]);
-            const isSupportOpen = supportKey === svc.key;
-            const supportId = `warranty-contact-${svc.key}`;
+            const isRevealed = Boolean(revealedMap[svc.key]);
 
             return (
               <article
@@ -160,7 +153,7 @@ export default function ActiveServicesPanel({
                 <div className="svc-card__top">
                   <div className="svc-card__brand">
                     <span className="shop-product__logo">
-                      <img src={assetUrl(svc.logo)} alt="" loading="lazy" />
+                      <img src={assetUrl(svc.logo) || '/assets/brand-icon.svg'} alt="" loading="lazy" onError={(e) => { e.currentTarget.src = '/assets/brand-icon.svg'; }} />
                     </span>
                     <div className="svc-card__title">
                       <h3>{svc.productName}</h3>
@@ -224,7 +217,7 @@ export default function ActiveServicesPanel({
                         <button
                           type="button"
                           className="hp-credential-toggle pressable"
-                          onClick={() => setRevealedMap((m) => ({ ...m, [svc.orderCode]: !m[svc.orderCode] }))}
+                          onClick={() => setRevealedMap((m) => ({ ...m, [svc.key]: !m[svc.key] }))}
                         >
                           {isRevealed ? <><EyeOff size={12} /> Ẩn bớt</> : <><Eye size={12} /> Hiện thông tin</>}
                         </button>
@@ -303,30 +296,6 @@ export default function ActiveServicesPanel({
                   >
                     Gia hạn gói
                   </button>
-                  <button
-                    type="button"
-                    className="svc-act-btn pressable"
-                    aria-expanded={isSupportOpen}
-                    aria-controls={supportId}
-                    onClick={() => setSupportKey((current) => current === svc.key ? null : svc.key)}
-                  >
-                    {svc.warrantyActive ? 'Bảo hành' : 'Hỗ trợ'}
-                  </button>
-                </div>
-                <div id={supportId} hidden={!isSupportOpen}>
-                  {isSupportOpen && (
-                    <div className="svc-card__support hp-depth-enter">
-                      <a className="svc-act-btn pressable" href={zaloUrl} target="_blank" rel="noreferrer">Liên hệ Zalo</a>
-                      <a className="svc-act-btn pressable" href={telegramUrl} target="_blank" rel="noreferrer">Liên hệ Telegram</a>
-                      <button
-                        type="button"
-                        className="svc-act-btn pressable"
-                        onClick={() => copySecret(supportId, svc.orderCode, 'Đã sao chép mã đơn.')}
-                      >
-                        {copiedKey === supportId ? 'Đã sao chép' : 'Sao chép mã đơn'}
-                      </button>
-                    </div>
-                  )}
                 </div>
               </article>
             );

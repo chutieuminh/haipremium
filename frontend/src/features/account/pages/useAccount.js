@@ -15,11 +15,14 @@ import { useServiceClock } from "../../services/useServiceClock";
 
 import { TAB_LABELS } from "../accountTabs";
 
+const resolveAccountTab = (rawTab) => {
+  const key = rawTab === "password" ? "profile" : rawTab;
+  return key && Object.hasOwn(TAB_LABELS, key) ? TAB_LABELS[key] : TAB_LABELS.overview;
+};
+
 export function useAccount() {
   const [searchParams, setSearchParams] = useSearchParams();
-  const [active, setActive] = useState(
-    () => TAB_LABELS[searchParams.get("tab") === "password" ? "profile" : searchParams.get("tab")] || TAB_LABELS.overview,
-  );
+  const [active, setActive] = useState(() => resolveAccountTab(searchParams.get("tab")));
   const [saving, setSaving] = useState(false);
   const [profile, setProfile] = useState({ fullName: "", phone: "" });
   const [passwordForm, setPasswordForm] = useState({
@@ -41,8 +44,16 @@ export function useAccount() {
   const location = useLocation();
 
   useEffect(() => {
-    setActive(TAB_LABELS[searchParams.get("tab") === "password" ? "profile" : searchParams.get("tab")] || TAB_LABELS.overview);
+    setActive(resolveAccountTab(searchParams.get("tab")));
   }, [searchParams]);
+
+  useEffect(() => {
+    if (active !== TAB_LABELS.profile) {
+      setPasswordForm((prev) => (prev.googleCredential || prev.currentPassword
+        ? { ...prev, currentPassword: "", googleCredential: "" }
+        : prev));
+    }
+  }, [active]);
 
   const selectAccountTab = (label) => {
     setActive(label);
@@ -66,8 +77,8 @@ export function useAccount() {
   );
   const now = useServiceClock();
   const services = useMemo(
-    () => buildUserServices(orders, products, now),
-    [orders, products, now],
+    () => buildUserServices(orders, products, now, Number(settings?.expiry_warning_days) || 7),
+    [orders, products, now, settings?.expiry_warning_days],
   );
   const activeServicesCount = useMemo(
     () =>
@@ -81,7 +92,7 @@ export function useAccount() {
         .length,
     [services],
   );
-  const zaloUrl = safeContact(settings?.zalo_url, ZALO_CONTACT_URL);
+  const zaloUrl = settings?.zalo_enabled === "false" ? null : safeContact(settings?.zalo_url, ZALO_CONTACT_URL);
 
   const profileCompletion = useMemo(() => {
     let score = 0;
@@ -171,7 +182,10 @@ export function useAccount() {
       await logout({ remote: false });
       openAuthModal({ tab: "login" });
     } catch (error) {
-      if (Array.isArray(error?.errors) && error.errors.some((item) => item?.field === "credential")) {
+      if (
+        [401, 403].includes(error?.status) ||
+        (Array.isArray(error?.errors) && error.errors.some((item) => item?.field === "credential"))
+      ) {
         setPasswordForm((prev) => ({ ...prev, googleCredential: "" }));
       }
       notify(extractApiError(error), "error");
@@ -185,7 +199,6 @@ export function useAccount() {
     active, orders, loading, loadError, saving, profile, setProfile,
     passwordForm, setPasswordForm, showPwd, setShowPwd,
     notify, user, selectAccountTab, loadOrders,
-    supportOrderCode: location.state?.supportOrder?.orderCode,
     completedOrders, totalSpent, services, activeServicesCount,
     urgentRenewCount, zaloUrl, profileCompletion, profileDirty, saveProfile, changePassword, needsOrders,
   };

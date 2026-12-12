@@ -1,7 +1,7 @@
 import { Setting } from '../models.js';
 import { AppError } from '../common/http.js';
 
-export const defaults = { telegram:{orders:true,renewals:true,support:true,heading:''},google:{login:true,registration:true} };
+export const defaults = { telegram:{orders:true,renewals:true,heading:''},google:{login:true,registration:true} };
 export function parseIntegrationSettings(rows) {
   const result=structuredClone(defaults);
   for(const row of rows) {

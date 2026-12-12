@@ -118,9 +118,6 @@ export const postProducts = async (req, res) => {
     status: payload.status || 'active',
     isFeatured: String(payload.isFeatured) === 'true' || payload.isFeatured === true,
     isBestSeller: String(payload.isBestSeller) === 'true' || payload.isBestSeller === true,
-    warrantyDescription: payload.warrantyDescription,
-    usageInstructions: payload.usageInstructions,
-    terms: payload.terms,
     features: payload.features ? (typeof payload.features === 'string' ? payload.features.split('\n').filter(Boolean) : Array.isArray(payload.features) ? payload.features.filter((x) => typeof x === 'string') : []) : [],
     badge: payload.badge ? String(payload.badge).trim() : null,
     seoTitle: payload.seoTitle,
@@ -148,7 +145,7 @@ export const putProductsById = async (req, res) => {
   const PRODUCT_AUDIT_FIELDS = [
     'name', 'slug', 'categoryId', 'status', 'basePrice', 'originalPrice',
     'sortOrder', 'isFeatured', 'isBestSeller', 'badge', 'logo',
-    'shortDescription', 'description', 'warrantyDescription', 'usageInstructions', 'terms',
+    'shortDescription', 'description',
   ];
 
   const { product, replacedLogo, changes } = await sequelize.transaction(async (transaction) => {
@@ -156,7 +153,7 @@ export const putProductsById = async (req, res) => {
     if (!locked) throw new AppError('Không tìm thấy sản phẩm.', 404);
     const before = toPlainAuditRecord(locked);
     const oldLogo = locked.logo;
-    const textFields = ['shortDescription', 'description', 'status', 'warrantyDescription', 'usageInstructions', 'terms', 'seoTitle', 'seoDescription'];
+    const textFields = ['shortDescription', 'description', 'status', 'seoTitle', 'seoDescription'];
     for (const field of textFields) if (payload[field] !== undefined) locked[field] = payload[field];
     if (payload.name !== undefined) locked.name = payload.name.trim();
     if (payload.badge !== undefined) locked.badge = payload.badge ? String(payload.badge).trim() : null;

@@ -1,7 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { getDashboard } from '../src/modules/dashboard/admin.controller.js';
-import { Order,OrderItem,Product,User,SupportRequest } from '../src/models.js';
+import { Order,OrderItem,Product,User } from '../src/models.js';
 import { sequelize } from '../src/config.js';
 
 const res={status(code){this.code=code;return this;},json(data){return data;}};
@@ -25,7 +25,6 @@ test('dashboard still loads core data when optional finance or operations fail',
   throw Object.assign(new Error('missing expiry field'),{name:'SequelizeDatabaseError',original:{code:'ER_BAD_FIELD_ERROR'}});
  });
  t.mock.method(Product,'findAll',async()=>[{id:3,name:'Test',logo:'/logo/test.png'}]);
- t.mock.method(SupportRequest,'count',async()=>0);
  t.mock.method(sequelize,'query',async()=>{throw Object.assign(new Error('missing cost field'),{name:'SequelizeDatabaseError',original:{code:'ER_BAD_FIELD_ERROR'}});});
  const response=await getDashboard({user:{role:"admin",adminPermissions:null}},res);
  assert.equal(response.data.stats.monthRevenue,123000);
@@ -39,6 +38,6 @@ test('dashboard still loads core data when optional finance or operations fail',
 
 test('dashboard returns 503 when no section can load',async t=>{
  const reject=async()=>{throw new Error('offline');};
- for(const [model,method] of [[Order,'sum'],[Order,'count'],[Order,'findAll'],[User,'findAll'],[OrderItem,'findAll'],[SupportRequest,'count'],[sequelize,'query']])t.mock.method(model,method,reject);
+ for(const [model,method] of [[Order,'sum'],[Order,'count'],[Order,'findAll'],[User,'findAll'],[OrderItem,'findAll'],[sequelize,'query']])t.mock.method(model,method,reject);
  await assert.rejects(getDashboard({user:{role:"admin",adminPermissions:null}},res),{status:503});
 });

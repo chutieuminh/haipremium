@@ -1,6 +1,6 @@
 import { getWebsiteSettings } from '../../services/websiteSettings.js';
 import { Op, literal } from 'sequelize';
-import { Order, OrderItem, Product, User, SupportRequest, RefreshToken } from '../../models.js';
+import { Order, OrderItem, Product, User, RefreshToken } from '../../models.js';
 import { sequelize } from '../../config.js';
 import { ensureFinanceColumns } from '../../services/catalogSchema.js';
 import { AppError, success } from '../../common/http.js';
@@ -44,36 +44,31 @@ export async function getCustomerOverview(req,res){
  const user=await User.findOne({where:{id:req.params.id,role:'customer'},attributes:['id','fullName','email','phone','status','createdAt','internalNote']});
  if(!user)throw new AppError('Không tìm thấy khách hàng.',404);
  const owner={userId:user.id},page=pageParams(req.query,8);
- const [orderCount,spent,orders,supportCount,services,supportHistory]=await Promise.all([
+ const [orderCount,spent,orders,services]=await Promise.all([
  Order.count({where:owner}),Order.sum('total',{where:{...owner,orderStatus:'completed'}}),
  Order.findAll({where:owner,include:orderInclude,limit:page.limit,offset:page.offset,order:[['createdAt','DESC'],['id','DESC']]}),
- SupportRequest.count({where:owner}),
- OrderItem.findAll({where:serviceCondition('all'),include:[{...serviceInclude[0],where:{...serviceInclude[0].where,...owner}}],order:[['expiresAt','ASC']],limit:30,attributes:{exclude:['unitCostSnapshot']}}),
- SupportRequest.findAll({where:owner,attributes:['id','subject','status','createdAt','orderId'],limit:8,order:[['createdAt','DESC'],['id','DESC']]})
+ OrderItem.findAll({where:serviceCondition('all'),include:[{...serviceInclude[0],where:{...serviceInclude[0].where,...owner}}],order:[['expiresAt','ASC']],limit:30,attributes:{exclude:['unitCostSnapshot']}})
  ]);
- return success(res,{user,orderCount,spent:Number(spent)||0,supportCount,supportHistory,orders:orders.map(o=>serializeOrder(o,{includeFinancials:hasAdminPermission(req.user,"finance")})),orderPagination:pageMeta(page,orderCount),services});
+ return success(res,{user,orderCount,spent:Number(spent)||0,orders:orders.map(o=>serializeOrder(o,{includeFinancials:hasAdminPermission(req.user,"finance")})),orderPagination:pageMeta(page,orderCount),services});
 }
 export async function getOperations(){
  const fields={pending:"SUM(orderStatus IN ('pending','pending_payment','payment_review'))",processing:"SUM(orderStatus IN ('paid','processing'))",renewals:"SUM(renewalItemId IS NOT NULL AND orderStatus IN ('pending','pending_payment','payment_review','paid','processing'))",telegram:"SUM(telegramPending=1 AND telegramAttempts>0)"};
- const [services,orderRows,support]=await Promise.all([serviceSummary(),
- Order.findAll({attributes:Object.entries(fields).map(([key,sql])=>[literal(sql),key]),raw:true}),
- SupportRequest.count({where:{status:{[Op.in]:['open','in_progress']}}})
+ const [services,orderRows]=await Promise.all([serviceSummary(),
+ Order.findAll({attributes:Object.entries(fields).map(([key,sql])=>[literal(sql),key]),raw:true})
  ]);
  const counts=Object.fromEntries(Object.keys(fields).map(key=>[key,Number(orderRows[0]?.[key])||0]));
- return {services,...counts,support};
+ return {services,...counts};
 }
 export async function getAlerts(req, res) {
   const ops = await getOperations();
   const canOrders = hasAdminPermission(req.user, 'orders');
   const canServices = hasAdminPermission(req.user, 'services');
-  const canSupport = hasAdminPermission(req.user, 'support');
   return success(res, {
     services: canServices ? ops.services : { active: 0, expiring: 0, expired: 0, unknown: 0, renewal: 0 },
     pending: canOrders ? ops.pending : 0,
     processing: canOrders ? ops.processing : 0,
     renewals: canOrders || canServices ? ops.renewals : 0,
     telegram: canOrders ? ops.telegram : 0,
-    support: canSupport ? ops.support : 0,
   });
 }
 export async function getAdminSessions(req,res){

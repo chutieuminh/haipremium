@@ -422,17 +422,6 @@ html.hp-user-theme .shop-mobile-brand {
     align-items: stretch;
   }
 
-  html.hp-user-theme .shop-search {
-    width: 100% !important;
-    height: 42px;
-    padding: 0 13px;
-    border-radius: 12px;
-  }
-
-  html.hp-user-theme .shop-search input {
-    font-size: 14px;
-  }
-
   /* 2-column vertical package cards on mobile (matches desktop card orientation) */
   html.hp-user-theme .shop-package-grid {
     grid-template-columns: repeat(2, minmax(0, 1fr)) !important;

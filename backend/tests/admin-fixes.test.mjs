@@ -2,7 +2,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import app from '../src/app.js';
 import { sequelize } from '../src/config.js';
-import { AuditLog, Cart, Category, Coupon, CouponUsage, Order, OrderDelivery, OrderItem, Product, ProductPackage, RefreshToken, SupportRequest, User } from '../src/models.js';
+import { AuditLog, Cart, Category, Coupon, CouponUsage, Order, OrderDelivery, OrderItem, Product, ProductPackage, RefreshToken, User } from '../src/models.js';
 import { signAccessToken } from '../src/common/tokens.js';
 import { escapeLike, parsePositiveId } from '../src/services/validation.js';
 import { validateCouponFields } from '../src/services/coupons.js';
@@ -191,25 +191,6 @@ test('GET /admin/categories returns active categories and orderProfit exposes si
   assert.equal(profit.profit, 15000);
 });
 
-test('PUT /admin/support-requests/:id avoids spurious notification when adminReply changes from null to empty', async (t) => {
-  mockAuth(t);
-  const tx = { LOCK: { UPDATE: 'UPDATE' } };
-  let notifyCount = 0;
-  const ticket = { id: 5, userId: 2, status: 'open', adminReply: null, async save() {} };
-  const { Notification } = await import('../src/models.js');
-  t.mock.method(sequelize, 'transaction', async (cb) => cb(tx));
-  t.mock.method(SupportRequest, 'findByPk', async () => ticket);
-  t.mock.method(Notification, 'create', async () => { notifyCount++; });
-  t.mock.method(AuditLog, 'create', async () => ({}));
-
-  const res = await request('/admin/support-requests/5', {
-    method: 'PUT',
-    body: { status: 'open', adminReply: '' },
-  });
-  assert.equal(res.status, 200);
-  assert.equal(notifyCount, 0);
-});
-
 test('DELETE /admin/users/:id blocks deleting customers with history and permanently deletes clean customers', async (t) => {
   mockAuth(t);
   const tx = { LOCK: { UPDATE: 'UPDATE' } };
@@ -231,7 +212,6 @@ test('DELETE /admin/users/:id blocks deleting customers with history and permane
   t.mock.method(sequelize, 'transaction', async (cb) => cb(tx));
   t.mock.method(User, 'findOne', async () => customer);
   t.mock.method(Order, 'count', async () => orderCountValue);
-  t.mock.method(SupportRequest, 'count', async () => 0);
   t.mock.method(CouponUsage, 'count', async () => 0);
   t.mock.method(OrderDelivery, 'count', async () => 0);
   t.mock.method(RefreshToken, 'destroy', async () => { destroyedTokens = true; return 1; });

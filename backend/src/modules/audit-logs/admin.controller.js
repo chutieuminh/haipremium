@@ -12,7 +12,6 @@ const VALID_ENTITY_TYPES = new Set([
   'ProductPackage',
   'Coupon',
   'User',
-  'SupportRequest',
   'Setting',
 ]);
 

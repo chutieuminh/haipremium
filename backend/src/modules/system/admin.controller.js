@@ -1,5 +1,5 @@
 import { getIntegrationSettings, saveIntegrationSettings } from '../../services/integrationSettings.js';
-import { Order, User, AuditLog, Op, SupportRequest } from '../../models.js';
+import { Order, User, AuditLog, Op } from '../../models.js';
 import { sendTelegram } from '../../services/telegram.js';
 import fs from 'node:fs/promises';
 import path from 'node:path';
@@ -102,7 +102,7 @@ export async function getIntegrations(req,res){
   const since=new Date(Date.now()-86400000);
   const count=actions=>AuditLog.count({where:{action:actions,createdAt:{[Op.gte]:since}}});
   const [sent,failed,pending,linked,login,register,googleErrors,teleLogs,googleLogs,accounts,checks]=await Promise.all([
-    count(['TELEGRAM_SENT']),count(['TELEGRAM_FAILED']),Promise.all([Order.count({where:{telegramPending:true}}),SupportRequest.count({where:{telegramPending:true}})]).then(counts=>counts[0]+counts[1]),
+    count(['TELEGRAM_SENT']),count(['TELEGRAM_FAILED']),Order.count({where:{telegramPending:true}}),
     User.count({where:{role:'customer',googleSubject:{[Op.ne]:null}}}),
     count(['AUTH_GOOGLE_LOGIN','AUTH_GOOGLE_LINK']),count(['AUTH_GOOGLE_REGISTER']),count(googleFailed),
     AuditLog.findAll({where:{action:telegramActions},attributes:['id','action','entityType','entityId','createdAt','metadata'],order:[['id','DESC']],limit:50}),
@@ -117,8 +117,8 @@ export async function getIntegrations(req,res){
     const rows=await Model.findAll({where:{id:ids,telegramPending:true},attributes:['id','telegramAttempts']});
     return new Map(rows.map(row=>[String(row.id),row.telegramAttempts]));
   };
-  const [pendingOrders,pendingSupport]=await Promise.all([pendingByType('Order',Order),pendingByType('SupportRequest',SupportRequest)]);
-  const logs=rows=>rows.map(r=>({retryable:r.action==='TELEGRAM_FAILED'&&Boolean(r.metadata?.attempt)&&(r.entityType==='Order'?pendingOrders:pendingSupport).get(String(r.entityId))===r.metadata.attempt,id:r.id,action:r.action,entityType:r.entityType,entityId:r.entityId,createdAt:r.createdAt,attempt:r.metadata?.attempt,reference:r.metadata?.reference,statusCode:r.metadata?.statusCode,reason:r.metadata?.reason,event:r.metadata?.event}));
+  const pendingOrders=await pendingByType('Order',Order);
+  const logs=rows=>rows.map(r=>({retryable:r.action==='TELEGRAM_FAILED'&&r.entityType==='Order'&&Boolean(r.metadata?.attempt)&&pendingOrders.get(String(r.entityId))===r.metadata.attempt,id:r.id,action:r.action,entityType:r.entityType,entityId:r.entityId,createdAt:r.createdAt,attempt:r.metadata?.attempt,reference:r.metadata?.reference,statusCode:r.metadata?.statusCode,reason:r.metadata?.reason,event:r.metadata?.event}));
   const lastCheck=provider=>{const row=checks.find(r=>r.metadata?.provider===provider);return row?{...row.metadata,checkedAt:row.createdAt}:null;};
   return success(res,{
     telegram:{...config.telegram,settings:settings.telegram,stats:{sent,failed,pending},logs:logs(teleLogs),lastCheck:lastCheck('telegram')},
@@ -145,19 +145,16 @@ export async function retryTelegramOrder(req,res){
   await verifyStepUpPassword(req,'SYSTEM_TELEGRAM_RETRY');
   const id=Number(req.params.id);
   if(!Number.isSafeInteger(id)||id<1)throw new AppError('Đơn hàng không hợp lệ.',422);
-  if(!['Order','SupportRequest'].includes(req.body?.entityType))throw new AppError('Loại thông báo không hợp lệ.',422);
-  const support=req.body.entityType==='SupportRequest';
-  const Model=support?SupportRequest:Order;
-  const entityType=support?'SupportRequest':'Order';
-  const order=await Model.findByPk(id,{attributes:['id','telegramPending','telegramAttempts','telegramNextAttemptAt',...(support?[]:['renewalOrderCode'])]});
+  if(req.body?.entityType!=='Order')throw new AppError('Loại thông báo không hợp lệ.',422);
+  const order=await Order.findByPk(id,{attributes:['id','telegramPending','telegramAttempts','telegramNextAttemptAt','renewalOrderCode']});
   if(!order?.telegramPending||!order.telegramAttempts)throw new AppError('Đơn không có thông báo lỗi đang chờ.',409);
-  const failure=await AuditLog.findOne({where:{action:'TELEGRAM_FAILED',entityType,entityId:String(id)},order:[['id','DESC']]});
+  const failure=await AuditLog.findOne({where:{action:'TELEGRAM_FAILED',entityType:'Order',entityId:String(id)},order:[['id','DESC']]});
   if(!failure||failure.metadata?.attempt!==order.telegramAttempts)throw new AppError('Thông báo đang được xử lý hoặc chưa có lỗi xác nhận.',409);
   const {telegram}=await getIntegrationSettings();
-  if(!integrationConfig().telegram.configured||!telegram[support?'support':order.renewalOrderCode?'renewals':'orders'])throw new AppError('Thông báo chưa được bật hoặc cấu hình.',422);
-  const [updated]=await Model.update({telegramNextAttemptAt:new Date()},{where:{id,telegramPending:true,telegramAttempts:order.telegramAttempts,telegramNextAttemptAt:order.telegramNextAttemptAt}});
+  if(!integrationConfig().telegram.configured||!telegram[order.renewalOrderCode?'renewals':'orders'])throw new AppError('Thông báo chưa được bật hoặc cấu hình.',422);
+  const [updated]=await Order.update({telegramNextAttemptAt:new Date()},{where:{id,telegramPending:true,telegramAttempts:order.telegramAttempts,telegramNextAttemptAt:order.telegramNextAttemptAt}});
   if(!updated)throw new AppError('Thông báo đã thay đổi, hãy làm mới.',409);
-  await audit(req,'TELEGRAM_RETRY_REQUESTED',entityType,id);
+  await audit(req,'TELEGRAM_RETRY_REQUESTED','Order',id);
   return success(res,null,'Đã đưa thông báo vào hàng đợi gửi lại.');
 }
 export async function testIntegration(req,res){

@@ -67,3 +67,33 @@ html.hp-user-theme .shop-checkout:hover:not(.is-disabled) {
   box-shadow: 0 12px 24px -4px rgba(2, 132, 199, 0.42) !important;
 }
 
+html.hp-user-theme .shop-detail-card__lead {
+  margin: 0 0 10px;
+  color: var(--hp-ink-2);
+  font-size: 13.5px;
+  line-height: 1.55;
+}
+
+html.hp-user-theme .shop-detail-card__features {
+  margin: 12px 0 0;
+  padding: 0;
+  list-style: none;
+  display: grid;
+  gap: 6px;
+}
+
+html.hp-user-theme .shop-detail-card__features li {
+  display: flex;
+  align-items: flex-start;
+  gap: 7px;
+  color: var(--hp-ink-2);
+  font-size: 13px;
+  line-height: 1.45;
+}
+
+html.hp-user-theme .shop-detail-card__features svg {
+  flex: 0 0 auto;
+  margin-top: 2px;
+  color: var(--hp-success);
+}
+

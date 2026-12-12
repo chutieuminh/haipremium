@@ -1,6 +1,7 @@
 import './associations.js';
 export { User } from './User.js';
 export { RefreshToken } from './RefreshToken.js';
+export { PasswordResetToken } from './PasswordResetToken.js';
 export { Category } from './Category.js';
 export { Product } from './Product.js';
 export { ProductImage } from './ProductImage.js';
@@ -17,7 +18,5 @@ export { CouponUsage } from './CouponUsage.js';
 export { Review } from './Review.js';
 export { Setting } from './Setting.js';
 export { AuditLog } from './AuditLog.js';
-export { SupportRequest } from './SupportRequest.js';
-export { SupportAttachment } from './SupportAttachment.js';
 export { Notification } from './Notification.js';
 export { Op } from 'sequelize';

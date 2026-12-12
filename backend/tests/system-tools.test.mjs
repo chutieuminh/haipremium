@@ -91,5 +91,5 @@ test('integration settings preserve defaults, reject invalid input and never acc
   assert.equal(parseIntegrationSettings([{key:'integration_google',value:'{"login":false,"registration":true}'}]).google.login,false);
   assert.throws(()=>validateIntegrationSettings('google',{login:'false',registration:true}),{statusCode:422});
   assert.throws(()=>validateIntegrationSettings('__proto__',{}),{statusCode:422});
-  assert.deepEqual(validateIntegrationSettings('telegram',{orders:true,renewals:true,support:false,heading:' test ',token:'not stored'}),{orders:true,renewals:true,support:false,heading:'test'});
+  assert.deepEqual(validateIntegrationSettings('telegram',{orders:true,renewals:true,heading:' test ',token:'not stored'}),{orders:true,renewals:true,heading:'test'});
 });

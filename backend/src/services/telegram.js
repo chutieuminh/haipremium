@@ -83,8 +83,3 @@ export function orderTelegramText(order, heading = "") {
     `🕒 ${time} - ${day}`,
   ].join('\n');
 }
-
-export function supportTelegramText(request, heading = "") {
-  return [heading || `HẢI PREMIUM - YÊU CẦU HỖ TRỢ MỚI`, `Mã yêu cầu: #${request.id}`,
-    'Vào trang quản trị để xem nội dung và phản hồi.'].join('\n');
-}

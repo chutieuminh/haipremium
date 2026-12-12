@@ -8,7 +8,7 @@ import { extractApiError } from "../../auth/authValidation";
 
 import { confirmAction } from '../shared/confirmAction';
 import { AdminActionMenu, AdminCrudModal, AdminSearchInput, Field } from '../shared/Shared';
-import { BADGE_OPTIONS, kpiTilt } from './products.helpers.js';
+import { BADGE_OPTIONS } from './products.helpers.js';
 import ProductDetailModal from './ProductDetailModal.jsx';
 
 export function ProductsAdminCrud({ serverMeta, serverLoading, setServerPage, setServerQuery, data = [], categories = [], reload, notify }) {
@@ -22,16 +22,12 @@ export function ProductsAdminCrud({ serverMeta, serverLoading, setServerPage, se
     isBestSeller: false,
     sortOrder: 0,
     status: 'active',
-    warrantyDescription: '',
-    usageInstructions: '',
-    terms: '',
   };
 
   const [form, setForm] = useState(initial);
   const [editing, setEditing] = useState(null);
   const [viewing, setViewing] = useState(null);
   const [formOpen, setFormOpen] = useState(false);
-  const [formTab, setFormTab] = useState('basic');
   const [logoFile, setLogoFile] = useState(null);
   const [logoPreview, setLogoPreview] = useState('');
   const [statusFilter, setStatusFilter] = useState('all');
@@ -81,7 +77,6 @@ export function ProductsAdminCrud({ serverMeta, serverLoading, setServerPage, se
     setViewing(null);
     setLogoFile(null);
     setLogoPreview('');
-    setFormTab('basic');
     setForm({ ...initial, categoryId: categories[0]?.id || '' });
     setFormOpen(true);
   };
@@ -97,7 +92,6 @@ export function ProductsAdminCrud({ serverMeta, serverLoading, setServerPage, se
     setViewing(null);
     setLogoFile(null);
     setLogoPreview('');
-    setFormTab('basic');
     setFormOpen(true);
     setForm({
       categoryId: product.categoryDbId || product.category?.id || categories[0]?.id || '',
@@ -109,16 +103,12 @@ export function ProductsAdminCrud({ serverMeta, serverLoading, setServerPage, se
       isBestSeller: Boolean(product.isBestSeller),
       sortOrder: product.sortOrder ?? 0,
       status: product.status || 'active',
-      warrantyDescription: product.warrantyDescription || product.warranty || '',
-      usageInstructions: product.usageInstructions || '',
-      terms: product.terms || '',
     });
   };
 
   const submit = async (event) => {
     event.preventDefault();
     if (!String(form.name || '').trim()) {
-      setFormTab('basic');
       notify('Vui lòng nhập tên sản phẩm.', 'error');
       return;
     }
@@ -166,7 +156,7 @@ export function ProductsAdminCrud({ serverMeta, serverLoading, setServerPage, se
   };
 
   const remove = async (product) => {
-    if (!(await confirmAction(`Xóa sản phẩm ${product.name}? Sản phẩm và các gói sẽ không còn hiển thị; lịch sử đơn hàng vẫn được giữ lại.`))) return;
+    if (!(await confirmAction(`Xóa sản phẩm ${product.name}? Sản phẩm và các gói sẽ không còn hiển thị; lịch sử đơn hàng vẫn được giữ lại.`, { title: 'Xác nhận xóa sản phẩm', confirmLabel: 'Xóa sản phẩm', danger: true }))) return;
     setBusyId(product.id);
     try {
       const payload = await api.delete(`/admin/products/${product.id}`, { auth: true });
@@ -182,25 +172,29 @@ export function ProductsAdminCrud({ serverMeta, serverLoading, setServerPage, se
 
   const kpiCards = [
     {
-      key: 'all',      tone: 'brand',
+      key: 'all',
+      tone: 'brand',
       label: 'Tổng sản phẩm',
       value: stats.total,
       sub: 'Trong toàn bộ cửa hàng',
     },
     {
-      key: 'active',      tone: 'emerald',
-      label: 'Đang hiển thị',
+      key: 'active',
+      tone: 'emerald',
+      label: 'Hiển thị',
       value: stats.active,
       sub: 'Đang mở bán trên cửa hàng',
     },
     {
-      key: 'inactive',      tone: 'amber',
-      label: 'Đang ẩn',
+      key: 'inactive',
+      tone: 'amber',
+      label: 'Đã ẩn',
       value: stats.hidden,
       sub: stats.hidden > 0 ? 'Tạm ẩn khỏi khách hàng' : 'Tất cả đang hiển thị',
     },
     {
-      key: 'sold',      tone: 'sky',
+      key: 'sold',
+      tone: 'sky',
       label: 'Tổng lượt bán',
       value: stats.sold,
       sub: `${stats.featured} sản phẩm nổi bật`,
@@ -291,12 +285,13 @@ export function ProductsAdminCrud({ serverMeta, serverLoading, setServerPage, se
     <>
       <div className="ap-workspace">
         <div className="ao-kpi-grid">
-          {kpiCards.map((card) => {            const clickable = card.key !== 'sold';
+          {kpiCards.map((card) => {
+            const clickable = card.key !== 'sold';
             const selected = clickable && statusFilter === card.key;
             return (
               <article
                 key={card.key}
-                className={`ao-kpi-card ao-kpi-card--${card.tone} tactile-3d is-resting ${selected ? 'is-selected' : ''}`}
+                className={`ao-kpi-card ao-kpi-card--${card.tone} ${clickable ? '' : 'is-static'} ${selected ? 'is-selected' : ''}`}
                 role={clickable ? 'button' : undefined}
                 tabIndex={clickable ? 0 : undefined}
                 onClick={clickable ? () => setStatusFilter(card.key) : undefined}
@@ -306,9 +301,7 @@ export function ProductsAdminCrud({ serverMeta, serverLoading, setServerPage, se
                     setStatusFilter(card.key);
                   }
                 } : undefined}
-                {...kpiTilt}
               >
-
                 <div className="ao-kpi-card__body">
                   <small>{card.label}</small>
                   <strong>{card.value}</strong>
@@ -326,7 +319,7 @@ export function ProductsAdminCrud({ serverMeta, serverLoading, setServerPage, se
               <p>Nhấn vào bất kỳ sản phẩm nào để xem chi tiết, hoặc ẩn/hiện nhanh ở cột thao tác.</p>
             </div>
             <button className="button button--primary pressable" type="button" onClick={create}>
-               Thêm sản phẩm
+              Thêm sản phẩm
             </button>
           </div>
 
@@ -384,7 +377,7 @@ export function ProductsAdminCrud({ serverMeta, serverLoading, setServerPage, se
                 <span>Trạng thái</span>
                 <span>Thao tác</span>
               </div>
-              <div className="ap-rows">
+              <div className="ap-rows ap-rows--portrait-grid">
                 {pageRows.map(renderProductRow)}
               </div>
             </div>
@@ -414,27 +407,7 @@ export function ProductsAdminCrud({ serverMeta, serverLoading, setServerPage, se
           onSubmit={submit}
         >
           <div className="ap-modal-content">
-            <div className="ap-modal-tabs ap-modal-tabs--two" role="tablist" aria-label="Nhóm thông tin sản phẩm">
-              {[
-                ['basic', 'Thông tin cơ bản'],
-                ['policy', 'Bảo hành & Hướng dẫn'],
-              ].map(([key, label]) => (
-                <button
-                  key={key}
-                  type="button"
-                  role="tab"
-                  aria-selected={formTab === key}
-                  className={formTab === key ? 'is-active' : ''}
-                  onClick={() => setFormTab(key)}
-                >
-
-                  <span>{label}</span>
-                </button>
-              ))}
-            </div>
-
-            {formTab === 'basic' && (
-              <div className="ap-tab-pane">
+            <div className="ap-tab-pane">
                 <div className="ap-basic-top">
                   <div className="ap-logo-box">
                     <div className="ap-logo-box__preview">
@@ -445,7 +418,6 @@ export function ProductsAdminCrud({ serverMeta, serverLoading, setServerPage, se
                       )}
                     </div>
                     <label className="ap-file-btn">
-
                       <span>{logoFile ? 'Đổi ảnh' : 'Tải logo'}</span>
                       <input
                         type="file"
@@ -466,6 +438,19 @@ export function ProductsAdminCrud({ serverMeta, serverLoading, setServerPage, se
                         }}
                       />
                     </label>
+                    {(logoPreview || form.logo) && (
+                      <button
+                        type="button"
+                        className="as-upload-clear"
+                        onClick={() => {
+                          setLogoFile(null);
+                          setLogoPreview('');
+                          setForm((current) => ({ ...current, logo: '' }));
+                        }}
+                      >
+                        Xóa ảnh
+                      </button>
+                    )}
                     <small>JPG, PNG, WEBP ≤ 5MB</small>
                   </div>
 
@@ -536,7 +521,7 @@ export function ProductsAdminCrud({ serverMeta, serverLoading, setServerPage, se
                       onChange={(e) => setForm({ ...form, status: e.target.value })}
                     >
                       <option value="active">Hiển thị</option>
-                      <option value="inactive">Tạm ẩn</option>
+                      <option value="inactive">Đã ẩn</option>
                     </select>
                   </Field>
                   <div className="form-field">
@@ -556,39 +541,7 @@ export function ProductsAdminCrud({ serverMeta, serverLoading, setServerPage, se
                 </div>
 
                 <p className="ap-field-hint">Giá tự động lấy từ gói đang mở bán có giá thấp nhất. Thiết lập giá tại mục Gói sản phẩm.</p>
-              </div>
-            )}
-
-            {formTab === 'policy' && (
-              <div className="ap-tab-pane">
-                <div className="ap-inline-2">
-                  <Field label="Chính sách bảo hành">
-                    <textarea
-                      rows={4}
-                      value={form.warrantyDescription}
-                      placeholder="Chi tiết thời hạn và điều kiện bảo hành..."
-                      onChange={(e) => setForm({ ...form, warrantyDescription: e.target.value })}
-                    />
-                  </Field>
-                  <Field label="Điều khoản sử dụng">
-                    <textarea
-                      rows={4}
-                      value={form.terms}
-                      placeholder="Lưu ý quan trọng khi sử dụng tài khoản..."
-                      onChange={(e) => setForm({ ...form, terms: e.target.value })}
-                    />
-                  </Field>
-                </div>
-                <Field label="Hướng dẫn sử dụng">
-                  <textarea
-                    rows={4}
-                    value={form.usageInstructions}
-                    placeholder="Các bước kích hoạt / đăng nhập cho khách hàng..."
-                    onChange={(e) => setForm({ ...form, usageInstructions: e.target.value })}
-                  />
-                </Field>
-              </div>
-            )}
+            </div>
           </div>
         </AdminCrudModal>
       )}

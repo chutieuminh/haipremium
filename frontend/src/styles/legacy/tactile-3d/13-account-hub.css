@@ -1014,15 +1014,6 @@
   border-top: 1px solid var(--hp-border);
 }
 
-.svc-card__support {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 8px;
-  padding: 10px;
-  border-radius: 10px;
-  background: var(--hp-brand-soft);
-}
-
 .svc-act-btn {
   display: inline-flex;
   align-items: center;

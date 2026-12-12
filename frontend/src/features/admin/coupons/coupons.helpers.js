@@ -1,14 +1,17 @@
 import { formatCurrency } from "../../catalog/productData";
-import { createMicroTiltHandlers } from "../../../shared/utils/tactile3d";
-
-export const kpiTilt = createMicroTiltHandlers(2.4);
 
 export { couponStatus } from './couponStatus.js';
 
+export function getCouponBadgeClass(statusKey) {
+  if (statusKey === 'active') return 'status-badge status-badge--completed';
+  if (statusKey === 'scheduled') return 'status-badge status-badge--pending';
+  return 'status-badge status-badge--cancelled';
+}
+
 export function formatCouponDate(value) {
-  if (!value) return '-';
+  if (!value) return '—';
   const d = new Date(value);
-  if (Number.isNaN(d.getTime())) return '-';
+  if (Number.isNaN(d.getTime())) return '—';
   return d.toLocaleDateString('vi-VN', { day: '2-digit', month: '2-digit', year: 'numeric', timeZone: 'Asia/Ho_Chi_Minh' });
 }
 

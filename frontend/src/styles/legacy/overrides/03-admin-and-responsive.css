@@ -29,7 +29,7 @@
   border-radius: 999px;
   background: color-mix(in srgb, var(--product-accent) 9%, #ffffff);
   border: 1px solid color-mix(in srgb, var(--product-accent) 18%, #ffffff);
-  font-size: 9px;
+  font-size: 11.5px;
   font-weight: 800;
   letter-spacing: 0.28px;
 }
@@ -1080,13 +1080,13 @@
   }
 
   .product-card__price del {
-    font-size: 9px;
+    font-size: 11.5px;
   }
 
   .product-card__price > span {
     flex: 0 0 auto;
     padding: 5px 6px;
-    font-size: 9px;
+    font-size: 11.5px;
   }
 
   .product-card__actions {
@@ -1120,15 +1120,6 @@
 
   .product-card__price strong {
     font-size: 15px;
-  }
-}
-
-/* Place the mobile filter control directly below the catalog toolbar. */
-@media (max-width: 760px) {
-  .filter-mobile-toggle {
-    width: 100%;
-    justify-content: center;
-    margin: 0 0 16px;
   }
 }
 

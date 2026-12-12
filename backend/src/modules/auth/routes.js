@@ -11,6 +11,7 @@ import {
   normalizePhoneNumber,
 } from '../../services/validation.js';
 import { register, login, loginGoogle, refreshSession, logout, getCurrentUser, updateProfile, changePassword } from './controller.js';
+import { requestPasswordReset, resetPassword } from './passwordReset.controller.js';
 
 const router = express.Router();
 
@@ -55,6 +56,20 @@ const passwordLimiter = createAuthLimiter({
   prodLimit: 10,
   devLimit: 100,
   message: 'Bạn đã thử đổi mật khẩu quá nhiều lần. Vui lòng thử lại sau 15 phút.',
+});
+
+const passwordResetRequestLimiter = createAuthLimiter({
+  windowMs: 15 * 60 * 1000,
+  prodLimit: 5,
+  devLimit: 20,
+  message: 'Bạn đã yêu cầu đặt lại mật khẩu quá nhiều lần. Vui lòng thử lại sau.',
+});
+
+const passwordResetConfirmLimiter = createAuthLimiter({
+  windowMs: 15 * 60 * 1000,
+  prodLimit: 10,
+  devLimit: 30,
+  message: 'Bạn đã thử đặt lại mật khẩu quá nhiều lần. Vui lòng thử lại sau.',
 });
 
 const sessionLimiter = createAuthLimiter({
@@ -103,6 +118,16 @@ router.post('/login', loginLimiter, [
 ], validate, asyncHandler(login));
 
 router.post('/google', googleAuthLimiter, loginLimiter, asyncHandler(loginGoogle));
+
+router.post('/password-reset/request', passwordResetRequestLimiter, [
+  body('email').isString().withMessage('Email không hợp lệ.').trim().isLength({ max: 190 }).isEmail().withMessage('Email không hợp lệ.').customSanitizer(normalizeEmailAddress),
+], validate, asyncHandler(requestPasswordReset));
+
+router.post('/password-reset/confirm', passwordResetConfirmLimiter, [
+  body('token').isString().withMessage('Liên kết đặt lại mật khẩu không hợp lệ.').isLength({ min: 32, max: 128 }),
+  body('newPassword').isString().withMessage('Vui lòng nhập mật khẩu mới.').isLength({ min: 8 }).withMessage('Mật khẩu phải có ít nhất 8 ký tự.').custom((value) => isWithinBcryptLimit(value)).withMessage('Mật khẩu vượt quá giới hạn 72 byte.'),
+  body('confirmPassword').isString().withMessage('Vui lòng xác nhận mật khẩu mới.').custom((value, { req }) => value === req.body.newPassword).withMessage('Mật khẩu nhập lại không khớp.'),
+], validate, asyncHandler(resetPassword));
 
 router.post('/refresh', sessionLimiter, asyncHandler(refreshSession));
 

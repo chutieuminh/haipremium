@@ -49,6 +49,10 @@
   animation: hpModalPop3D 0.34s cubic-bezier(0.22, 1, 0.36, 1) both;
 }
 
+.auth-modal-dialog--compact {
+  width: min(440px, 100%);
+}
+
 .auth-modal__brand-inline {
   display: flex;
   align-items: center;

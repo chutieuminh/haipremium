@@ -1,9 +1,8 @@
 import { sendRenewalReminders } from './renewalReminders.js';
 import { getWebsiteSettings } from './websiteSettings.js';
-import { flushTelegramSupport } from './telegramSupportQueue.js';
 import { Op } from 'sequelize';
 import { sequelize } from '../config.js';
-import { Order, RefreshToken } from '../models.js';
+import { Order, PasswordResetToken, RefreshToken } from '../models.js';
 import { transitionOrder } from './orders.js';
 import { flushTelegramOrders } from './telegramOrderQueue.js';
 
@@ -39,6 +38,7 @@ export const startMaintenance = () => {
       await expireReservations();
       await sendRenewalReminders();
       await RefreshToken.destroy({ where: { expiresAt: { [Op.lt]: new Date(Date.now() - 7 * 86400000) } }, limit: 1000 });
+      await PasswordResetToken.destroy({ where: { [Op.or]: [{ expiresAt: { [Op.lt]: new Date(Date.now() - 86400000) } }, { usedAt: { [Op.lt]: new Date(Date.now() - 86400000) } }] }, limit: 1000 });
     } catch (error) { console.error('Maintenance failed:', error.name); }
     finally { running = false; }
   };
@@ -47,7 +47,7 @@ export const startMaintenance = () => {
   const send = async () => {
     if (sending) return;
     sending = true;
-    try { await flushTelegramOrders(); await flushTelegramSupport(); }
+    try { await flushTelegramOrders(); }
     catch (error) { console.error('Telegram queue failed:', error.name); }
     finally { sending = false; }
   };

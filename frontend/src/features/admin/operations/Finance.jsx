@@ -2,7 +2,7 @@ import { useEffect, useMemo, useState } from 'react';
 import { api } from '../../../services/api/client';
 import { formatCurrency } from '../../catalog/productData';
 import { formatServiceDate } from '../../services/serviceRecords';
-import { AdminCrudModal, AdminSearchInput, Field } from '../shared/Shared';
+import { AdminCrudModal, AdminSearchInput, AdminStateBox, Field } from '../shared/Shared';
 import { ServerPagination } from '../shared/ServerPagination';
 
 const todayStr = () => new Intl.DateTimeFormat('sv-SE', { timeZone: 'Asia/Ho_Chi_Minh' }).format(new Date());
@@ -40,7 +40,7 @@ const formatShortRange = (from, to) => {
   return from === to ? fmt(from) : `${fmt(from)} – ${fmt(to)}`;
 };
 
-export function FinanceAdmin({ notify, refreshSignal = 0 }) {
+export function FinanceAdmin({ notify, refreshSignal = 0, onLoadingChange }) {
   const presets = useMemo(() => buildPresets(), []);
   const [from, setFrom] = useState(() => `${todayStr().slice(0, 7)}-01`);
   const [to, setTo] = useState(todayStr);
@@ -71,6 +71,7 @@ export function FinanceAdmin({ notify, refreshSignal = 0 }) {
   useEffect(() => {
     let live = true;
     setLoading(true);
+    onLoadingChange?.(true);
     setError('');
     const query = new URLSearchParams({ from, to, page: String(page), limit: '30' });
     if (filter !== 'all') query.set('filter', filter);
@@ -86,10 +87,16 @@ export function FinanceAdmin({ notify, refreshSignal = 0 }) {
         if (live) setError(e.message || 'Không tải được dữ liệu báo cáo.');
       })
       .finally(() => {
-        if (live) setLoading(false);
+        if (live) {
+          setLoading(false);
+          onLoadingChange?.(false);
+        }
       });
-    return () => { live = false; };
-  }, [from, to, filter, debouncedSearch, page, rev, refreshSignal]);
+    return () => {
+      live = false;
+      onLoadingChange?.(false);
+    };
+  }, [from, to, filter, debouncedSearch, page, rev, refreshSignal, onLoadingChange]);
 
   const applyPreset = (preset) => {
     setFrom(preset.from);
@@ -328,7 +335,7 @@ export function FinanceAdmin({ notify, refreshSignal = 0 }) {
           </span>
         </div>
 
-        {error && <p className="hp-fin-error" role="alert">{error}</p>}
+        {error && <AdminStateBox variant="error" message={error} actionLabel="Thử lại" onAction={() => setRev((n) => n + 1)} />}
 
         {view === 'orders' ? (
           <>
@@ -365,12 +372,16 @@ export function FinanceAdmin({ notify, refreshSignal = 0 }) {
               />
             </div>
 
-            {rows.length === 0 && !loading ? (
-              <p className="hp-admin-empty">
-                {debouncedSearch || filter !== 'all'
+            {loading && rows.length === 0 ? (
+              <AdminStateBox variant="loading" message="Đang tải dữ liệu báo cáo..." />
+            ) : rows.length === 0 ? (
+              <AdminStateBox
+                variant="empty"
+                title="Không có đơn hàng phù hợp"
+                message={debouncedSearch || filter !== 'all'
                   ? 'Không tìm thấy đơn hàng nào khớp với bộ lọc hiện tại.'
                   : 'Không có đơn hàng hoàn thành trong khoảng ngày đã chọn.'}
-              </p>
+              />
             ) : (
               <div className="hp-admin-table-scroll">
                 <table className="hp-admin-table hp-admin-table--responsive hp-finance-orders-table">
@@ -477,8 +488,14 @@ export function FinanceAdmin({ notify, refreshSignal = 0 }) {
               <span className="hp-fin-count-note">{sortedProducts.length} sản phẩm trong kỳ</span>
             </div>
 
-            {sortedProducts.length === 0 && !loading ? (
-              <p className="hp-admin-empty">Chưa có sản phẩm phát sinh doanh thu trong khoảng ngày đã chọn.</p>
+            {loading && sortedProducts.length === 0 ? (
+              <AdminStateBox variant="loading" message="Đang tải thống kê sản phẩm..." />
+            ) : sortedProducts.length === 0 ? (
+              <AdminStateBox
+                variant="empty"
+                title="Chưa có dữ liệu sản phẩm"
+                message="Chưa có sản phẩm phát sinh doanh thu trong khoảng ngày đã chọn."
+              />
             ) : (
               <div className="hp-admin-table-scroll">
                 <table className="hp-admin-table hp-admin-table--responsive hp-finance-products-table">

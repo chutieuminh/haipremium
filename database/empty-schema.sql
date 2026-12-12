@@ -58,9 +58,6 @@ CREATE TABLE IF NOT EXISTS `products` (
   `status` enum('active','inactive') NOT NULL DEFAULT 'active',
   `isFeatured` tinyint(1) NOT NULL DEFAULT 0,
   `isBestSeller` tinyint(1) NOT NULL DEFAULT 0,
-  `warrantyDescription` text COLLATE utf8mb4_unicode_ci,
-  `usageInstructions` text COLLATE utf8mb4_unicode_ci,
-  `terms` text COLLATE utf8mb4_unicode_ci,
   `features` json DEFAULT NULL,
   `badge` varchar(80) COLLATE utf8mb4_unicode_ci DEFAULT NULL,
   `soldCount` int unsigned NOT NULL DEFAULT 0,
@@ -233,27 +230,6 @@ CREATE TABLE IF NOT EXISTS `refresh_tokens` (
   CONSTRAINT `refresh_tokens_ibfk_1` FOREIGN KEY (`userId`) REFERENCES `users` (`id`) ON DELETE CASCADE ON UPDATE CASCADE
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
-CREATE TABLE IF NOT EXISTS `support_requests` (
-  `id` int unsigned NOT NULL AUTO_INCREMENT,
-  `subject` varchar(190) COLLATE utf8mb4_unicode_ci NOT NULL,
-  `message` text COLLATE utf8mb4_unicode_ci NOT NULL,
-  `status` enum('open','in_progress','resolved','closed') NOT NULL DEFAULT 'open',
-  `adminReply` text COLLATE utf8mb4_unicode_ci,
-  `telegramPending` tinyint(1) NOT NULL DEFAULT 0,
-  `telegramNextAttemptAt` datetime DEFAULT NULL,
-  `telegramAttempts` int unsigned NOT NULL DEFAULT 0,
-  `createdAt` datetime NOT NULL,
-  `updatedAt` datetime NOT NULL,
-  `userId` int unsigned NOT NULL,
-  `orderId` int unsigned DEFAULT NULL,
-  PRIMARY KEY (`id`),
-  KEY `orderId` (`orderId`),
-  KEY `hp_support_telegram_due` (`telegramPending`, `telegramNextAttemptAt`),
-  KEY `support_requests_user_id_status` (`userId`, `status`),
-  CONSTRAINT `support_requests_ibfk_1` FOREIGN KEY (`userId`) REFERENCES `users` (`id`) ON DELETE RESTRICT ON UPDATE CASCADE,
-  CONSTRAINT `support_requests_ibfk_2` FOREIGN KEY (`orderId`) REFERENCES `orders` (`id`) ON DELETE RESTRICT ON UPDATE CASCADE
-) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
-
 CREATE TABLE IF NOT EXISTS `cart_items` (
   `id` int unsigned NOT NULL AUTO_INCREMENT,
   `quantity` int unsigned NOT NULL DEFAULT '1',
@@ -392,16 +368,4 @@ CREATE TABLE IF NOT EXISTS `notifications` (
   KEY `notifications_user_read_created` (`userId`,`isRead`,`createdAt`),
   KEY `notifications_user_type_created` (`userId`,`type`,`createdAt`),
   CONSTRAINT `notifications_user_fk` FOREIGN KEY (`userId`) REFERENCES `users` (`id`) ON DELETE CASCADE ON UPDATE CASCADE
-) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
-
-CREATE TABLE IF NOT EXISTS `support_attachments` (
-  `id` int unsigned NOT NULL AUTO_INCREMENT,
-  `requestId` int unsigned NOT NULL,
-  `mimeType` varchar(30) NOT NULL,
-  `byteSize` int unsigned NOT NULL,
-  `content` mediumblob NOT NULL,
-  `createdAt` datetime NOT NULL,
-  PRIMARY KEY (`id`),
-  KEY `support_attachments_request` (`requestId`),
-  CONSTRAINT `support_attachments_request_fk` FOREIGN KEY (`requestId`) REFERENCES `support_requests` (`id`) ON DELETE CASCADE ON UPDATE CASCADE
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;

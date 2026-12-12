@@ -1,20 +1,31 @@
-export function confirmAction(message) {
-  return new Promise(resolve => {
+export function confirmAction(message, options = {}) {
+  const {
+    title = 'Xác nhận thao tác',
+    confirmLabel = 'Xác nhận',
+    cancelLabel = 'Hủy',
+    danger = false,
+  } = options;
+  return new Promise((resolve) => {
     const dialog = document.createElement('dialog');
     dialog.className = 'admin-confirm-dialog';
-    dialog.setAttribute('aria-label', 'Xác nhận thao tác');
+    dialog.setAttribute('aria-label', title);
     const heading = document.createElement('h2');
-    heading.textContent = 'Xác nhận thao tác';
+    heading.textContent = title;
     const content = document.createElement('p');
     content.textContent = message;
     const form = document.createElement('form');
     form.method = 'dialog';
     const cancel = document.createElement('button');
-    cancel.type = 'submit'; cancel.value = 'cancel'; cancel.textContent = 'Hủy';
-    cancel.className = 'button button--ghost'; cancel.autofocus = true;
+    cancel.type = 'submit';
+    cancel.value = 'cancel';
+    cancel.textContent = cancelLabel;
+    cancel.className = 'button button--ghost';
+    cancel.autofocus = true;
     const confirm = document.createElement('button');
-    confirm.type = 'submit'; confirm.value = 'confirm'; confirm.textContent = 'Xác nhận';
-    confirm.className = 'button button--primary';
+    confirm.type = 'submit';
+    confirm.value = 'confirm';
+    confirm.textContent = confirmLabel;
+    confirm.className = danger ? 'button button--danger' : 'button button--primary';
     form.append(cancel, confirm);
     dialog.append(heading, content, form);
     dialog.addEventListener('close', () => {

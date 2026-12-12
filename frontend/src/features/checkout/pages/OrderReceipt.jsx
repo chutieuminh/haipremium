@@ -49,7 +49,12 @@ export default function OrderReceipt({ settings, navigate, displayedOrder, copie
           </ol>
         </div>
 
-        <section className="section co-section">{settings.order_success_message&&!isCompleted&&<p className="hp-config-text">{settings.order_success_message}</p>}
+        <section className="section co-section">
+          {settings.order_success_message && !isCompleted && (
+            <div className="container">
+              <p className="hp-config-text">{settings.order_success_message}</p>
+            </div>
+          )}
           <div className="container co-success-grid hp-depth-enter">
             {/* Left: 3D Digital Order Receipt Ticket */}
             <article
@@ -153,7 +158,9 @@ export default function OrderReceipt({ settings, navigate, displayedOrder, copie
                 <div>
                   <span>Ngày tạo đơn</span>
                   <strong>
-                    {new Date(displayedOrder.createdAt).toLocaleString("vi-VN")}
+                    {displayedOrder.createdAt && Number.isFinite(new Date(displayedOrder.createdAt).getTime())
+                      ? new Date(displayedOrder.createdAt).toLocaleString("vi-VN", { timeZone: "Asia/Ho_Chi_Minh" })
+                      : "—"}
                   </strong>
                 </div>
                 {displayedOrder.customerName && (
@@ -240,15 +247,15 @@ export default function OrderReceipt({ settings, navigate, displayedOrder, copie
                   <i className="co-timeline__dot">
                     {stage > 3 ? <Check size={10} /> : null}
                   </i>
-                  <strong>3. Kích hoạt & Bàn giao</strong>
-                  <span></span>
+                  <strong>3. Kích hoạt &amp; Bàn giao</strong>
+                  <span>Thông tin tài khoản được gửi an toàn trong mục Dịch vụ.</span>
                 </li>
                 <li className={stage >= 4 ? "is-done" : "is-upcoming"}>
                   <i className="co-timeline__dot">
                     {stage >= 4 ? <Check size={10} /> : null}
                   </i>
-                  <strong>4. Hoàn tất & Bảo hành 1-1</strong>
-                  <span></span>
+                  <strong>4. Hoàn tất &amp; Hỗ trợ sau bán</strong>
+                  <span>Hỗ trợ và bảo hành đúng chính sách gói đã chọn.</span>
                 </li>
               </ol>
 
