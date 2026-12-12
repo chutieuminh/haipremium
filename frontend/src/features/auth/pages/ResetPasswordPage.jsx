@@ -16,8 +16,12 @@ export default function ResetPasswordPage() {
   const [submitting, setSubmitting] = useState(false);
 
   useEffect(() => {
-    if (searchParams.has('token')) navigate('/reset-password', { replace: true });
-  }, [navigate, searchParams]);
+    // Remove the one-time token from the address bar without navigating/remounting
+    // the route, so the token captured in component state remains available.
+    if (searchParams.has('token')) {
+      window.history.replaceState(window.history.state, '', `${window.location.pathname}${window.location.hash}`);
+    }
+  }, []);
 
   const submit = async (event) => {
     event.preventDefault();
