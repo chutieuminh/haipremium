@@ -52,6 +52,8 @@ Copy-Item frontend/.env.example frontend/.env.local
 NODE_ENV=development
 PORT=5050
 FRONTEND_URL=http://localhost:5173
+RESEND_API_KEY=
+PASSWORD_RESET_EMAIL_FROM=
 
 DB_HOST=localhost
 DB_PORT=3306
@@ -111,6 +113,8 @@ npm --prefix frontend test    # kiểm tra frontend
 
 Không commit file `.env`/`.env.local`, thông tin đăng nhập MySQL, khóa bí mật hoặc dữ liệu khách hàng.
 
+Để gửi email đặt lại mật khẩu, cấu hình `RESEND_API_KEY` và `PASSWORD_RESET_EMAIL_FROM` ở backend; địa chỉ người gửi cần được xác minh với Resend. Liên kết đặt lại có hiệu lực 60 phút và chỉ dùng được một lần.
+
 
 ### Production data and notifications
 
@@ -143,7 +147,7 @@ Không commit file `.env`/`.env.local`, thông tin đăng nhập MySQL, khóa b�
 - A database admin with explicitly NULL adminPermissions is a Super Admin (legacy admin accounts therefore retain full access; review their membership). Missing/undefined permission data never grants full access.
 - Every admin creation/promotion, permission or status update, password reset, session kick, demotion and emergency update requires the acting Super Admin's password. Invalid confirmation returns 422 without invalidating the login session; failures are throttled per account.
 - Promotion of a Google-linked customer requires a new password, removes Google linkage and revokes old sessions. Permission changes, password changes and account blocking revoke existing sessions.
-- Order staff can manage sales but cannot read or edit cost snapshots/extra expenses without the finance permission. Package managers can manage package cost; dashboard users without finance cannot view profit. Support file access requires support permission or actual customer ownership.
+- Order staff can manage sales but cannot read or edit cost snapshots/extra expenses without the finance permission. Package managers can manage package cost; dashboard users without finance cannot view profit.
 - Maintenance/registration controls fail closed if their state cannot be read. Changes may take up to the five-second backend cache TTL to appear on other instances.
 - Audit logs include role at the time of new events; older records may be classified by current user role. Production database concurrency and deployment should be tested separately.
 
@@ -155,4 +159,4 @@ Không commit file `.env`/`.env.local`, thông tin đăng nhập MySQL, khóa b�
 - Integrations shows Google and Telegram configuration status without displaying secrets. Connection checks are read-only; Telegram does not send a test message.
 - Admin two-factor authentication is opt-in, requires INVENTORY_ENCRYPTION_KEY, and supports authenticator apps and eight one-time recovery codes. Store recovery codes securely. Do not change the encryption key without a migration. Enabling or disabling 2FA revokes other sessions; the current session remains active.
 - Super Admin can also select Decrypt in the backup history and confirm both the backup passphrase and account password to download SQL. Decryption occurs on the backend over HTTPS; the plaintext is not written to disk or cached. Use the offline CLI if you need purely local decryption.
-- Integration management uses Super Admin password confirmation; Telegram settings pause matching queues, new support requests are queued durably, and failed events can be rescheduled. Delivery is at least once (network failures may cause rare duplicates). Google login/registration controls are enforced by backend; password recovery with an existing Google link remains available. The integration dashboard uses recent 24-hour audit counts, the latest 50 entries and 30 linked accounts, not lifetime totals.
+- Integration management uses Super Admin password confirmation; Telegram settings pause matching order queues, and failed events can be rescheduled. Delivery is at least once (network failures may cause rare duplicates). Google login/registration controls are enforced by backend; password recovery with an existing Google link remains available. The integration dashboard uses recent 24-hour audit counts, the latest 50 entries and 30 linked accounts, not lifetime totals.
