@@ -185,7 +185,8 @@ function ImageUploader({ label, hint, value, uploading, wide = false, imageKind,
 }
 
 export function SettingsAdmin({ data, notify, reload, products = [] }) {
-  const { products: catalogProducts } = useCatalog();
+  const { products: catalogProducts, ensureProducts } = useCatalog();
+  useEffect(() => { void ensureProducts(); }, [ensureProducts]);
   const availableProducts = catalogProducts.length ? catalogProducts : products;
   const baseline = useMemo(
     () => Object.fromEntries(allFields.map(([key, , , def]) => [key, data?.[key]?.value ?? def])),

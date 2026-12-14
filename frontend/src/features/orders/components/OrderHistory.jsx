@@ -2,7 +2,7 @@ import { useEffect, useRef, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { Check, ChevronDown, ChevronLeft, ChevronRight, Copy, Package, RefreshCw, Search, ClipboardList, Clock3, CheckCircle2, XCircle } from 'lucide-react';
 import { api, assetUrl } from "../../../services/api/client";
-import { ordersApi } from '../../../services/api/orders';
+import { invalidateOrderHistory, ordersApi } from '../../../services/api/orders';
 import { useCatalog } from '../../catalog/CatalogContext';
 import { ZALO_CONTACT_URL, safeContact } from '../../../shared/constants/contact';
 import ConfirmDialog from '../../../shared/components/ConfirmDialog';
@@ -59,6 +59,7 @@ export default function OrderHistory({ notify, initialOrderCode = null }) {
     setCancellingCode(order.orderCode);
     try{
       await api.patch('/orders/'+encodeURIComponent(order.orderCode)+'/cancel',{}, {auth:true});
+      invalidateOrderHistory();
       setConfirmCancelOrder(null);
       notify('Đã hủy đơn hàng.');
       refresh();

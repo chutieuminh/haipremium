@@ -2,6 +2,7 @@ import { useSearchParams } from 'react-router-dom';
 import { useAuth } from '../../auth/AuthContext';
 import { useNotify } from '../../checkout/StoreContext';
 import OrderHistory from '../components/OrderHistory';
+import '../styles/order-history.css';
 
 export default function OrderHistoryPage() {
   const { user } = useAuth();

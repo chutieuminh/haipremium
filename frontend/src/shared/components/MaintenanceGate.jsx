@@ -35,7 +35,7 @@ export default function MaintenanceGate({ children }) {
   useEffect(() => {
     if (location.pathname.startsWith('/admin') || location.pathname === '/login') return undefined;
     const timer = window.setInterval(() => {
-      if (document.visibilityState === 'visible') void reloadContent();
+      if (document.visibilityState === 'visible') void reloadContent({ reusePending: true });
     }, 60000);
     return () => window.clearInterval(timer);
   }, [location.pathname, reloadContent]);

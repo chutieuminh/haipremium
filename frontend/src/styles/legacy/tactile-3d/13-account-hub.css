@@ -1014,6 +1014,16 @@
   border-top: 1px solid var(--hp-border);
 }
 
+.svc-card__actions--paired .svc-act-btn {
+  flex: 1 1 0;
+  justify-content: center;
+}
+
+.svc-card__actions--single .svc-act-btn {
+  flex: 1 1 100%;
+  justify-content: center;
+}
+
 .svc-act-btn {
   display: inline-flex;
   align-items: center;

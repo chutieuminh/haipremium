@@ -209,8 +209,20 @@ test('admin products exposes actual completed sales and ignores stored marketing
  const r=await request('/admin/products?limit=30&page=1',{user:admin});assert.equal(r.status,200);assert.deepEqual(r.data.data.map(x=>x.soldCount),[3,0]);
 });
 test('public popular sort uses completed sales instead of imported counters',async t=>{
- t.mock.method(Product,'findAndCountAll',async opts=>{assert.match(opts.order[0][0].val,/o\.orderStatus = 'completed'/);return{rows:[{id:6,soldCount:7347,actualSoldCount:'2',packages:[]}],count:1};});
- const r=await request('/products?sort=popular');assert.equal(r.status,200);assert.equal(r.data.data[0].soldCount,2);
+ t.mock.method(Product,'findAll',async opts=>{
+  assert.match(opts.order[2][0].val,/o\.orderStatus = 'completed'/);
+  return [{id:6,soldCount:7347,actualSoldCount:'2',packages:[]}];
+ });
+ t.mock.method(Product,'count',async opts=>{
+  assert.deepEqual(opts.include.map(({as,required,where})=>({as,required,where})),[
+   {as:'category',required:true,where:{isActive:true}},
+  ]);
+  return 1;
+ });
+ const r=await request('/products?sort=popular');
+ assert.equal(r.status,200);
+ assert.equal(r.data.data[0].soldCount,2);
+ assert.equal(r.data.pagination.totalItems,1);
 });
 
 test('admin order pagination filters normalized states and totals across all records',async t=>{

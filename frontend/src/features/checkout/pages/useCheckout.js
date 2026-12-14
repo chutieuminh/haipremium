@@ -5,7 +5,7 @@ import { useLocation, useNavigate } from "react-router-dom";
 import { useStore } from "../StoreContext";
 import { useAuth } from "../../auth/AuthContext";
 import { useCatalog } from "../../catalog/CatalogContext";
-import { ordersApi } from "../../../services/api/orders";
+import { invalidateOrderHistory, ordersApi } from "../../../services/api/orders";
 import { useRollingNumber } from "../../../shared/utils/tactile3d";
 
 import { useCheckoutCoupon } from "../hooks/useCheckoutCoupon";
@@ -92,6 +92,7 @@ export function useCheckout() {
   };
 
   const finishOrder = async (result) => {
+    invalidateOrderHistory();
     savePending(null);
     setOrder(result);
     setCart([]);

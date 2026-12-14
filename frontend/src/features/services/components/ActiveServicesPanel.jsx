@@ -278,7 +278,7 @@ export default function ActiveServicesPanel({
                 )}
 
                 {/* Action Row */}
-                <div className="svc-card__actions">
+                <div className={`svc-card__actions ${isCompleted ? 'svc-card__actions--paired' : 'svc-card__actions--single'}`}>
                   {isCompleted && (
                     <button
                       type="button"

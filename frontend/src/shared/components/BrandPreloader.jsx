@@ -76,7 +76,7 @@ export default function BrandPreloader({
 
 export function InitialPreloader() {
   const { loading: authLoading } = useAuth();
-  const { loading: catalogLoading } = useCatalog();
+  const { blockingLoad: catalogLoading } = useCatalog();
   const [minElapsed, setMinElapsed] = useState(false);
   const [maxElapsed, setMaxElapsed] = useState(false);
   const [exiting, setExiting] = useState(false);

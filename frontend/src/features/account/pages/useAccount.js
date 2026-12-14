@@ -38,7 +38,8 @@ export function useAccount() {
   });
   const { notify } = useStore();
   const { user, updateProfile, logout, openAuthModal } = useAuth();
-  const { orders, loading, loadError, loadOrders } = useCustomerOrders(user?.id);
+  const needsOrders = active === TAB_LABELS.overview;
+  const { orders, loading, loadError, loadOrders } = useCustomerOrders(user?.id, needsOrders);
   const { settings, products } = useCatalog();
   const navigate = useNavigate();
 
@@ -193,7 +194,6 @@ export function useAccount() {
     }
   };
 
-  const needsOrders = active === TAB_LABELS.overview;
   return {
     active, orders, loading, loadError, saving, profile, setProfile,
     passwordForm, setPasswordForm, showPwd, setShowPwd,

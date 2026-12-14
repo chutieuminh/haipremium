@@ -1111,13 +1111,18 @@ html.hp-user-theme .acc-filter-pills button {
     gap: 8px;
   }
 
+  html.hp-user-theme .svc-card__actions--single {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
   html.hp-user-theme .svc-card__actions .svc-act-btn {
     justify-content: center;
     min-height: 36px;
+    width: 100%;
   }
 
   html.hp-user-theme .svc-card__actions .svc-act-btn--primary {
-    grid-column: 1 / -1;
+    grid-column: auto;
   }
 
   html.hp-user-theme .rnw-card__foot {

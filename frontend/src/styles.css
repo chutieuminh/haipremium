@@ -10,7 +10,6 @@
 @import "./styles/legacy/overrides.css";
 @import "./styles/legacy/tactile-3d.css";
 
-@import "./features/orders/styles/order-history.css";
 @import "./features/notifications/styles/notifications.css";
 @import "./features/notifications/styles/global-announcement.css";
 @import "./shared/styles/error-boundary.css";

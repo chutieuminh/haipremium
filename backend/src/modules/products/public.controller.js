@@ -19,7 +19,10 @@ export const listProducts = async (req, res) => {
     where[Op.or] = [{ name: { [Op.like]: q } }, { shortDescription: { [Op.like]: q } }];
   }
   const order = [['sortOrder','ASC'], ['isFeatured', 'DESC'], [completedSales, 'DESC'], ['id','ASC']];
-  const { rows, count } = await Product.findAndCountAll({ where, attributes: actualSalesAttributes, include: productInclude, distinct: true, order, limit, offset });
+  const [rows, count] = await Promise.all([
+    Product.findAll({ where, attributes: actualSalesAttributes, include: productInclude, order, limit, offset }),
+    Product.count({ where, include: [productInclude[0]], distinct: true }),
+  ]);
   return success(res, rows.map(serializeProduct), 'Lấy danh sách sản phẩm thành công.', 200, {
     page,
     limit,
