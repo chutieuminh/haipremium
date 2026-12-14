@@ -7,10 +7,13 @@ import { extractApiError, isValidPhone, utf8ByteLength } from '../authValidation
 export default function ResetPasswordPage() {
   const [searchParams] = useSearchParams();
   const navigate = useNavigate();
-  const { resetPassword, openAuthModal } = useAuth();
+  const { resetPassword, openAuthModal, passwordCompletion, setPasswordCompletion } = useAuth();
   const registration = searchParams.get('mode') === 'register';
+  const purpose = registration ? 'register' : 'reset';
+  const completion = passwordCompletion?.purpose === purpose ? passwordCompletion : null;
+  const [redirectTo] = useState(() => completion?.redirectTo || null);
   const [token, setToken] = useState(() => (
-    new URLSearchParams(window.location.hash.slice(1)).get('token') || searchParams.get('token') || ''
+    new URLSearchParams(window.location.hash.slice(1)).get('token') || searchParams.get('token') || completion?.token || ''
   ));
   const [fullName, setFullName] = useState('');
   const [phone, setPhone] = useState('');
@@ -52,19 +55,24 @@ export default function ResetPasswordPage() {
       window.history.replaceState(window.history.state, '', url);
       setDone(true);
       setToken('');
+      setPasswordCompletion(null);
       setPassword('');
       setConfirmPassword('');
     } catch (requestError) {
       setError(extractApiError(requestError));
-      if (requestError.status === 400) setInvalidLink(true);
+      if (requestError.status === 400) {
+        setInvalidLink(true);
+        setPasswordCompletion(null);
+      }
     } finally {
       setSubmitting(false);
     }
   };
 
   const openRequestForm = () => {
+    setPasswordCompletion(null);
     navigate('/', { replace: true });
-    openAuthModal({ tab: registration ? 'register' : 'login', forgot: !registration });
+    openAuthModal({ tab: registration ? 'register' : 'login', forgot: !registration, redirectTo });
   };
 
   return (
@@ -77,7 +85,7 @@ export default function ResetPasswordPage() {
             : 'Tạo mật khẩu mới để tiếp tục sử dụng tài khoản.'}</p>
         </div>
         {!done && error && <div className="auth-form-error" role="alert"><AlertCircle size={15} /><span>{error}</span></div>}
-        {!done && !token && <div className="auth-form-error" role="alert"><AlertCircle size={15} /><span>Liên kết này thiếu mã xác minh. Hãy mở email hoặc yêu cầu liên kết mới.</span></div>}
+        {!done && !token && <div className="auth-form-error" role="alert"><AlertCircle size={15} /><span>Phiên xác minh không còn trên trang này. Vui lòng yêu cầu mã mới.</span></div>}
         {!done && token && !invalidLink && (
           <form onSubmit={submit} noValidate>
             {registration && (
@@ -98,10 +106,10 @@ export default function ResetPasswordPage() {
           </form>
         )}
         {done ? (
-          <button type="button" className="button button--primary button--large button--block" onClick={() => { navigate('/', { replace: true }); openAuthModal({ tab: 'login' }); }}>Đăng nhập</button>
+          <button type="button" className="button button--primary button--large button--block" onClick={() => { navigate('/', { replace: true }); openAuthModal({ tab: 'login', redirectTo }); }}>Đăng nhập</button>
         ) : (
           <div className="auth-face-switch">
-            {(!token || invalidLink) ? <button type="button" onClick={openRequestForm}>Yêu cầu liên kết mới</button> : <Link to="/">← Về cửa hàng</Link>}
+            {(!token || invalidLink) ? <button type="button" onClick={openRequestForm}>Yêu cầu mã mới</button> : <Link to="/">← Về cửa hàng</Link>}
           </div>
         )}
       </section>

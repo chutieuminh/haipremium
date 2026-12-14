@@ -19,6 +19,7 @@ export function AuthProvider({ children }) {
   const [user, setUser] = useState(null);
   const [loading, setLoading] = useState(true);
   const [authModal, setAuthModal] = useState(CLOSED_MODAL);
+  const [passwordCompletion, setPasswordCompletion] = useState(null);
 
   const openAuthModal = useCallback((options = {}) => {
     setAuthModal({
@@ -90,6 +91,11 @@ export function AuthProvider({ children }) {
     return payload;
   }, []);
 
+  const verifyEmailCode = useCallback(async (form) => {
+    const payload = await api.post('/auth/email-code/verify', form);
+    return payload.data.token;
+  }, []);
+
   const logout = useCallback(async ({ remote = true } = {}) => withAuthLock(async () => {
     let remoteError = null;
     if (remote) {
@@ -124,10 +130,13 @@ export function AuthProvider({ children }) {
     register,
     requestPasswordReset,
     resetPassword,
+    verifyEmailCode,
+    passwordCompletion,
+    setPasswordCompletion,
     logout,
     updateProfile,
     setUser,
-  }), [user, loading, authModal, openAuthModal, closeAuthModal, login, loginGoogle, register, requestPasswordReset, resetPassword, logout, updateProfile]);
+  }), [user, loading, authModal, openAuthModal, closeAuthModal, login, loginGoogle, register, requestPasswordReset, resetPassword, verifyEmailCode, passwordCompletion, logout, updateProfile]);
 
   return <AuthContext.Provider value={value}>{children}</AuthContext.Provider>;
 }

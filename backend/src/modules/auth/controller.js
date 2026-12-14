@@ -19,7 +19,7 @@ import {
 import { createSession, rotateSession } from './session.service.js';
 import { assertUniquePhone } from './phone.service.js';
 import { getSystemControls } from '../../services/systemControls.js';
-import { sendAccountPasswordLink } from './passwordReset.controller.js';
+import { sendAccountCode } from './passwordReset.controller.js';
 
 // Precomputed cost-12 bcrypt hash used when email does not exist to prevent timing enumeration.
 const DUMMY_PASSWORD_HASH = '$2b$12$8Pzn0PGcfYVgScqHrLOyg.AR6Gn6a6LWj9W6BLCR43E/suULHmV9.';
@@ -36,11 +36,11 @@ export const register = async (req, res) => {
     throw new AppError('Hệ thống tạm thời khóa đăng ký tài khoản mới. Vui lòng thử lại sau.', 503);
   }
   if (!env.resendApiKey || !env.passwordResetEmailFrom) {
-    throw new AppError('Tạm thời chưa thể gửi email xác minh. Vui lòng thử lại sau.', 503);
+    throw new AppError('Tạm thời chưa thể gửi mã xác minh. Vui lòng thử lại sau.', 503);
   }
   res.set('Cache-Control', 'no-store');
-  success(res, null, 'Nếu email có thể dùng để đăng ký, bạn sẽ nhận được liên kết xác minh.', 202);
-  sendAccountPasswordLink(normalizeEmailAddress(req.body.email), { registration: true });
+  success(res, null, 'Nếu email có thể dùng để đăng ký, bạn sẽ nhận được mã xác minh.', 202);
+  sendAccountCode(normalizeEmailAddress(req.body.email), { registration: true });
 };
 
 export const login = async (req, res) => {

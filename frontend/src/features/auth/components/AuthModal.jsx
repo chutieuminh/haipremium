@@ -11,12 +11,12 @@ import {
   X,
 } from 'lucide-react';
 import GoogleLogin from './GoogleLogin';
+import EmailCodeRequest from './EmailCodeRequest';
 import { useAuth } from "../AuthContext";
 import { useNotify } from "../../checkout/StoreContext";
 import { useCatalog } from "../../catalog/CatalogContext";
 import {
   extractApiError,
-  isValidEmail,
   normalizeEmail,
   validateLoginForm,
 } from "../authValidation";
@@ -29,7 +29,7 @@ const prefersReducedMotion = () =>
 const INITIAL_LOGIN_FORM = { email: '', password: '', otpCode: '' };
 
 export default function AuthModal() {
-  const { authModal, closeAuthModal, login, loginGoogle, register, requestPasswordReset, loading } = useAuth();
+  const { authModal, closeAuthModal, login, loginGoogle, loading, setPasswordCompletion } = useAuth();
   const notify = useNotify();
   const { settings } = useCatalog();
   const siteName = settings.site_name?.trim() || 'Hải Premium';
@@ -43,12 +43,9 @@ export default function AuthModal() {
   const [submitting, setSubmitting] = useState(false);
   const [loginForm, setLoginForm] = useState(INITIAL_LOGIN_FORM);
   const [otpRequired, setOtpRequired] = useState(false);
-  const [registrationEmail, setRegistrationEmail] = useState('');
-  const [registrationMessage, setRegistrationMessage] = useState('');
   const [formError, setFormError] = useState('');
   const [forgotMode, setForgotMode] = useState(false);
   const [forgotEmail, setForgotEmail] = useState('');
-  const [forgotSent, setForgotSent] = useState(false);
   const [cardHeight, setCardHeight] = useState(null);
 
   const dialogRef = useRef(null);
@@ -68,19 +65,16 @@ export default function AuthModal() {
       setGoogleStepActive(false);
       setFormError('');
       setForgotMode(authModal.forgot);
-      setForgotSent(false);
     } else {
       // Clear sensitive fields whenever the dialog closes.
       setGoogleBusy(false);
       setGoogleStepActive(false);
       setLoginForm(INITIAL_LOGIN_FORM);
       setOtpRequired(false);
-      setRegistrationEmail('');
-      setRegistrationMessage('');
+      setForgotEmail('');
       setShowLoginPassword(false);
       setFormError('');
       setForgotMode(false);
-      setForgotSent(false);
     }
   }, [isOpen, authModal.tab, authModal.forgot]);
 
@@ -165,23 +159,10 @@ export default function AuthModal() {
     setForgotMode(false);
   };
 
-  const submitForgotPassword = async (event) => {
-    event.preventDefault();
-    const email = normalizeEmail(forgotEmail);
-    if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email) || email.length > 190) {
-      setFormError('Email không hợp lệ.');
-      return;
-    }
-    setSubmitting(true);
-    setFormError('');
-    try {
-      await requestPasswordReset(email);
-      setForgotSent(true);
-    } catch (error) {
-      setFormError(extractApiError(error));
-    } finally {
-      setSubmitting(false);
-    }
+  const completeEmailVerification = (completion) => {
+    setPasswordCompletion({ ...completion, redirectTo: authModal.redirectTo });
+    closeAuthModal();
+    navigate(completion.purpose === 'register' ? '/reset-password?mode=register' : '/reset-password');
   };
 
   const handleFaceSpotlight = (event) => {
@@ -192,27 +173,6 @@ export default function AuthModal() {
     const py = ((event.clientY - rect.top) / rect.height) * 100;
     event.currentTarget.style.setProperty('--mx', `${px.toFixed(1)}%`);
     event.currentTarget.style.setProperty('--my', `${py.toFixed(1)}%`);
-  };
-
-  const submitRegistration = async (event) => {
-    event.preventDefault();
-    if (busyRef.current || loading || registrationLocked) return;
-    const email = normalizeEmail(registrationEmail);
-    if (!isValidEmail(email)) {
-      setFormError('Email không hợp lệ.');
-      return;
-    }
-    setFormError('');
-    setRegistrationMessage('');
-    setSubmitting(true);
-    try {
-      const payload = await register({ email });
-      setRegistrationMessage(payload.message);
-    } catch (error) {
-      setFormError(extractApiError(error));
-    } finally {
-      setSubmitting(false);
-    }
   };
 
   const submitLogin = async (event) => {
@@ -462,41 +422,13 @@ export default function AuthModal() {
                         <span>{formError}</span>
                       </div>
                     )}
-
-                    <form onSubmit={submitRegistration} noValidate>
-                      <label className="form-field">
-                        <span>Email</span>
-                        <div className="input-with-icon">
-                          <Mail size={16} />
-                          <input
-                            type="email"
-                            inputMode="email"
-                            autoComplete="email"
-                            maxLength={190}
-                            tabIndex={isRegister ? 0 : -1}
-                            value={registrationEmail}
-                            onChange={(event) => {
-                              setRegistrationEmail(event.target.value);
-                              setRegistrationMessage('');
-                              setFormError('');
-                            }}
-                            placeholder="email@example.com"
-                            required
-                          />
-                        </div>
-                      </label>
-                      {isRegister && registrationMessage && (
-                        <p className="auth-form-error auth-form-success" role="status">{registrationMessage}</p>
-                      )}
-                      <button
-                        className="button button--primary button--large button--block auth-submit-btn"
-                        type="submit"
-                        tabIndex={isRegister ? 0 : -1}
-                        disabled={submitting || googleBusy || loading || !isRegister || registrationLocked}
-                      >
-                        {submitting && isRegister ? 'Đang gửi...' : 'Gửi liên kết xác minh'}
-                      </button>
-                    </form>
+                    <EmailCodeRequest
+                      purpose="register"
+                      active={isRegister}
+                      disabled={loading || registrationLocked || googleBusy}
+                      onBusy={setSubmitting}
+                      onVerified={completeEmailVerification}
+                    />
 
                     <div className="auth-face-switch">
                       <span>Đã có tài khoản?</span>
@@ -515,18 +447,16 @@ export default function AuthModal() {
             <div className="auth-card auth-card--forgot">
               <div className="auth-card__heading">
                 <h3>Quên mật khẩu?</h3>
-                <p>Nhập email tài khoản. Nếu email tồn tại, hướng dẫn đặt lại mật khẩu sẽ được gửi đến bạn.</p>
+                <p>Xác minh email để đặt mật khẩu mới.</p>
               </div>
-              {formError && <div className="auth-form-error" role="alert"><AlertCircle size={15} /><span>{formError}</span></div>}
-              {forgotSent ? (
-                <div className="auth-form-error auth-form-success" role="status">Nếu email này có tài khoản, hướng dẫn đặt lại mật khẩu sẽ được gửi trong ít phút.</div>
-              ) : (
-                <form onSubmit={submitForgotPassword} noValidate>
-                  <label className="form-field"><span>Email</span><div className="input-with-icon"><Mail size={16} /><input type="email" inputMode="email" autoComplete="email" maxLength={190} value={forgotEmail} onChange={(event) => { setForgotEmail(event.target.value); setFormError(''); }} placeholder="email@example.com" required /></div></label>
-                  <button className="button button--primary button--large button--block auth-submit-btn" type="submit" disabled={submitting || loading}>{submitting ? 'Đang gửi...' : 'Gửi hướng dẫn đặt lại mật khẩu'}</button>
-                </form>
-              )}
-              <div className="auth-face-switch"><button type="button" onClick={() => { setForgotMode(false); setForgotSent(false); setFormError(''); }}>← Quay lại đăng nhập</button></div>
+              <EmailCodeRequest
+                purpose="reset"
+                initialEmail={forgotEmail}
+                disabled={loading}
+                onBusy={setSubmitting}
+                onVerified={completeEmailVerification}
+              />
+              <div className="auth-face-switch"><button type="button" disabled={submitting} onClick={() => setForgotMode(false)}>← Quay lại đăng nhập</button></div>
             </div>
           )}
         </section>

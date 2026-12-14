@@ -11,7 +11,7 @@ import {
   normalizePhoneNumber,
 } from '../../services/validation.js';
 import { register, login, loginGoogle, refreshSession, logout, getCurrentUser, updateProfile, changePassword } from './controller.js';
-import { requestPasswordReset, resetPassword } from './passwordReset.controller.js';
+import { requestPasswordReset, resetPassword, verifyAccountCode } from './passwordReset.controller.js';
 
 const router = express.Router();
 
@@ -73,6 +73,11 @@ const passwordResetConfirmLimiter = createAuthLimiter({
   message: 'Bạn đã thử đặt lại mật khẩu quá nhiều lần. Vui lòng thử lại sau.',
 });
 
+const accountCodeLimiter = createAuthLimiter({
+  windowMs: 15 * 60 * 1000, prodLimit: 20, devLimit: 60,
+  message: 'Bạn đã thử xác minh quá nhiều lần. Vui lòng thử lại sau.',
+});
+
 const sessionLimiter = createAuthLimiter({
   windowMs: 15 * 60 * 1000,
   prodLimit: 120,
@@ -105,6 +110,12 @@ router.post('/google', googleAuthLimiter, asyncHandler(loginGoogle));
 router.post('/password-reset/request', passwordResetRequestLimiter, [
   body('email').isString().withMessage('Email không hợp lệ.').trim().isLength({ max: 190 }).isEmail().withMessage('Email không hợp lệ.').customSanitizer(normalizeEmailAddress),
 ], validate, asyncHandler(requestPasswordReset));
+
+router.post('/email-code/verify', accountCodeLimiter, [
+  body('email').isString().bail().trim().isLength({ max: 190 }).isEmail().withMessage('Email không hợp lệ.').customSanitizer(normalizeEmailAddress),
+  body('purpose').isString().bail().isIn(['register', 'reset']).withMessage('Yêu cầu xác minh không hợp lệ.'),
+  body('code').isString().bail().matches(/^\d{6}$/).withMessage('Vui lòng nhập đủ 6 chữ số.'),
+], validate, asyncHandler(verifyAccountCode));
 
 router.post('/password-reset/confirm', passwordResetConfirmLimiter, [
   body('token').isString().withMessage('Liên kết đặt lại mật khẩu không hợp lệ.').isLength({ min: 32, max: 128 }),

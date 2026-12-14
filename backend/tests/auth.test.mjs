@@ -1,4 +1,5 @@
 import test from 'node:test';
+import { createHmac } from 'node:crypto';
 import assert from 'node:assert/strict';
 import bcrypt from 'bcryptjs';
 import app from '../src/app.js';
@@ -45,37 +46,44 @@ test.after(async () => {
 });
 
 
-test('email registration sends a verification link without issuing a session', { timeout: 10_000 }, async (t) => {
+test('email registration sends a one-time code and grants completion without issuing a session', { timeout: 10_000 }, async (t) => {
   const tx = { LOCK: { UPDATE: 'UPDATE' } };
   const previousMail = { resendApiKey: env.resendApiKey, passwordResetEmailFrom: env.passwordResetEmailFrom };
   Object.assign(env, { resendApiKey: 'test-key', passwordResetEmailFrom: 'test@example.com' });
   t.after(() => Object.assign(env, previousMail));
 
   let account;
-  let tokenHash;
+  let challenge;
+  let code;
   let finishDelivery;
   const delivered = new Promise(resolve => { finishDelivery = resolve; });
   const realFetch = globalThis.fetch;
   t.mock.method(globalThis, 'fetch', async (url, options) => {
     if (url !== 'https://api.resend.com/emails') return realFetch(url, options);
     const message = JSON.parse(options.body);
-    return new Response(null, { status: message.text.includes('mode=register#token=') ? 200 : 400 });
+    code = message.text.match(/là: (\d{6})/)?.[1];
+    assert.doesNotMatch(message.text, /https?:\/\//);
+    return new Response(null, { status: code ? 200 : 400 });
   });
-  t.mock.method(User, 'findOne', async () => null);
+  t.mock.method(User, 'findOne', async () => account ?? null);
   t.mock.method(User, 'findOrCreate', async ({ where, defaults }) => {
     account = { id: 10, status: 'active', ...where, ...defaults };
     return [account, true];
   });
   t.mock.method(User, 'findByPk', async () => account);
   t.mock.method(sequelize, 'transaction', async cb => cb(tx));
-  t.mock.method(PasswordResetToken, 'findOne', async () => null);
+  t.mock.method(PasswordResetToken, 'findOne', async ({ where }) => {
+    if (where.purpose && challenge?.otpDigest && challenge.otpSentAt && !challenge.usedAt) return challenge;
+    return null;
+  });
   t.mock.method(PasswordResetToken, 'destroy', async () => 0);
   t.mock.method(PasswordResetToken, 'create', async values => {
-    tokenHash = values.tokenHash;
-    return { id: 1, ...values };
+    challenge = { id: 1, otpAttempts: 0, ...values, async save() {} };
+    return challenge;
   });
-  t.mock.method(PasswordResetToken, 'update', async (_values, options) => {
-    finishDelivery(Boolean(options.where.id));
+  t.mock.method(PasswordResetToken, 'update', async (values, { where }) => {
+    if (where.id === challenge.id) Object.assign(challenge, values);
+    if (where.userId || where.tokenHash) finishDelivery(Boolean(where.userId));
     return [1];
   });
 
@@ -91,7 +99,42 @@ test('email registration sends a verification link without issuing a session', {
   assert.equal(account.email, 'tran.minh@gmail.com');
   assert.equal(account.registrationPending, true);
   assert.equal(await bcrypt.compare('IgnoredPassword123', account.passwordHash), false);
-  assert.match(tokenHash, /^[a-f0-9]{64}$/);
+  assert.match(challenge.otpDigest, /^[a-f0-9]{64}$/);
+
+  const verify = (purpose, value = code) => request('/auth/email-code/verify', {
+    body: { email: account.email, purpose, code: value },
+  });
+  assert.equal((await verify('reset')).status, 400);
+  assert.equal(challenge.otpAttempts, 0);
+  const wrong = code === '000000' ? '000001' : '000000';
+  assert.equal((await verify('register', wrong)).status, 400);
+  assert.equal(challenge.otpAttempts, 1);
+  const verified = await verify('register');
+  assert.equal(verified.status, 200);
+  assert.deepEqual(verified.setCookie, []);
+  assert.equal(challenge.tokenHash, hashToken(verified.data.data.token));
+  assert.equal(challenge.otpDigest, null);
+  assert.equal((await verify('register')).status, 400);
+});
+
+test('reset verification stops accepting a code after five wrong attempts', async (t) => {
+  const email = 'customer@example.com';
+  const validCode = '012345';
+  const tokenHash = hashToken('test-otp-challenge');
+  const otpDigest = createHmac('sha256', env.jwtRefreshSecret)
+    .update(`account-email-code:v1:${tokenHash}:${validCode}`).digest('hex');
+  const record = { tokenHash, otpDigest, usedAt: null, otpAttempts: 0, async save() {} };
+  t.mock.method(User, 'findOne', async () => ({ id: 1, status: 'active', registrationPending: false }));
+  t.mock.method(PasswordResetToken, 'findOne', async () => record.usedAt ? null : record);
+  t.mock.method(sequelize, 'transaction', async cb => cb({ LOCK: { UPDATE: 'UPDATE' } }));
+
+  const verify = (code) => request('/auth/email-code/verify', { body: { email, code, purpose: 'reset' } });
+  for (let attempt = 1; attempt <= 5; attempt += 1) {
+    assert.equal((await verify('012346')).status, 400);
+    assert.equal(record.otpAttempts, attempt);
+  }
+  assert.ok(record.usedAt);
+  assert.equal((await verify(validCode)).status, 400);
 });
 
 test('verification consumes the link and activates only the mailbox-confirmed registration', async (t) => {

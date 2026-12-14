@@ -223,3 +223,30 @@
 .auth-google__button.is-disabled { opacity: .6; pointer-events: none; }
 .auth-google form { display: grid; gap: 10px; }
 .auth-google p { margin: 0; font-size: 13px; overflow-wrap: anywhere; }
+
+.auth-email-code__hint {
+  margin: 0;
+  font-size: 13px;
+  overflow-wrap: anywhere;
+}
+
+.auth-email-code__actions {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.auth-email-code__actions button {
+  border: 0;
+  padding: 5px 0;
+  color: var(--primary-dark);
+  background: transparent;
+  font-size: 13px;
+  font-weight: 700;
+}
+
+.auth-email-code__actions button:disabled {
+  color: var(--hp-muted);
+  cursor: default;
+}
