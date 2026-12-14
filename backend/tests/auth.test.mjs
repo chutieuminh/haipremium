@@ -2,8 +2,8 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import bcrypt from 'bcryptjs';
 import app from '../src/app.js';
-import { sequelize } from '../src/config.js';
-import { AuditLog, Cart, RefreshToken, User, Setting } from '../src/models.js';
+import { env, sequelize } from '../src/config.js';
+import { AuditLog, Cart, PasswordResetToken, RefreshToken, User, Setting } from '../src/models.js';
 import { invalidateSystemControlsCache } from '../src/services/systemControls.js';
 test.beforeEach(t => { invalidateSystemControlsCache(); t.mock.method(Setting, 'findAll', async () => []); t.mock.method(Setting, 'findOne', async () => null); });
 import { hashToken, signAccessToken, signRefreshToken } from '../src/common/tokens.js';
@@ -44,122 +44,83 @@ test.after(async () => {
   await sequelize.close();
 });
 
-test('register requires valid phone, matching confirmPassword, <=72 UTF-8 bytes, preserves Gmail dots and returns 201', async (t) => {
+
+test('email registration sends a verification link without issuing a session', { timeout: 10_000 }, async (t) => {
   const tx = { LOCK: { UPDATE: 'UPDATE' } };
-  let createdUser = null;
-  let createdCart = null;
-  let auditCalls = 0;
+  const previousMail = { resendApiKey: env.resendApiKey, passwordResetEmailFrom: env.passwordResetEmailFrom };
+  Object.assign(env, { resendApiKey: 'test-key', passwordResetEmailFrom: 'test@example.com' });
+  t.after(() => Object.assign(env, previousMail));
 
-  t.mock.method(sequelize, 'transaction', async (cb) => cb(tx));
+  let account;
+  let tokenHash;
+  let finishDelivery;
+  const delivered = new Promise(resolve => { finishDelivery = resolve; });
+  const realFetch = globalThis.fetch;
+  t.mock.method(globalThis, 'fetch', async (url, options) => {
+    if (url !== 'https://api.resend.com/emails') return realFetch(url, options);
+    const message = JSON.parse(options.body);
+    return new Response(null, { status: message.text.includes('mode=register#token=') ? 200 : 400 });
+  });
   t.mock.method(User, 'findOne', async () => null);
-  t.mock.method(User, 'create', async (data) => {
-    createdUser = { ...data, id: 10, status: 'active', createdAt: new Date() };
-    return createdUser;
+  t.mock.method(User, 'findOrCreate', async ({ where, defaults }) => {
+    account = { id: 10, status: 'active', ...where, ...defaults };
+    return [account, true];
   });
-  t.mock.method(Cart, 'create', async (data) => {
-    createdCart = data;
-    return { id: 1, ...data };
+  t.mock.method(User, 'findByPk', async () => account);
+  t.mock.method(sequelize, 'transaction', async cb => cb(tx));
+  t.mock.method(PasswordResetToken, 'findOne', async () => null);
+  t.mock.method(PasswordResetToken, 'destroy', async () => 0);
+  t.mock.method(PasswordResetToken, 'create', async values => {
+    tokenHash = values.tokenHash;
+    return { id: 1, ...values };
   });
-  t.mock.method(RefreshToken, 'create', async (data) => ({
-    ...data,
-    id: 41,
-    async save() {},
-  }));
-  t.mock.method(AuditLog, 'create', async () => {
-    auditCalls++;
-    return {};
+  t.mock.method(PasswordResetToken, 'update', async (_values, options) => {
+    finishDelivery(Boolean(options.where.id));
+    return [1];
   });
 
-  // Missing phone -> 422
-  const noPhone = await request('/auth/register', {
-    body: {
-      fullName: 'Trần Minh',
-      email: 'tran.minh@gmail.com',
-      phone: '',
-      password: 'Password123',
-      confirmPassword: 'Password123',
-    },
+  const invalid = await request('/auth/register', { body: { email: 'khong-hop-le' } });
+  assert.equal(invalid.status, 422);
+  const signup = await request('/auth/register', {
+    body: { email: '  Tran.Minh@Gmail.com  ', password: 'IgnoredPassword123' },
   });
-  assert.equal(noPhone.status, 422);
-
-  // Invalid phone characters -> 422
-  const badPhone = await request('/auth/register', {
-    body: {
-      fullName: 'Trần Minh',
-      email: 'tran.minh@gmail.com',
-      phone: 'abcdefghij',
-      password: 'Password123',
-      confirmPassword: 'Password123',
-    },
-  });
-  assert.equal(badPhone.status, 422);
-
-  // Mismatched confirmPassword -> 422
-  const mismatch = await request('/auth/register', {
-    body: {
-      fullName: 'Trần Minh',
-      email: 'tran.minh@gmail.com',
-      phone: '0901 234 567',
-      password: 'Password123',
-      confirmPassword: 'Password456',
-    },
-  });
-  assert.equal(mismatch.status, 422);
-
-  // > 72 UTF-8 bytes Vietnamese password -> 422
-  const longUtf8 = 'ệ'.repeat(30); // 30 chars, 90 UTF-8 bytes
-  const tooLong = await request('/auth/register', {
-    body: {
-      fullName: 'Trần Minh',
-      email: 'tran.minh@gmail.com',
-      phone: '0901 234 567',
-      password: longUtf8,
-      confirmPassword: longUtf8,
-    },
-  });
-  assert.equal(tooLong.status, 422);
-
-  // Valid registration -> 201, preserves Gmail dot, sets HttpOnly cookie, omits Server-Timing
-  const ok = await request('/auth/register', {
-    body: {
-      fullName: '  Trần Minh  ',
-      email: '  Tran.Minh@Gmail.com  ',
-      phone: '  0901  234 567 ',
-      password: 'Password123',
-      confirmPassword: 'Password123',
-    },
-  });
-  assert.equal(ok.status, 201, JSON.stringify(ok.data));
-  assert.equal(createdUser.email, 'tran.minh@gmail.com');
-  assert.equal(createdUser.phone, '0901 234 567');
-  assert.equal(createdUser.fullName, 'Trần Minh');
-  assert.equal(createdCart.userId, 10);
-  assert.equal(ok.data.data.user.email, 'tran.minh@gmail.com');
-  assert.ok(ok.data.data.accessToken);
-  assert.equal(ok.headers.get('server-timing'), null);
-  assert.ok(ok.setCookie.some((c) => c.startsWith('hp_refresh=') && c.includes('HttpOnly')));
-  assert.equal(auditCalls, 1);
+  assert.equal(signup.status, 202);
+  assert.equal(signup.data.data, null);
+  assert.deepEqual(signup.setCookie, []);
+  assert.equal(await delivered, true);
+  assert.equal(account.email, 'tran.minh@gmail.com');
+  assert.equal(account.registrationPending, true);
+  assert.equal(await bcrypt.compare('IgnoredPassword123', account.passwordHash), false);
+  assert.match(tokenHash, /^[a-f0-9]{64}$/);
 });
 
-test('register maps concurrent SequelizeUniqueConstraintError to 409 email-in-use message', async (t) => {
+test('verification consumes the link and activates only the mailbox-confirmed registration', async (t) => {
+  const account = { id: 10, status: 'active', role: 'customer', registrationPending: true, async save() {} };
+  const token = { userId: 10, usedAt: null, expiresAt: new Date(Date.now() + 60_000) };
+  const raw = 'a'.repeat(64);
+  t.mock.method(User, 'findByPk', async () => account);
   t.mock.method(User, 'findOne', async () => null);
-  t.mock.method(sequelize, 'transaction', async () => {
-    const err = new Error('Duplicate');
-    err.name = 'SequelizeUniqueConstraintError';
-    throw err;
-  });
+  t.mock.method(Cart, 'create', async values => assert.equal(values.userId, account.id));
+  t.mock.method(PasswordResetToken, 'findOne', async ({ where }) => (
+    where.tokenHash === hashToken(raw) && !token.usedAt ? token : null
+  ));
+  t.mock.method(PasswordResetToken, 'update', async ({ usedAt }) => { token.usedAt = usedAt; return [1]; });
+  t.mock.method(RefreshToken, 'update', async () => [0]);
+  t.mock.method(AuditLog, 'create', async () => ({}));
+  t.mock.method(sequelize, 'transaction', async cb => cb({ LOCK: { UPDATE: 'UPDATE' } }));
 
-  const res = await request('/auth/register', {
-    body: {
-      fullName: 'Nguyễn Văn A',
-      email: 'dup.user@gmail.com',
-      phone: '0901234567',
-      password: 'Password123',
-      confirmPassword: 'Password123',
-    },
+  const body = { token: raw, newPassword: 'VerifiedPass123', confirmPassword: 'VerifiedPass123' };
+  const incomplete = await request('/auth/password-reset/confirm', { body });
+  assert.equal(incomplete.status, 422);
+  assert.equal(account.registrationPending, true);
+  const complete = await request('/auth/password-reset/confirm', {
+    body: { ...body, fullName: 'Nguyễn Văn A', phone: '0901 234 567' },
   });
-  assert.equal(res.status, 409);
-  assert.equal(res.data.message, 'Email này đã được sử dụng.');
+  assert.equal(complete.status, 200, JSON.stringify(complete.data));
+  assert.equal(complete.data.data.registration, true);
+  assert.equal(account.registrationPending, false);
+  assert.equal(await bcrypt.compare(body.newPassword, account.passwordHash), true);
+  assert.equal((await request('/auth/password-reset/confirm', { body })).status, 400);
 });
 
 test('login preserves Gmail dots, checks bcrypt outside DB lock, rejects >72-byte and blocked users', async (t) => {
@@ -230,7 +191,7 @@ test('login preserves Gmail dots, checks bcrypt outside DB lock, rejects >72-byt
   assert.equal(ok.headers.get('server-timing'), null);
 });
 
-test('refresh clears cookie and revokes session family when rotated token is replayed', async (t) => {
+test('refresh preserves a recent concurrent rotation and revokes a later replay', async (t) => {
   const customer = { id: 2, role: 'customer', email: 'c@example.com', status: 'active' };
   const oldToken = signRefreshToken(customer, 99);
   const tx = { LOCK: { UPDATE: 'UPDATE' } };
@@ -238,13 +199,20 @@ test('refresh clears cookie and revokes session family when rotated token is rep
 
   t.mock.method(sequelize, 'transaction', async (cb) => cb(tx));
   t.mock.method(User, 'findByPk', async () => customer);
-  t.mock.method(RefreshToken, 'findOne', async () => null);
+  const rotatedSession = { previousTokenHash: hashToken(oldToken), rotatedAt: new Date() };
+  t.mock.method(RefreshToken, 'findOne', async ({ where }) => where.id === 99 ? rotatedSession : null);
   t.mock.method(RefreshToken, 'update', async (_data, opts) => {
     revokedWhere = opts.where;
     return [1];
   });
   t.mock.method(AuditLog, 'create', async () => ({}));
 
+  const concurrent = await request('/auth/refresh', { cookie: oldToken });
+  assert.equal(concurrent.status, 409);
+  assert.deepEqual(concurrent.setCookie, []);
+  assert.equal(revokedWhere, null);
+
+  rotatedSession.rotatedAt = new Date(Date.now() - 60_000);
   const res = await request('/auth/refresh', { cookie: oldToken });
   assert.equal(res.status, 401);
   assert.deepEqual(revokedWhere, { id: 99, userId: 2, revokedAt: null });
@@ -280,6 +248,11 @@ test('change-password rejects same password, mismatched confirmPassword, and rev
   const accessToken = signAccessToken(userRecord, 88, hashToken('active-rt'));
   const tx = { LOCK: { UPDATE: 'UPDATE' } };
   let revokedAll = false;
+  let resetLinksRevoked = false;
+  t.mock.method(PasswordResetToken, 'update', async (_values, options) => {
+    resetLinksRevoked = options.where.userId === 2;
+    return [1];
+  });
 
   t.mock.method(sequelize, 'transaction', async (cb) => cb(tx));
   t.mock.method(RefreshToken, 'findOne', async () => ({
@@ -332,11 +305,12 @@ test('change-password rejects same password, mismatched confirmPassword, and rev
   });
   assert.equal(ok.status, 200, JSON.stringify(ok.data));
   assert.equal(revokedAll, true);
+  assert.equal(resetLinksRevoked, true);
   assert.ok(await bcrypt.compare('NewPassword123', userRecord.passwordHash));
   assert.ok(ok.setCookie.some((c) => c.startsWith('hp_refresh=;') || c.includes('Expires=Thu, 01 Jan 1970')));
 });
 
-test('canonicalPhoneNumber normalizes VN and international formats and blocks duplicate phones on register and profile update', async (t) => {
+test('canonicalPhoneNumber normalizes VN and international formats and blocks duplicate phones on profile update', async (t) => {
   for (const variant of [
     '0901234567',
     '0901 234 567',
@@ -352,23 +326,9 @@ test('canonicalPhoneNumber normalizes VN and international formats and blocks du
   assert.equal(canonicalPhoneNumber('+1 (415) 555-0199'), '+14155550199');
   assert.deepEqual(phoneDuplicateCandidates('+1 (415) 555-0199'), ['14155550199']);
 
-  // Duplicate phone during register -> 409
-  t.mock.method(User, 'findOne', async ({ where }) => {
-    if (where.email) return null;
-    if (where.phone) return { id: 99, phone: '0901234567' };
-    return null;
-  });
-  const dupReg = await request('/auth/register', {
-    body: {
-      fullName: 'Người Dùng Mới',
-      email: 'fresh@gmail.com',
-      phone: '+84 901 234 567',
-      password: 'Password123',
-      confirmPassword: 'Password123',
-    },
-  });
-  assert.equal(dupReg.status, 409);
-  assert.match(dupReg.data.message, /Số điện thoại/i);
+  t.mock.method(User, 'findOne', async ({ where }) => (
+    where.phone ? { id: 99, phone: '0901234567' } : null
+  ));
 
   // Profile update: rejects clearing customer phone (422) and rejects duplicate phone (409)
   const sessionHash = hashToken('profile-refresh-token');

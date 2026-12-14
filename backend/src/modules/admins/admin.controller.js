@@ -1,7 +1,7 @@
 import bcrypt from 'bcryptjs';
 import { Op } from 'sequelize';
 import { sequelize } from '../../config.js';
-import { Cart, RefreshToken, User, Setting } from '../../models.js';
+import { Cart, PasswordResetToken, RefreshToken, User, Setting } from '../../models.js';
 import { AppError, success } from '../../common/http.js';
 import { audit, buildFieldChanges } from '../../common/audit.js';
 import { clearRefreshCookie } from '../../common/tokens.js';
@@ -123,6 +123,7 @@ export const postAdmins = async (req, res) => {
         throw new AppError('Tài khoản này đã là quản trị viên.', 409);
       }
       if (target.status !== 'active') throw new AppError('Không thể nâng cấp tài khoản đang bị khóa.', 409);
+      if (target.registrationPending) throw new AppError('Tài khoản chưa xác minh email.', 409);
       if (target.googleSubject && !promotionHash) throw new AppError('Tài khoản Google cần đặt mật khẩu mới trước khi nâng cấp.', 422);
       if (promotionHash) target.passwordHash = promotionHash;
       target.role = 'admin';
@@ -130,6 +131,9 @@ export const postAdmins = async (req, res) => {
       // Admin accounts cannot sign in with Google; clear any linked Google subject and revoke sessions.
       target.googleSubject = null;
       await target.save({ transaction });
+      await PasswordResetToken.update({ usedAt: new Date() }, {
+        where: { userId: target.id, usedAt: null }, transaction,
+      });
       await RefreshToken.update(
         { revokedAt: new Date() },
         { where: { userId: target.id, revokedAt: null }, transaction },
@@ -296,6 +300,11 @@ export const putAdminsById = async (req, res) => {
     if (nextHash) target.passwordHash = nextHash;
 
     await target.save({ transaction });
+    if (nextHash || target.status === 'blocked') {
+      await PasswordResetToken.update({ usedAt: new Date() }, {
+        where: { userId: target.id, usedAt: null }, transaction,
+      });
+    }
     if (nextHash || permissionsChanged || target.status === 'blocked') {
       await RefreshToken.update(
         { revokedAt: new Date() },

@@ -5,7 +5,7 @@ import { verifyGoogleIdToken } from './google.service.js';
 import bcrypt from 'bcryptjs';
 import jwt from 'jsonwebtoken';
 import { env, sequelize } from '../../config.js';
-import { Cart, RefreshToken, User } from '../../models.js';
+import { Cart, PasswordResetToken, RefreshToken, User } from '../../models.js';
 import { audit } from '../../common/audit.js';
 import { AppError, success } from '../../common/http.js';
 import { clearRefreshCookie, hashToken, setRefreshCookie } from '../../common/tokens.js';
@@ -19,6 +19,7 @@ import {
 import { createSession, rotateSession } from './session.service.js';
 import { assertUniquePhone } from './phone.service.js';
 import { getSystemControls } from '../../services/systemControls.js';
+import { sendAccountPasswordLink } from './passwordReset.controller.js';
 
 // Precomputed cost-12 bcrypt hash used when email does not exist to prevent timing enumeration.
 const DUMMY_PASSWORD_HASH = '$2b$12$8Pzn0PGcfYVgScqHrLOyg.AR6Gn6a6LWj9W6BLCR43E/suULHmV9.';
@@ -34,43 +35,12 @@ export const register = async (req, res) => {
   if (controls.registrationLocked) {
     throw new AppError('Hệ thống tạm thời khóa đăng ký tài khoản mới. Vui lòng thử lại sau.', 503);
   }
-  const fullName = String(req.body.fullName || '').trim();
-  const email = normalizeEmailAddress(req.body.email);
-  const phone = normalizePhoneNumber(req.body.phone);
-  const { password, confirmPassword } = req.body;
-
-  if (!isWithinBcryptLimit(password) || password.length < 8) {
-    throw new AppError('Mật khẩu phải từ 8 ký tự và không vượt quá 72 byte.', 422);
+  if (!env.resendApiKey || !env.passwordResetEmailFrom) {
+    throw new AppError('Tạm thời chưa thể gửi email xác minh. Vui lòng thử lại sau.', 503);
   }
-  if (confirmPassword !== undefined && confirmPassword !== password) {
-    throw new AppError('Mật khẩu nhập lại không khớp.', 422);
-  }
-  if (!isValidPhoneNumber(phone)) {
-    throw new AppError('Số điện thoại không hợp lệ (cần 8–15 chữ số).', 422);
-  }
-
-  const exists = await User.findOne({ where: { email } });
-  if (exists) throw new AppError('Email này đã được sử dụng.', 409);
-  await assertUniquePhone(phone);
-
-  const passwordHash = await bcrypt.hash(password, 12);
-  let session;
-  try {
-    session = await sequelize.transaction(async (transaction) => {
-      await assertUniquePhone(phone, { transaction, lock: transaction.LOCK.UPDATE });
-      const user = await User.create({ fullName, email, phone, passwordHash, role: 'customer' }, { transaction });
-      await Cart.create({ userId: user.id }, { transaction });
-      return createSession(user, transaction);
-    });
-  } catch (error) {
-    if (error.name === 'SequelizeUniqueConstraintError') {
-      throw new AppError('Email này đã được sử dụng.', 409);
-    }
-    throw error;
-  }
-
-  await audit({ ip: req.ip, user: session.user }, 'AUTH_REGISTER', 'User', session.user.id);
-  return sendSession(res, session, 'Đăng ký tài khoản thành công.', 201);
+  res.set('Cache-Control', 'no-store');
+  success(res, null, 'Nếu email có thể dùng để đăng ký, bạn sẽ nhận được liên kết xác minh.', 202);
+  sendAccountPasswordLink(normalizeEmailAddress(req.body.email), { registration: true });
 };
 
 export const login = async (req, res) => {
@@ -99,7 +69,7 @@ export const login = async (req, res) => {
 
   const session = await sequelize.transaction(async (transaction) => {
     const user = await User.findByPk(candidate.id, { transaction, lock: transaction.LOCK.UPDATE });
-    if (!user || user.passwordHash !== candidate.passwordHash) {
+    if (!user || user.registrationPending || user.passwordHash !== candidate.passwordHash) {
       throw new AppError('Email hoặc mật khẩu không chính xác.', 401);
     }
     if (user.status !== 'active') {
@@ -108,7 +78,11 @@ export const login = async (req, res) => {
     if (user.role === 'admin') { const outcome = await consumeAdminOtp(user.id, req.body.otpCode, transaction); if (outcome !== 'ok') return { otpError: outcome }; }
     return createSession(user, transaction);
   });
-  if (session.otpError) { if (session.otpError !== 'required') await audit({ ip:req.ip,user:candidate }, 'AUTH_ADMIN_2FA_FAILED','User',candidate.id); throw otpError(session.otpError); }
+  if (session.otpError) {
+    if (session.otpError === 'required') req.awaitingAdminOtp = true;
+    else await audit({ ip: req.ip, user: candidate }, 'AUTH_ADMIN_2FA_FAILED', 'User', candidate.id);
+    throw otpError(session.otpError);
+  }
 
   await audit({ ip: req.ip, user: session.user }, 'AUTH_LOGIN', 'User', session.user.id);
   return sendSession(res, session, 'Đăng nhập thành công.');
@@ -134,7 +108,7 @@ export const refreshSession = async (req, res) => {
   const result = await sequelize.transaction(async (transaction) => {
     // Lock the user before the session, consistently with password changes.
     const user = await User.findByPk(payload.sub, { transaction, lock: transaction.LOCK.UPDATE });
-    if (!user || user.status !== 'active') {
+    if (!user || user.status !== 'active' || user.registrationPending) {
       return { error: new AppError('Tài khoản không khả dụng.', 401) };
     }
 
@@ -145,6 +119,17 @@ export const refreshSession = async (req, res) => {
     });
 
     if (!record) {
+      if (payload.sid) {
+        const current = await RefreshToken.findOne({
+          where: { id: payload.sid, userId: user.id, revokedAt: null },
+          transaction,
+          lock: transaction.LOCK.UPDATE,
+        });
+        if (current?.previousTokenHash === hashToken(token) && current.rotatedAt
+            && Date.now() - current.rotatedAt.getTime() < 12_000) {
+          return { conflict: true };
+        }
+      }
       // If a valid signed refresh token with sid no longer matches tokenHash, revoke its session family (reuse protection).
       if (payload.sid) {
         await RefreshToken.update(
@@ -164,6 +149,7 @@ export const refreshSession = async (req, res) => {
     return { session: await rotateSession(user, record, transaction) };
   });
 
+  if (result.conflict) throw new AppError('Phiên đang được làm mới. Vui lòng thử lại.', 409);
   if (result.error) {
     clearRefreshCookie(res);
     if (result.reused) {
@@ -296,7 +282,9 @@ export const changePassword = async (req, res) => {
     }
     user.passwordHash = nextHash;
     await user.save({ transaction });
-    await RefreshToken.update({ revokedAt: new Date() }, { where: { userId: user.id, revokedAt: null }, transaction });
+    const changedAt = new Date();
+    await PasswordResetToken.update({ usedAt: changedAt }, { where: { userId: user.id, usedAt: null }, transaction });
+    await RefreshToken.update({ revokedAt: changedAt }, { where: { userId: user.id, revokedAt: null }, transaction });
   });
 
   clearRefreshCookie(res);
@@ -320,6 +308,9 @@ const loginGoogleInternal = async (req, res) => {
   res.set('Cache-Control', 'no-store');
   const linked = await User.findOne({ where: { googleSubject: profile.sub } });
   const candidate = linked || await User.findOne({ where: { email: profile.email } });
+  if (candidate?.registrationPending) {
+    throw new AppError('Vui lòng mở email xác minh để hoàn tất đăng ký trước khi liên kết Google.', 409);
+  }
   if (candidate && candidate.status !== 'active') {
     req.googleFailureAudited=true;
     await audit({ ip: req.ip, user: candidate }, 'AUTH_GOOGLE_BLOCKED', 'User', candidate.id, { reason: 'status_blocked' });

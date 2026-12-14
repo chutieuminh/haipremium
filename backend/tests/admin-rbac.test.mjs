@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import bcrypt from 'bcryptjs';
 import app from '../src/app.js';
 import { sequelize } from '../src/config.js';
-import { AuditLog, Cart, RefreshToken, Setting, User } from '../src/models.js';
+import { AuditLog, Cart, PasswordResetToken, RefreshToken, Setting, User } from '../src/models.js';
 import { signAccessToken } from '../src/common/tokens.js';
 import { buildFieldChanges } from '../src/common/audit.js';
 import { invalidateSystemControlsCache } from '../src/services/systemControls.js';
@@ -146,6 +146,7 @@ test('Super Admin can promote customer, update sub-admin permissions, revoke adm
   t.mock.method(Cart, 'create', async () => ({}));
   t.mock.method(Setting, 'destroy', async () => 0);
   t.mock.method(RefreshToken, 'update', async () => { revokedCount++; return [1]; });
+  t.mock.method(PasswordResetToken, 'update', async () => [1]);
   t.mock.method(AuditLog, 'create', async (entry) => { audits.push(entry.action); return {}; });
 
   // Promoting with empty permissions -> 422
@@ -193,10 +194,10 @@ test('Super Admin can promote customer, update sub-admin permissions, revoke adm
   const updated = await request('/admin/admins/50', {
     method: 'PUT',
     actor: superAdmin,
-    body: { isSuperAdmin: false, adminPermissions: ['orders', 'services'], superAdminPassword: superPass },
+    body: { isSuperAdmin: false, adminPermissions: ['orders'], superAdminPassword: superPass },
   });
   assert.equal(updated.status, 200, JSON.stringify(updated.data));
-  assert.deepEqual(updated.data.data.adminPermissions, ['orders', 'services']);
+  assert.deepEqual(updated.data.data.adminPermissions, ['orders']);
   assert.equal(audits.at(-1), 'ADMIN_UPDATED');
 
   // Revoking without Step-Up password -> 422; wrong password -> 401; valid password -> 200

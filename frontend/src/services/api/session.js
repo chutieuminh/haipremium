@@ -5,6 +5,19 @@ let accessToken = null;
 let refreshPromise = null;
 let sessionVersion = 0;
 let sessionData = null;
+let pendingLogout = false;
+const logoutKey = "hp-pending-logout";
+export function hasPendingLogout() {
+  try { return pendingLogout || localStorage.getItem(logoutKey) === "1"; }
+  catch { return pendingLogout; }
+}
+export function setPendingLogout(value) {
+  try {
+    if (value) localStorage.setItem(logoutKey, "1");
+    else localStorage.removeItem(logoutKey);
+    pendingLogout = false;
+  } catch { pendingLogout = value; }
+}
 const listeners = new Set();
 const channel =
   typeof window !== "undefined" &&
@@ -46,6 +59,8 @@ if (channel)
     }
     if (!Object.hasOwn(data, "payload")) return;
     const payload = data.payload;
+    if (data.reset && payload?.accessToken) pendingLogout = false;
+    if (payload && hasPendingLogout()) return;
     const changed =
       data.reset ||
       (sessionData?.user?.id != null &&
@@ -75,6 +90,9 @@ export const refreshAccessToken = async () => {
     const waitStart = Date.now();
     const pending = Promise.resolve(
       withAuthLock(async () => {
+        if (hasPendingLogout()) {
+          throw Object.assign(new Error("Bạn đã đăng xuất."), { status: 401 });
+        }
         if (Date.now() - waitStart > 10 && channel) {
           await new Promise((resolve) => setTimeout(resolve, 25));
         }
@@ -83,14 +101,25 @@ export const refreshAccessToken = async () => {
         // A different tab may have refreshed while this tab was waiting for the lock.
         if (accessToken && accessToken !== originalToken && sessionData)
           return sessionData;
-        const response = await fetch(`${API_URL}/auth/refresh`, {
-          method: "POST",
-          signal: AbortSignal.timeout(15000),
-          credentials: "include",
-          headers: { Accept: "application/json" },
-        });
+        const signal = AbortSignal.timeout(15000);
+        let response;
+        for (const delay of [0, 200, 500, 1000]) {
+          if (delay) await new Promise((resolve) => setTimeout(resolve, delay));
+          if (version !== sessionVersion || hasPendingLogout())
+            throw new Error("Phiên đăng nhập đã thay đổi.");
+          response = await fetch(`${API_URL}/auth/refresh`, {
+            method: "POST",
+            signal,
+            credentials: "include",
+            headers: { Accept: "application/json" },
+          });
+          if (response.status !== 409) break;
+          await response.body?.cancel();
+        }
+        if (response.status === 409)
+          throw Object.assign(new Error("Phiên đang được làm mới. Vui lòng thử lại."), { status: 409 });
         const payload = await parseResponse(response);
-        if (version !== sessionVersion)
+        if (version !== sessionVersion || hasPendingLogout())
           throw new Error("Phiên đăng nhập đã thay đổi.");
         publishSession(payload.data);
         return payload.data;

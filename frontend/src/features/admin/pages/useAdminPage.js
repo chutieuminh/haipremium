@@ -353,7 +353,7 @@ export function useAdminPage() {
     navigate("/", { replace: true });
     const { remoteError } = await logout();
     if (remoteError) {
-      notify("Đã đăng xuất trên thiết bị này.", "info");
+      notify("Đã đăng xuất trên trình duyệt này. Hệ thống sẽ thử kết thúc phiên trên máy chủ khi bạn mở lại trang.", "info");
     }
   };
 

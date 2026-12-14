@@ -24,10 +24,13 @@ export async function ensurePasswordResetTable() {
 
 const escapeHtml = (value) => String(value).replace(/[&<>"']/g, (char) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[char]);
 
-export async function sendPasswordResetEmail({ email, fullName, token, frontendUrl, apiKey, from }) {
-  const url = new URL('/reset-password', frontendUrl);
-  url.searchParams.set('token', token);
-  const safeName = escapeHtml(fullName || 'bạn');
+export async function sendPasswordResetEmail({ email, fullName, token, frontendUrl, apiKey, from, registration }) {
+  const url = new URL('/reset-password', frontendUrl.split(',')[0].trim());
+  if (registration) url.searchParams.set('mode', 'register');
+  url.hash = new URLSearchParams({ token }).toString();
+  const action = registration ? 'Hoàn tất đăng ký' : 'Đặt lại mật khẩu';
+  const name = registration ? 'bạn' : fullName || 'bạn';
+  const safeName = escapeHtml(name);
   const safeUrl = escapeHtml(url.toString());
   const response = await fetch('https://api.resend.com/emails', {
     method: 'POST',
@@ -36,9 +39,9 @@ export async function sendPasswordResetEmail({ email, fullName, token, frontendU
     body: JSON.stringify({
       from,
       to: [email],
-      subject: 'Đặt lại mật khẩu Hải Premium',
-      text: `Xin chào ${fullName || 'bạn'},\n\nDùng liên kết sau để đặt lại mật khẩu (có hiệu lực trong 60 phút): ${url}\n\nNếu bạn không yêu cầu, hãy bỏ qua email này.`,
-      html: `<p>Xin chào ${safeName},</p><p>Nhấn nút bên dưới để đặt lại mật khẩu. Liên kết có hiệu lực trong 60 phút.</p><p><a href="${safeUrl}" style="display:inline-block;padding:12px 20px;background:#0785c5;color:#fff;border-radius:8px;text-decoration:none">Đặt lại mật khẩu</a></p><p>Nếu bạn không yêu cầu, hãy bỏ qua email này.</p>`,
+      subject: `${action} Hải Premium`,
+      text: `Xin chào ${name},\n\n${action} bằng liên kết sau (có hiệu lực trong 60 phút): ${url}\n\nNếu bạn không yêu cầu, hãy bỏ qua email này.`,
+      html: `<p>Xin chào ${safeName},</p><p>Liên kết có hiệu lực trong 60 phút.</p><p><a href="${safeUrl}" style="display:inline-block;padding:12px 20px;background:#0785c5;color:#fff;border-radius:8px;text-decoration:none">${action}</a></p><p>Nếu bạn không yêu cầu, hãy bỏ qua email này.</p>`,
     }),
   });
   if (!response.ok) {

@@ -198,6 +198,7 @@
 }
 
 .auth-modal__main {
+  --auth-control-radius: 11px;
   padding: 22px 24px 24px;
   display: grid;
   grid-template-columns: minmax(0, 1fr);
@@ -260,6 +261,7 @@
 
 .auth-face--modal .input-with-icon {
   height: 44px;
+  border-radius: var(--auth-control-radius);
 }
 
 .auth-face--modal .input-with-icon input {
@@ -292,6 +294,27 @@
   margin-top: 2px;
 }
 
+.auth-modal__methods:has(> .auth-google:not(.auth-google--step)) {
+  background: rgba(255, 255, 255, 0.96);
+  border-radius: 18px;
+  box-shadow: var(--hp-shadow-card), inset 0 0 0 1px var(--hp-border);
+}
+
+.auth-modal__methods:has(> .auth-google:not(.auth-google--step)) .auth-face--modal {
+  border-color: transparent;
+  background: transparent;
+  box-shadow: none;
+  padding-block-start: 14px;
+}
+
+.auth-modal__methods:has(> .auth-google:not(.auth-google--step)) .auth-face--front .auth-card__heading {
+  display: none;
+}
+
+.auth-face--front .auth-forgot-link {
+  margin-top: 0;
+}
+
 /* ---------- Seamless Google Login Block & Step Card inside Compact Modal ---------- */
 .auth-modal__main .auth-google {
   margin: 2px 0 0;
@@ -304,6 +327,11 @@
   grid-template-columns: minmax(0, 1fr);
   gap: 10px;
   min-width: 0;
+}
+
+.auth-modal__methods > .auth-google:not(.auth-google--step) {
+  margin: 0;
+  padding: 22px 25px 0;
 }
 
 .auth-modal__main .auth-google__divider {
@@ -327,14 +355,91 @@
 }
 
 .auth-modal__main .auth-google__button {
+  --auth-google-border: var(--hp-border);
+  position: relative;
   display: flex;
   justify-content: center;
   align-items: center;
   width: 100%;
   min-width: 0;
-  min-height: 44px;
-  overflow: hidden;
-  filter: drop-shadow(0 2px 6px rgba(15, 23, 42, 0.06));
+  min-height: 40px;
+  border-radius: var(--auth-control-radius);
+  transition:
+    box-shadow 0.2s ease,
+    transform 0.2s ease;
+}
+
+/* Trim the Google frame's edge so the site's border is the only visible one. */
+.auth-modal__main .auth-google__button > * {
+  clip-path: inset(1px round calc(var(--auth-control-radius) - 1px));
+}
+
+.auth-modal__main .auth-google__button:has(> *)::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border: 1px solid var(--auth-google-border);
+  border-radius: inherit;
+  background: linear-gradient(110deg, transparent, rgba(2, 132, 199, 0.14), transparent)
+    -60% center / 36% 100% no-repeat;
+  pointer-events: none;
+  transition: border-color 0.2s ease;
+}
+
+.auth-modal__main .auth-google__button:focus-within {
+  --auth-google-border: var(--hp-brand);
+  box-shadow: 0 0 0 3px rgba(2, 132, 199, 0.12);
+}
+
+@media (hover: hover) {
+  .auth-modal__main .auth-google__button:has(> *):hover:not(.is-disabled) {
+    --auth-google-border: var(--hp-brand);
+    box-shadow: 0 0 0 3px rgba(2, 132, 199, 0.12);
+  }
+}
+
+@media (hover: hover) and (prefers-reduced-motion: no-preference) {
+  .auth-modal__main .auth-google__button:has(> *):hover:not(.is-disabled) {
+    transform: translateY(-1px);
+  }
+
+  .auth-modal__main .auth-google__button:has(> *):hover:not(.is-disabled)::after {
+    background-position: 160% center;
+    transition: border-color 0.2s ease, background-position 0.6s cubic-bezier(0.22, 1, 0.36, 1);
+  }
+}
+
+.auth-modal__main .auth-google__button:active:not(.is-disabled) {
+  --auth-google-border: var(--hp-brand-hover);
+  box-shadow: 0 0 0 2px rgba(2, 132, 199, 0.12);
+  transform: none;
+}
+
+.auth-modal__main .auth-google__button.is-disabled {
+  opacity: 0.6;
+  pointer-events: none;
+}
+
+@media (min-width: 641px) {
+  .auth-modal-dialog {
+    max-height: calc(100vh - 36px);
+    max-height: calc(100dvh - 36px);
+    grid-template-rows: minmax(0, 1fr);
+  }
+
+  .auth-modal__main {
+    min-height: 0;
+    overflow-y: auto;
+    overscroll-behavior: contain;
+  }
+
+  .auth-modal__top {
+    position: sticky;
+    top: 0;
+    z-index: 12;
+    padding-block: 4px;
+    background: var(--hp-bg);
+  }
 }
 
 .auth-modal__main .auth-google__retry {
@@ -454,6 +559,9 @@
   .auth-face--modal {
     padding: 20px 18px;
   }
+  .auth-modal__methods > .auth-google:not(.auth-google--step) {
+    padding: 20px 19px 0;
+  }
   .auth-modal__main .auth-google--step {
     padding: 18px 16px 20px;
   }
@@ -556,6 +664,9 @@
     padding: 18px 16px;
     border-radius: 16px;
   }
+  .auth-modal__methods > .auth-google:not(.auth-google--step) {
+    padding: 18px 17px 0;
+  }
 
   .auth-face--modal .auth-card__heading {
     margin: 0 0 12px;
@@ -577,7 +688,7 @@
   .auth-face--modal .input-with-icon,
   .auth-modal__main .auth-google--step .input-with-icon {
     height: 46px;
-    border-radius: 11px;
+    border-radius: var(--auth-control-radius);
   }
 
   .auth-face--modal .input-with-icon input,
@@ -628,5 +739,8 @@
   .auth-face--modal,
   .auth-modal__main .auth-google--step {
     padding: 16px 14px;
+  }
+  .auth-modal__methods > .auth-google:not(.auth-google--step) {
+    padding: 16px 15px 0;
   }
 }

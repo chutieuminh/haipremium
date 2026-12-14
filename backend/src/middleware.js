@@ -27,7 +27,7 @@ export const authenticate = async (req, res, next) => {
     const session = await RefreshToken.findOne({ where: { id: payload.sid, userId: payload.sub, revokedAt: null } });
     if (!session || session.tokenHash !== payload.ver || session.expiresAt < new Date()) throw new AppError('Phiên đăng nhập đã hết hạn.', 401);
     const user = await User.findByPk(payload.sub);
-    if (!user || user.status !== 'active') throw new AppError('Tài khoản không tồn tại hoặc đã bị khóa.', 401);
+    if (!user || user.status !== 'active' || user.registrationPending) throw new AppError('Tài khoản không khả dụng.', 401);
     res.set('Cache-Control', 'no-store');
     req.user = user;
     req.authSessionId = payload.sid;

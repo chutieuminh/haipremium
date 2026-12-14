@@ -5,9 +5,14 @@ import { sequelize } from '../config.js';
 export async function ensureCatalogColumns(query = sequelize.getQueryInterface()) {
   const columns = {
     users: {
+      registrationPending: { type: DataTypes.BOOLEAN, allowNull: false, defaultValue: false },
       googleSubject: { type: DataTypes.STRING(255).BINARY, allowNull: true },
       adminPermissions: { type: DataTypes.JSON, allowNull: true },
       internalNote: { type: DataTypes.TEXT, allowNull: true },
+    },
+    refresh_tokens: {
+      previousTokenHash: { type: DataTypes.STRING(64), allowNull: true },
+      rotatedAt: { type: DataTypes.DATE, allowNull: true },
     },
     order_items: {
       unitCostSnapshot:{type:DataTypes.DECIMAL(12,2),allowNull:true},

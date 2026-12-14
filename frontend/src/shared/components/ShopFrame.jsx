@@ -101,7 +101,7 @@ export default function ShopFrame({ children }) {
     navigate('/', { replace: true });
     const { remoteError } = await logout();
     if (remoteError) {
-      notify('Đã đăng xuất trên thiết bị này (máy chủ tạm thời không phản hồi).', 'info');
+      notify('Đã đăng xuất trên trình duyệt này. Hệ thống sẽ thử kết thúc phiên trên máy chủ khi bạn mở lại trang.', 'info');
       return;
     }
     notify('Đã đăng xuất.', 'info');

@@ -212,15 +212,16 @@ export default function GoogleLogin({ login, onSuccess, disabled, registrationLo
     const renderBtn = (gis) => {
       if (!active || !container) return;
       const containerWidth = Math.floor(container.clientWidth || 300);
-      const buttonWidth = Math.min(400, Math.max(220, containerWidth));
-      if (Math.abs(buttonWidth - lastWidth) < 8) return;
+      const buttonWidth = Math.min(400, containerWidth);
+      if (buttonWidth === lastWidth) return;
       lastWidth = buttonWidth;
       container.replaceChildren();
       gis.renderButton(container, {
         theme: 'outline',
         size: 'large',
-        text: 'continue_with',
-        shape: 'pill',
+        text: 'signin_with',
+        shape: 'rectangular',
+        logo_alignment: 'center',
         width: buttonWidth,
         locale: 'vi',
       });

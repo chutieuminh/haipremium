@@ -2,7 +2,7 @@ import bcrypt from 'bcryptjs';
 
 import { Op } from 'sequelize';
 import { sequelize } from "../../config.js";
-import { Cart, CouponUsage, Order, OrderDelivery, RefreshToken, User } from "../../models.js";
+import { Cart, CouponUsage, Order, OrderDelivery, PasswordResetToken, RefreshToken, User } from "../../models.js";
 
 import { hasAdminPermission } from '../../common/permissions.js';
 import { AppError, success } from '../../common/http.js';
@@ -112,7 +112,9 @@ export const putUsersById = async (req, res) => {
       if (hash) locked.passwordHash = hash;
       await locked.save({ transaction });
       if (hash || emailChanged || locked.status === 'blocked') {
-        await RefreshToken.update({ revokedAt: new Date() }, { where: { userId: locked.id, revokedAt: null }, transaction });
+        const now = new Date();
+        await PasswordResetToken.update({ usedAt: now }, { where: { userId: locked.id, usedAt: null }, transaction });
+        await RefreshToken.update({ revokedAt: now }, { where: { userId: locked.id, revokedAt: null }, transaction });
       }
       const diff = buildFieldChanges(before, locked, ['fullName', 'email', 'phone', 'status', 'internalNote']);
       if (hash) diff.passwordChanged = { from: false, to: true };
@@ -137,7 +139,11 @@ export const putUsersByIdStatus = async (req, res) => {
     const prev = locked.status;
     locked.status = req.body.status;
     await locked.save({ transaction });
-    if (locked.status === 'blocked') await RefreshToken.update({ revokedAt: new Date() }, { where: { userId: locked.id, revokedAt: null }, transaction });
+    if (locked.status === 'blocked') {
+      const now = new Date();
+      await PasswordResetToken.update({ usedAt: now }, { where: { userId: locked.id, usedAt: null }, transaction });
+      await RefreshToken.update({ revokedAt: now }, { where: { userId: locked.id, revokedAt: null }, transaction });
+    }
     return { user: locked, prevStatus: prev };
   });
   await audit(req, 'USER_STATUS_CHANGED', 'User', user.id, {

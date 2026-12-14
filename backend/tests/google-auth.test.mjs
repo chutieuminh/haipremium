@@ -26,7 +26,7 @@ test('Google fails closed if configuration or key provider unavailable', async (
 });
 
 import { env, sequelize } from '../src/config.js';
-import { User, Cart, RefreshToken, AuditLog, Setting } from '../src/models.js';
+import { User, Cart, PasswordResetToken, RefreshToken, AuditLog, Setting } from '../src/models.js';
 import { invalidateSystemControlsCache } from '../src/services/systemControls.js';
 test.beforeEach(t => { invalidateSystemControlsCache(); t.mock.method(Setting, 'findAll', async () => []); });
 import { changePassword, loginGoogle } from '../src/modules/auth/controller.js';
@@ -150,6 +150,7 @@ test('Google-linked customer can set/change password via Google verification and
   t.mock.method(User, 'findByPk', async () => user);
   t.mock.method(User, 'findOne', async () => user);
   t.mock.method(RefreshToken, 'update', async () => { revoked++; return [1]; });
+  t.mock.method(PasswordResetToken, 'update', async () => [1]);
   t.mock.method(AuditLog, 'create', async () => ({}));
 
   const makeRes = () => ({ clearCookie() {}, status(code) { this.code = code; return this; }, json(body) { return body; } });

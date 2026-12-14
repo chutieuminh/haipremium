@@ -6,6 +6,8 @@ import { decodeDurationMs, getTokenExpiryDate, hashToken, signAccessToken, signR
 export const rotateSession = async (user, record, transaction) => {
   const refreshToken = signRefreshToken(user, record.id);
   const expiresAt = getTokenExpiryDate(refreshToken, env.jwtRefreshExpiresIn);
+  record.previousTokenHash = record.tokenHash;
+  record.rotatedAt = new Date();
   record.tokenHash = hashToken(refreshToken);
   record.expiresAt = expiresAt;
   await record.save({ transaction });

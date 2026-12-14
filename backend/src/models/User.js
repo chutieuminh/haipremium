@@ -10,6 +10,7 @@ export const User = sequelize.define('User', {
   adminPermissions: { type: DataTypes.JSON, allowNull: true },
   phone: { type: DataTypes.STRING(30) },
   passwordHash: { type: DataTypes.STRING(255), allowNull: false },
+  registrationPending: { type: DataTypes.BOOLEAN, allowNull: false, defaultValue: false },
   internalNote: { type: DataTypes.TEXT, allowNull: true },
   avatar: { type: DataTypes.STRING(255) },
   role: { type: DataTypes.ENUM('customer', 'admin'), allowNull: false, defaultValue: 'customer' },

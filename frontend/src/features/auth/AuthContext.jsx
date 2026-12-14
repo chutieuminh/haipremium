@@ -9,10 +9,11 @@ import {
   withAuthLock,
   getAccessToken,
 } from "../../services/api/client";
+import { hasPendingLogout, setPendingLogout } from '../../services/api/session';
 
 const AuthContext = createContext(null);
 
-const CLOSED_MODAL = { open: false, tab: 'login', redirectTo: null, redirectAdminToDashboard: false };
+const CLOSED_MODAL = { open: false, tab: 'login', forgot: false, redirectTo: null, redirectAdminToDashboard: false };
 
 export function AuthProvider({ children }) {
   const [user, setUser] = useState(null);
@@ -23,6 +24,7 @@ export function AuthProvider({ children }) {
     setAuthModal({
       open: true,
       tab: options.tab === 'register' ? 'register' : 'login',
+      forgot: options.tab !== 'register' && Boolean(options.forgot),
       redirectTo: options.redirectTo || null,
       redirectAdminToDashboard: Boolean(options.redirectAdminToDashboard),
     });
@@ -34,6 +36,18 @@ export function AuthProvider({ children }) {
 
   useEffect(() => {
     let mounted = true;
+    if (hasPendingLogout()) {
+      void withAuthLock(async () => {
+        if (!hasPendingLogout()) return;
+        try {
+          await api.post('/auth/logout');
+          setPendingLogout(false);
+        } catch {
+          // Keep the local sign-out until the server can be reached.
+        }
+      }).catch(() => {}).finally(() => { if (mounted) setLoading(false); });
+      return () => { mounted = false; };
+    }
     refreshAccessToken()
       .then((payload) => {
         if (!mounted) return;
@@ -50,21 +64,21 @@ export function AuthProvider({ children }) {
 
   const login = useCallback(async (credentials) => withAuthLock(async () => {
     const payload = await api.post('/auth/login', credentials);
+    setPendingLogout(false);
     publishSession(payload.data, true);
     return payload.data.user;
   }), []);
 
   const loginGoogle = useCallback(async (form) => withAuthLock(async () => {
     const payload = await api.post('/auth/google', form);
-    if (payload.data.accessToken) publishSession(payload.data, true);
+    if (payload.data.accessToken) {
+      setPendingLogout(false);
+      publishSession(payload.data, true);
+    }
     return payload.data;
   }), []);
 
-  const register = useCallback(async (form) => withAuthLock(async () => {
-    const payload = await api.post('/auth/register', form);
-    publishSession(payload.data, true);
-    return payload.data.user;
-  }), []);
+  const register = useCallback((form) => api.post('/auth/register', form), []);
 
   const requestPasswordReset = useCallback(async (email) => {
     const payload = await api.post('/auth/password-reset/request', { email });
@@ -79,8 +93,10 @@ export function AuthProvider({ children }) {
   const logout = useCallback(async ({ remote = true } = {}) => withAuthLock(async () => {
     let remoteError = null;
     if (remote) {
+      setPendingLogout(true);
       try {
         await api.post('/auth/logout', undefined, { auth: true, retry: false });
+        setPendingLogout(false);
       } catch (error) {
         remoteError = error;
       }

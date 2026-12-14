@@ -20,6 +20,7 @@ const createAuthLimiter = ({ windowMs, prodLimit, devLimit, skipSuccessfulReques
     windowMs,
     limit: env.nodeEnv === 'production' ? prodLimit : devLimit,
     skipSuccessfulRequests,
+    requestWasSuccessful: (req, res) => res.statusCode < 400 || req.awaitingAdminOtp === true,
     standardHeaders: true,
     legacyHeaders: false,
     message: {
@@ -79,30 +80,12 @@ const sessionLimiter = createAuthLimiter({
 });
 
 router.post('/register', registerLimiter, [
-  body('fullName')
-    .isString().withMessage('Họ tên không hợp lệ.')
-    .trim()
-    .isLength({ min: 2, max: 120 }).withMessage('Họ tên phải có từ 2 đến 120 ký tự.'),
   body('email')
     .isString().withMessage('Email không hợp lệ.')
     .trim()
     .isLength({ max: 190 }).withMessage('Email không được vượt quá 190 ký tự.')
     .isEmail().withMessage('Email không hợp lệ.')
     .customSanitizer(normalizeEmailAddress),
-  body('phone')
-    .isString().withMessage('Vui lòng nhập số điện thoại.')
-    .trim()
-    .notEmpty().withMessage('Vui lòng nhập số điện thoại.')
-    .custom((value) => isValidPhoneNumber(value)).withMessage('Số điện thoại không hợp lệ (cần 8–15 chữ số).')
-    .customSanitizer(normalizePhoneNumber),
-  body('password')
-    .isString().withMessage('Vui lòng nhập mật khẩu.')
-    .isLength({ min: 8 }).withMessage('Mật khẩu phải có ít nhất 8 ký tự.')
-    .custom((value) => isWithinBcryptLimit(value)).withMessage('Mật khẩu vượt quá giới hạn 72 byte.'),
-  body('confirmPassword')
-    .optional()
-    .isString().withMessage('Mật khẩu nhập lại không hợp lệ.')
-    .custom((value, { req }) => value === req.body.password).withMessage('Mật khẩu nhập lại không khớp.'),
 ], validate, asyncHandler(register));
 
 router.post('/login', loginLimiter, [
@@ -117,7 +100,7 @@ router.post('/login', loginLimiter, [
     .notEmpty().withMessage('Vui lòng nhập mật khẩu.'),
 ], validate, asyncHandler(login));
 
-router.post('/google', googleAuthLimiter, loginLimiter, asyncHandler(loginGoogle));
+router.post('/google', googleAuthLimiter, asyncHandler(loginGoogle));
 
 router.post('/password-reset/request', passwordResetRequestLimiter, [
   body('email').isString().withMessage('Email không hợp lệ.').trim().isLength({ max: 190 }).isEmail().withMessage('Email không hợp lệ.').customSanitizer(normalizeEmailAddress),
