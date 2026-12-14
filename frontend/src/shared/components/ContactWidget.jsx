@@ -2,7 +2,7 @@ import { useEffect, useRef, useState } from 'react';
 import { useLocation } from 'react-router-dom';
 import { ArrowUpRight, Headset, X } from 'lucide-react';
 import { useCatalog } from "../../features/catalog/CatalogContext";
-import { ZALO_GROUP_URL, getSupportLinks } from '../constants/contact';
+import { getSupportLinks } from '../constants/contact';
 import { createMicroTiltHandlers } from '../utils/tactile3d';
 
 const cardTilt = createMicroTiltHandlers(4.5);

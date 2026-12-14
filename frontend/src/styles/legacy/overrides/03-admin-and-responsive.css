@@ -1,20 +1,4 @@
 /* Admin stat icon cleanup */
-.admin-stat-grid article > span,
-.admin-stat-grid article > i {
-  width: 36px;
-  height: 36px;
-  border-radius: 0;
-  background: transparent;
-  border: 0;
-  box-shadow: none;
-  color: var(--primary);
-}
-.admin-stat-grid article > span svg,
-.admin-stat-grid article > i svg {
-  width: 30px;
-  height: 30px;
-  stroke-width: 2.05;
-}
 
 /* Product card title emphasis */
 .product-card__body {
@@ -69,9 +53,6 @@
 @media (max-width: 1100px) {
   .account-layout {
     grid-template-columns: 240px 1fr;
-  }
-  .account-stat-grid {
-    grid-template-columns: repeat(2, 1fr);
   }
 }
 
@@ -644,38 +625,6 @@
   width: 48px;
 }
 
-.admin-review-list article:has(.admin-action-menu) {
-  position: relative;
-  padding-right: 64px;
-}
-
-.admin-review-list article:has(.admin-action-menu) > .admin-action-menu {
-  position: absolute;
-  right: 14px;
-  top: 14px;
-}
-
-.admin-review-list--cards {
-  gap: 14px;
-}
-
-.admin-review-list--cards .admin-review-card {
-  display: grid;
-  grid-template-columns: minmax(0, 1fr) 150px;
-  gap: 18px;
-  align-items: stretch;
-  padding: 18px;
-  border: 1px solid #dce8f4;
-  border-radius: 18px;
-  background: linear-gradient(180deg, #ffffff 0%, #fbfdff 100%);
-  box-shadow: 0 14px 38px rgba(15, 23, 42, 0.04);
-}
-
-.admin-review-list--cards .admin-review-card:has(.admin-action-menu) {
-  position: static;
-  padding-right: 18px;
-}
-
 .admin-review-card__main {
   min-width: 0;
   display: grid;
@@ -731,13 +680,6 @@
   font-size: 18px !important;
   letter-spacing: 2px;
   white-space: nowrap;
-}
-
-.admin-review-list--cards .admin-review-card > .admin-action-menu,
-.admin-review-list--cards .admin-review-card__side > .admin-action-menu {
-  position: static !important;
-  right: auto;
-  top: auto;
 }
 
 .admin-panel:has(.admin-review-list--cards) {
@@ -800,41 +742,11 @@
   box-shadow: 0 14px 34px rgba(22, 137, 216, 0.1);
 }
 
-.admin-review-list--cards {
-  padding: 22px 28px;
-  border: 1px solid #dce8f4;
-  border-radius: 18px;
-  background: #fff;
-  box-shadow: 0 18px 46px rgba(15, 23, 42, 0.04);
-}
-
-.admin-review-list--cards .admin-review-card {
-  grid-template-columns: minmax(230px, 0.75fr) minmax(340px, 1.2fr) minmax(
-      150px,
-      0.35fr
-    );
-  gap: 24px;
-  align-items: center;
-  padding: 14px 0;
-  border: 0;
-  border-radius: 0;
-  background: transparent;
-  box-shadow: none;
-}
-
-.admin-review-list--cards .admin-review-card:has(.admin-action-menu) {
-  padding-right: 0;
-}
-
 .admin-review-card__person {
   min-width: 0;
   display: block;
   padding-right: 26px;
   border-right: 1px solid #dce8f4;
-}
-
-.admin-review-list--cards .admin-review-avatar {
-  display: none;
 }
 
 .admin-review-avatar {
@@ -971,10 +883,6 @@
     align-items: stretch;
   }
 
-  .admin-review-list--cards .admin-review-card {
-    grid-template-columns: 1fr;
-  }
-
   .admin-review-card__side {
     display: flex;
     align-items: center;
@@ -1025,15 +933,6 @@
     white-space: nowrap;
     padding: 4px 6px;
     font-size: 8px;
-  }
-
-  .favorite-button {
-    top: 8px;
-    right: 8px;
-    bottom: auto;
-    width: 30px;
-    height: 30px;
-    border-radius: 9px;
   }
 
   .product-card__body {

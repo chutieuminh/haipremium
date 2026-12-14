@@ -302,8 +302,7 @@
 .co-process-bar article > span {
   width: 24px;
   height: 24px;
-  border-radius: 8px;
-  background: var(--hp-brand-soft);
+  background: transparent;
   color: var(--hp-brand);
   font-size: 12px;
   font-weight: 800;
@@ -313,8 +312,8 @@
 }
 
 .co-process-bar article > span.is-green {
-  background: var(--hp-success-soft);
-  color: var(--hp-success);
+  background: transparent;
+  color: var(--hp-brand);
 }
 
 .co-process-bar strong {

@@ -529,14 +529,12 @@ html.hp-admin-theme .as-preview {
 
 html.hp-admin-theme .ad-kpi-card__icon,
 html.hp-admin-theme .ao-kpi-card--sky .ao-kpi-card__icon,
-html.hp-admin-theme .as-card__icon--sky,
-html.hp-admin-theme .admin-stat-grid--overview article:nth-child(4) > span {
+html.hp-admin-theme .as-card__icon--sky {
   background: var(--adm-accent-tint) !important;
   color: var(--adm-accent) !important;
 }
 
-html.hp-admin-theme .ad-kpi-card--amber .ad-kpi-card__icon,
-html.hp-admin-theme .admin-stat-grid--overview article:nth-child(3) > span {
+html.hp-admin-theme .ad-kpi-card--amber .ad-kpi-card__icon {
   background: var(--adm-warn-bg) !important;
   color: var(--adm-warn-text) !important;
 }

@@ -9,7 +9,6 @@ import {
   normalizePhone,
   utf8ByteLength,
   validateLoginForm,
-  validateRegisterForm,
 } from '../src/features/auth/authValidation.js';
 import {
   getAccessToken,
@@ -43,25 +42,8 @@ test('validateLoginForm does not artificially enforce 8-char minLength on existi
   assert.notEqual(validateLoginForm({ email: 'user@example.com', password: '' }), '');
 });
 
-test('validateRegisterForm enforces required phone, confirmPassword, UTF-8 byte limit', () => {
-  const valid = {
-    fullName: 'Nguyễn Văn A',
-    email: 'nguyen.a@gmail.com',
-    phone: '0901 234 567',
-    password: 'Password123',
-    confirmPassword: 'Password123',
-    agreed: true,
-  };
-  assert.equal(validateRegisterForm(valid), '');
-  assert.match(validateRegisterForm({ ...valid, fullName: '   ' }), /Họ tên/);
-  assert.match(validateRegisterForm({ ...valid, phone: '' }), /số điện thoại/i);
-  assert.match(validateRegisterForm({ ...valid, phone: 'abcdefgh' }), /Số điện thoại/);
-  assert.match(validateRegisterForm({ ...valid, password: 'short', confirmPassword: 'short' }), /8 ký tự/);
-  const vnLong = 'ệ'.repeat(30); // 30 chars, 90 UTF-8 bytes
-  assert.equal(utf8ByteLength(vnLong), 90);
-  assert.match(validateRegisterForm({ ...valid, password: vnLong, confirmPassword: vnLong }), /72 byte/);
-  assert.match(validateRegisterForm({ ...valid, confirmPassword: 'OtherPassword123' }), /không khớp/);
-  assert.equal(validateRegisterForm({...valid,agreed:false}),'');
+test('utf8ByteLength counts UTF-8 bytes in Vietnamese passwords', () => {
+  assert.equal(utf8ByteLength('ệ'.repeat(30)), 90);
 });
 
 test('extractApiError surfaces field validation messages from backend 422 payloads', () => {

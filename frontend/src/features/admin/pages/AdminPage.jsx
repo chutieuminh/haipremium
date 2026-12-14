@@ -3,7 +3,7 @@ import '../../../styles/legacy/admin-3d.css';
 import "../operations/operations.css";
 import '../../../styles/themes/admin-shopify-slate.css';
 import { Link } from "react-router-dom";
-import { Activity, DatabaseBackup, Plug, AlertCircle, Bell, Layers, ChartNoAxesCombined, ChevronRight, ClipboardList, CreditCard, Globe, LayoutDashboard, LogOut, Menu, MonitorSmartphone, Package, Power, RefreshCw, Settings, ShieldCheck, ShoppingBag, Store, Tags, UsersRound, X } from 'lucide-react';
+import { Activity, DatabaseBackup, Plug, AlertCircle, Bell, Layers, ChartNoAxesCombined, ChevronRight, ClipboardList, CreditCard, LayoutDashboard, LogOut, Menu, MonitorSmartphone, Package, Power, RefreshCw, Settings, ShieldCheck, ShoppingBag, Store, Tags, UsersRound, X } from 'lucide-react';
 import Brand from "../../../shared/components/Brand";
 
 import { Dashboard } from "../dashboard/Dashboard";
@@ -301,7 +301,7 @@ export default function AdminPage() {
             </div>
           </div>
           <Link to="/" title="Mở trang cửa hàng" onClick={() => setSidebarOpen(false)}>
-            <Globe size={16} />
+            <Store size={16} />
             <span>Trang cửa hàng</span>
           </Link>
           <button

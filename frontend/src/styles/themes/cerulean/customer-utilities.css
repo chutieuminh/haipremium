@@ -36,22 +36,6 @@ html.hp-user-theme .acc-completion__bar > div {
   background-image: none !important;
 }
 
-html.hp-user-theme .warranty-card-3d {
-  background: var(--hp-surface) !important;
-  background-image: none !important;
-  border: 1px solid var(--hp-sky-border) !important;
-  border-left: 4px solid var(--hp-sky) !important;
-}
-
-html.hp-user-theme .warranty-card-3d__pill {
-  background: var(--hp-sky-soft) !important;
-  color: var(--hp-brand-deep) !important;
-}
-
-html.hp-user-theme .warranty-card-3d__icon {
-  color: var(--hp-sky) !important;
-}
-
 /* Order History */
 html.hp-user-theme .oh-summary > div {
   background: var(--hp-bg) !important;

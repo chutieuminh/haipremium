@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useState } from "react";
-import { useLocation, useNavigate, useSearchParams } from "react-router-dom";
+import { useNavigate, useSearchParams } from "react-router-dom";
 
 
 import { useStore } from "../../checkout/StoreContext";
@@ -41,7 +41,6 @@ export function useAccount() {
   const { orders, loading, loadError, loadOrders } = useCustomerOrders(user?.id);
   const { settings, products } = useCatalog();
   const navigate = useNavigate();
-  const location = useLocation();
 
   useEffect(() => {
     setActive(resolveAccountTab(searchParams.get("tab")));

@@ -514,14 +514,12 @@ html.hp-user-theme .shop-menu-button:hover {
   color: var(--hp-brand) !important;
 }
 
-html.hp-user-theme .shop-global-search,
 html.hp-user-theme .shop-search {
   background: var(--hp-bg) !important;
   border-color: var(--hp-border) !important;
   color: var(--hp-ink);
 }
 
-html.hp-user-theme .shop-global-search:focus-within,
 html.hp-user-theme .shop-search:focus-within {
   background: #ffffff !important;
   border-color: var(--hp-sky) !important;

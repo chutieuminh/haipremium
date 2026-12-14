@@ -29,7 +29,6 @@ button {
 .eyebrow,
 .product-card__badge,
 .product-card__category,
-.rating-row,
 .catalog-toolbar p,
 .product-detail-trust span,
 .detail-notes span,
@@ -53,17 +52,13 @@ button {
 .product-card__price > span,
 .admin-panel p,
 .admin-product-list small,
-.admin-top-products small,
-.admin-review-list small,
-.admin-review-list p,
-.admin-review-list blockquote {
+.admin-top-products small {
   font-size: 12px;
 }
 .product-card__name,
 .support-card strong,
 .catalog-toolbar h2,
-.admin-product-list strong,
-.admin-review-list strong {
+.admin-product-list strong {
   font-size: 15px;
 }
 .product-card__price strong,
@@ -71,20 +66,12 @@ button {
 .checkout-total strong {
   font-size: 20px;
 }
-.admin-review-list span {
-  font-size: 11px;
-}
 
 /* Product detail readability */
 .product-detail-page .breadcrumb {
   font-size: 13px;
 }
 .product-detail-page .eyebrow {
-  font-size: 14px;
-}
-.product-detail-page .rating-row,
-.product-detail-page .rating-row span,
-.product-detail-page .rating-row i {
   font-size: 14px;
 }
 .product-detail-page .package-options button strong {
@@ -209,13 +196,6 @@ button {
   padding: 0 14px;
   font-size: 13px;
 }
-.admin-stat-grid article strong {
-  font-size: 22px;
-}
-.admin-stat-grid article small,
-.admin-stat-grid article span {
-  font-size: 13px;
-}
 .admin-table-head {
   min-width: 0;
   width: 100%;
@@ -233,29 +213,23 @@ button {
 }
 .admin-product-list strong,
 .admin-simple-list strong,
-.admin-top-products strong,
-.admin-review-list strong {
+.admin-top-products strong {
   font-size: 14px;
 }
 .admin-product-list small,
 .admin-simple-list small,
-.admin-top-products small,
-.admin-review-list small,
-.admin-review-list p,
-.admin-review-list blockquote {
+.admin-top-products small {
   font-size: 13px;
   line-height: 1.6;
 }
 .admin-product-list span,
 .admin-simple-list span,
-.admin-simple-list b,
-.admin-review-list span {
+.admin-simple-list b {
   font-size: 13px;
 }
 .admin-row-actions button,
 .admin-product-list button,
-.admin-simple-list button,
-.admin-review-list button {
+.admin-simple-list button {
   min-height: 38px;
   padding: 0 14px;
   font-size: 13px;

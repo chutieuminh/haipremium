@@ -16,7 +16,6 @@
 }
 
 @media (max-width: 1180px) {
-  .admin-stat-grid--overview,
   .ao-kpi-grid,
   .ad-kpi-grid {
     grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
@@ -342,7 +341,6 @@
   /* 4. Compact 2x2 KPI Cards */
   .ad-kpi-grid,
   .ao-kpi-grid,
-  .admin-stat-grid--overview,
   .admin-skel-kpis {
     grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
     gap: 10px !important;
@@ -1325,7 +1323,6 @@
 @media (max-width: 340px) {
   .ad-kpi-grid,
   .ao-kpi-grid,
-  .admin-stat-grid--overview,
   .admin-skel-kpis {
     grid-template-columns: 1fr !important;
   }

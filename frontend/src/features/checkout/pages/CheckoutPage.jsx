@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { lines } from '../../../shared/utils/websiteSettings';
+import { lines } from "../../../shared/utils/websiteSettings";
 import ConfirmDialog from "../../../shared/components/ConfirmDialog";
 import { warrantyLabel } from "../../catalog/packageDisplay";
 import { useCatalog } from "../../catalog/CatalogContext";
@@ -105,7 +105,9 @@ export default function CheckoutPage() {
       <div className="page section">
         <div className="container api-warning" role="alert">
           <span>{syncError}</span>
-          <button type="button" onClick={refreshRemoteState}>Thử lại</button>
+          <button type="button" onClick={refreshRemoteState}>
+            Thử lại
+          </button>
         </div>
       </div>
     );
@@ -166,10 +168,22 @@ export default function CheckoutPage() {
 
       <form className="section co-section" onSubmit={submit}>
         <div className="container">
-          {ordersDisabled && <p className="co-status-note" role="status">Cửa hàng đang tạm dừng nhận đơn mới.</p>}
-          {settings.order_instructions && <p className="hp-config-text">{settings.order_instructions}</p>}
-          {settings.payment_instructions && <p className="hp-config-text">{settings.payment_instructions}</p>}
-          {settings.order_processing && <p className="hp-config-text">Thời gian xử lý dự kiến: {settings.order_processing}</p>}
+          {ordersDisabled && (
+            <p className="co-status-note" role="status">
+              Cửa hàng đang tạm dừng nhận đơn mới.
+            </p>
+          )}
+          {settings.order_instructions && (
+            <p className="hp-config-text">{settings.order_instructions}</p>
+          )}
+          {settings.payment_instructions && (
+            <p className="hp-config-text">{settings.payment_instructions}</p>
+          )}
+          {settings.order_processing && (
+            <p className="hp-config-text">
+              Thời gian xử lý dự kiến: {settings.order_processing}
+            </p>
+          )}
           {renewal && (
             <p
               className="co-status-note"
@@ -221,43 +235,52 @@ export default function CheckoutPage() {
             >
               <div className="co-hero-items">
                 {cart.map((item) => {
-                  const catalogProd = products.find((p) => Number(p.id) === Number(item.productId));
-                  const catalogPkg = catalogProd?.packages?.find((pkg) => String(pkg.id) === String(item.packageId));
-                  const itemWarranty = catalogPkg ? warrantyLabel(catalogPkg) : "Theo chính sách gói";
+                  const catalogProd = products.find(
+                    (p) => Number(p.id) === Number(item.productId),
+                  );
+                  const catalogPkg = catalogProd?.packages?.find(
+                    (pkg) => String(pkg.id) === String(item.packageId),
+                  );
+                  const itemWarranty = catalogPkg
+                    ? warrantyLabel(catalogPkg)
+                    : "Theo chính sách gói";
                   return (
-                  <article className="co-hero-item" key={item.key}>
-                    <div className="co-hero-item__logo">
-                      <img src={assetUrl(item.logo) || "/assets/brand-icon.svg"} alt={item.name} />
-                    </div>
-                    <div className="co-hero-item__body">
-                      <strong className="co-hero-item__name">
-                        {item.name}
-                      </strong>
-                      <span className="co-hero-item__pkg">
-                        {item.packageLabel}
-                      </span>
-                      <div className="co-hero-item__meta">
-                        Đơn giá: <b>{formatCurrency(item.price)}</b>
-                        {item.quantity > 1 && (
-                          <span> · SL {item.quantity}</span>
+                    <article className="co-hero-item" key={item.key}>
+                      <div className="co-hero-item__logo">
+                        <img
+                          src={assetUrl(item.logo) || "/assets/brand-icon.svg"}
+                          alt={item.name}
+                        />
+                      </div>
+                      <div className="co-hero-item__body">
+                        <strong className="co-hero-item__name">
+                          {item.name}
+                        </strong>
+                        <span className="co-hero-item__pkg">
+                          {item.packageLabel}
+                        </span>
+                        <div className="co-hero-item__meta">
+                          Đơn giá: <b>{formatCurrency(item.price)}</b>
+                          {item.quantity > 1 && (
+                            <span> · SL {item.quantity}</span>
+                          )}
+                        </div>
+                        {item.components?.length > 0 && (
+                          <small className="co-hero-item__combo">
+                            Combo:{" "}
+                            {item.components
+                              .map(
+                                (component) =>
+                                  `${component.productName} — ${component.packageName}${component.quantity > 1 ? ` × ${component.quantity}` : ""}`,
+                              )
+                              .join("; ")}
+                          </small>
                         )}
+                        <div className="co-hero-item__status">
+                          Không thu phí trước · {itemWarranty}
+                        </div>
                       </div>
-                      {item.components?.length > 0 && (
-                        <small className="co-hero-item__combo">
-                          Combo:{" "}
-                          {item.components
-                            .map(
-                              (component) =>
-                                `${component.productName} — ${component.packageName}${component.quantity > 1 ? ` × ${component.quantity}` : ""}`,
-                            )
-                            .join("; ")}
-                        </small>
-                      )}
-                      <div className="co-hero-item__status">
-                        Không thu phí trước · {itemWarranty}
-                      </div>
-                    </div>
-                  </article>
+                    </article>
                   );
                 })}
               </div>
@@ -371,7 +394,7 @@ export default function CheckoutPage() {
                   </div>
                   {user && (
                     <span className="co-autofill-pill">
-                      <Check size={12} /> Tự điền
+                      <Check size={12} /> Dùng thông tin có sẵn
                     </span>
                   )}
                 </div>
@@ -431,7 +454,13 @@ export default function CheckoutPage() {
                       <span>Ghi chú (không bắt buộc)</span>
                     </div>
                     <div className="co-note-chips">
-                      {(settings.quick_notes?.trim()?lines(settings.quick_notes).map(text=>({label:text,text})):QUICK_NOTES).map((chip) => {
+                      {(settings.quick_notes?.trim()
+                        ? lines(settings.quick_notes).map((text) => ({
+                            label: text,
+                            text,
+                          }))
+                        : QUICK_NOTES
+                      ).map((chip) => {
                         const active = form.note.includes(chip.text);
                         return (
                           <button
@@ -490,22 +519,22 @@ export default function CheckoutPage() {
                 <article>
                   <span>1</span>
                   <div>
-                    <strong>Gửi yêu cầu miễn phí</strong>
-                    <small>Chưa cần chuyển khoản trước khi xác nhận.</small>
+                    <strong>Gửi yêu cầu trước</strong>
+                    <small>Không cần chuyển khoản ngay khi đặt.</small>
                   </div>
                 </article>
                 <article>
                   <span>2</span>
                   <div>
-                    <strong>Xác nhận nhanh chóng</strong>
-                    <small>Shop nhắn Zalo / Messenger kiểm tra đúng gói.</small>
+                    <strong>Tư vấn & Chốt gói</strong>
+                    <small>Liên hệ Zalo kiểm tra thông tin.</small>
                   </div>
                 </article>
                 <article>
                   <span className="is-green">3</span>
                   <div>
-                    <strong>Bàn giao &amp; Hỗ trợ sử dụng</strong>
-                    <small>Hỗ trợ xử lý và bảo hành đúng chính sách gói đã chọn.</small>
+                    <strong>Nhận tài khoản</strong>
+                    <small>Bàn giao nhanh, bảo hành đúng cam kết.</small>
                   </div>
                 </article>
               </section>

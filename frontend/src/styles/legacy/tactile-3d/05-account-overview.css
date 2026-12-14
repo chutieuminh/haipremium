@@ -1,104 +1,11 @@
 /* ==========================================================================
-   ACCOUNT PAGE — STAT CARDS & 3D METALLIC WARRANTY CARE CARD
+   ACCOUNT PANELS & ORDER CREDENTIALS
    ========================================================================== */
-
-.account-stat-grid {
-  grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
-}
-
-.account-stat-grid article {
-  border-radius: 16px;
-  border: 1px solid var(--hp-border);
-  background: var(--hp-surface);
-  box-shadow: var(--hp-shadow-card);
-}
-
-.account-stat-grid article:hover {
-  border-color: var(--hp-border-strong);
-  box-shadow: var(--hp-shadow-hover);
-}
 
 .account-panel {
   border-radius: 18px;
   border: 1px solid var(--hp-border);
   box-shadow: var(--hp-shadow-card);
-}
-
-/* 3D Metallic Warranty Care Card */
-.warranty-card-3d {
-  position: relative;
-  border-radius: 16px;
-  padding: 18px 20px;
-  border: 1px solid var(--hp-border-strong);
-  background: linear-gradient(145deg, #ffffff 0%, #f1f5fb 58%, #e8effa 100%);
-  box-shadow: var(--hp-shadow-card);
-  overflow: hidden;
-  display: flex;
-  flex-direction: column;
-  justify-content: space-between;
-  gap: 10px;
-}
-
-.warranty-card-3d::after {
-  content: "";
-  position: absolute;
-  inset: 0;
-  background: radial-gradient(
-    240px circle at var(--mx, 50%) var(--my, 50%),
-    rgba(255, 255, 255, 0.7),
-    transparent 60%
-  );
-  opacity: 0;
-  transition: opacity 0.25s ease;
-  pointer-events: none;
-}
-
-.warranty-card-3d:hover::after {
-  opacity: 1;
-}
-
-.warranty-card-3d__head {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 8px;
-}
-
-.warranty-card-3d__pill {
-  padding: 4px 9px;
-  border-radius: 6px;
-  background: var(--hp-brand-soft);
-  color: var(--hp-brand);
-  font-size: 11px;
-  font-weight: 800;
-  letter-spacing: 0.3px;
-}
-
-.warranty-card-3d__icon {
-  color: var(--hp-brand);
-}
-
-.warranty-card-3d strong {
-  font-size: 14px;
-  color: var(--hp-ink);
-}
-
-.warranty-card-3d p {
-  margin: 0;
-  font-size: 12px;
-  line-height: 1.5;
-  color: var(--hp-muted);
-}
-
-.warranty-card-3d__foot {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  padding-top: 10px;
-  border-top: 1px solid rgba(36, 69, 181, 0.12);
-  font-size: 12px;
-  font-weight: 700;
-  color: var(--hp-success);
 }
 
 /* Order Credential Blur-Reveal & Copy */

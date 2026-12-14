@@ -239,8 +239,7 @@ html.hp-user-theme .acc-kpi-clean__top span {
 html.hp-user-theme .acc-kpi-clean__ico {
   width: 28px;
   height: 28px;
-  border-radius: 8px;
-  background: var(--hp-brand-soft);
+  background: transparent;
   color: var(--hp-brand);
   display: grid;
   place-items: center;
@@ -248,12 +247,12 @@ html.hp-user-theme .acc-kpi-clean__ico {
 }
 
 html.hp-user-theme .acc-kpi-clean__ico--green {
-  background: var(--hp-success-soft);
+  background: transparent;
   color: var(--hp-success);
 }
 
 html.hp-user-theme .acc-kpi-clean__ico--amber {
-  background: #fffbeb;
+  background: transparent;
   color: #d97706;
 }
 

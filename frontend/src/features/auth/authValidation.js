@@ -29,32 +29,6 @@ export const validateLoginForm = ({ email, password }) => {
   return '';
 };
 
-export const validateRegisterForm = ({ fullName, email, phone, password, confirmPassword }) => {
-  const trimmedName = String(fullName ?? '').trim();
-  if (trimmedName.length < 2 || trimmedName.length > 120) {
-    return 'Họ tên phải có từ 2 đến 120 ký tự.';
-  }
-  if (!isValidEmail(email)) {
-    return 'Email không hợp lệ.';
-  }
-  if (!normalizePhone(phone)) {
-    return 'Vui lòng nhập số điện thoại.';
-  }
-  if (!isValidPhone(phone)) {
-    return 'Số điện thoại không hợp lệ (cần 8–15 chữ số).';
-  }
-  if (!password || password.length < 8) {
-    return 'Mật khẩu phải có ít nhất 8 ký tự.';
-  }
-  if (utf8ByteLength(password) > 72) {
-    return 'Mật khẩu vượt quá giới hạn 72 byte (lưu ý ký tự tiếng Việt có dấu chiếm nhiều byte hơn).';
-  }
-  if (confirmPassword !== password) {
-    return 'Mật khẩu nhập lại không khớp.';
-  }
-  return '';
-};
-
 export const extractApiError = (error, fallback = 'Đã xảy ra lỗi. Vui lòng thử lại.') => {
   if (Array.isArray(error?.errors) && error.errors.length > 0) {
     const messages = error.errors

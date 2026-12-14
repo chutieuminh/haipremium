@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { buildUserServices, estimateDurationDays, parseDuration, addServiceDuration, formatServiceDate, remainingTimeLabel } from '../src/features/services/serviceRecords.js';
+import { buildUserServices, parseDuration, addServiceDuration, formatServiceDate, remainingTimeLabel } from '../src/features/services/serviceRecords.js';
 
 const item = {id:5, productId:1, packageId:2, packageName:'Old package', durationSnapshot:'12 tháng', warrantyDaysSnapshot:0, warrantyModeSnapshot:'none'};
 const order = {id:3, orderStatus:'completed', completedAt:'2026-12-11T05:00:00Z', items:[item]};
@@ -12,7 +12,6 @@ test('service terms are fixed at purchase and calendar years are not 360 days', 
   assert.equal(service.daysLeft,365);
   assert.equal(service.warrantyDays,0);
   assert.equal(formatServiceDate(service.endDate),'11/12/2027');
-  assert.equal(estimateDurationDays({packageName:'Original 12 tháng'},catalog[0].packages[0],order.completedAt),365);
 });
 
 test('month duration respects local calendar and end-of-month clamping', () => {

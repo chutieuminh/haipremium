@@ -127,16 +127,6 @@
   font-size: 34px;
   margin: 12px 0 7px;
 }
-.favorite-button--large {
-  position: static;
-  width: 42px;
-  height: 42px;
-  flex: 0 0 auto;
-  margin-top: 10px;
-}
-.rating-row--large {
-  justify-content: flex-start;
-}
 .product-detail-description {
   font-size: 17px;
   line-height: 1.65;
@@ -276,22 +266,6 @@
 .product-tab-content li svg {
   color: var(--success);
 }
-.review-list {
-  display: grid;
-  gap: 12px;
-}
-.review-list article {
-  border: 1px solid var(--line);
-  border-radius: 12px;
-  padding: 13px;
-}
-.review-list span {
-  color: var(--warning);
-  margin-left: 10px;
-}
-.review-list p {
-  margin: 7px 0 0;
-}
 
 .applied-coupon {
   font-size: 8px;
@@ -300,29 +274,6 @@
   border-radius: 8px;
   padding: 8px;
   margin: 8px 0;
-}
-.proof-upload-box {
-  display: flex;
-  align-items: center;
-  gap: 12px;
-  width: 100%;
-  max-width: 620px;
-  background: #f8fafc;
-  border: 1px dashed #b8c5d3;
-  border-radius: 12px;
-  padding: 14px;
-  margin: 18px auto;
-}
-.proof-upload-box label {
-  font-size: 9px;
-  display: flex;
-  align-items: center;
-  gap: 7px;
-  flex: 1;
-}
-.proof-upload-box input {
-  display: block;
-  margin-top: 5px;
 }
 .success-bank-details {
   width: 100%;
@@ -339,58 +290,6 @@
 .account-form select {
   height: 42px;
   padding: 0 11px;
-}
-.customer-review-form .form-field select,
-.customer-review-form .form-field textarea,
-.customer-review-form .button {
-  font-family: inherit;
-}
-.customer-review-form .form-field select {
-  font-size: 12px;
-  font-weight: 700;
-}
-.customer-review-form .form-field textarea {
-  font-size: 9px;
-  font-weight: 500;
-}
-.rating-picker {
-  min-height: 54px;
-  border: 1px solid #dce3eb;
-  border-radius: 12px;
-  background: #fff;
-  display: flex;
-  align-items: center;
-  gap: 6px;
-  padding: 0 11px;
-  touch-action: none;
-  user-select: none;
-}
-.rating-picker button {
-  width: 34px;
-  height: 34px;
-  border: 0;
-  border-radius: 9px;
-  display: grid;
-  place-items: center;
-  background: transparent;
-  color: #d5deea;
-  transition:
-    color 0.16s ease,
-    transform 0.16s ease,
-    background 0.16s ease;
-}
-.rating-picker button.active {
-  color: #f59e0b;
-}
-.rating-picker button:hover {
-  background: #fff7e6;
-  transform: translateY(-1px);
-}
-.rating-picker strong {
-  margin-left: auto;
-  color: var(--ink);
-  font-size: 10px;
-  font-weight: 800;
 }
 .delivery-list {
   display: grid;
@@ -415,36 +314,6 @@
   font-size: 7px;
   color: var(--muted);
 }
-.favorite-account-grid {
-  display: grid;
-  gap: 9px;
-}
-.favorite-account-grid > a {
-  display: grid;
-  grid-template-columns: 52px 1fr auto;
-  align-items: center;
-  gap: 11px;
-  padding: 10px;
-  border: 1px solid var(--line);
-  border-radius: 12px;
-}
-.favorite-account-grid img {
-  width: 48px;
-  height: 48px;
-  object-fit: contain;
-}
-.favorite-account-grid div {
-  display: flex;
-  flex-direction: column;
-}
-.favorite-account-grid strong {
-  font-size: 10px;
-}
-.favorite-account-grid span {
-  font-size: 8px;
-  color: var(--danger);
-  margin-top: 4px;
-}
 /* Functional admin */
 .admin-page-heading {
   display: flex;
@@ -459,26 +328,6 @@
 .admin-page-heading p {
   font-size: 8px;
   margin: 0;
-}
-.admin-stat-grid article {
-  justify-content: flex-start;
-  align-items: center;
-}
-.admin-stat-grid article > span {
-  width: 42px;
-  height: 42px;
-  border-radius: 12px;
-  background: var(--primary-soft);
-  color: var(--primary);
-  display: grid;
-  place-items: center;
-}
-.admin-stat-grid article > span svg {
-  width: 20px;
-}
-.admin-stat-grid article > div {
-  display: flex;
-  flex-direction: column;
 }
 .admin-dashboard-grid {
   display: grid;
@@ -546,19 +395,9 @@
   gap: 5px;
   flex-wrap: wrap;
 }
-.admin-review-list .admin-row-actions {
-  justify-content: flex-end;
-  align-items: center;
-  gap: 6px;
-  margin-top: 8px;
-}
-.admin-review-list .admin-row-actions button {
-  min-width: 42px;
-}
 .admin-row-actions button,
 .admin-product-list button,
-.admin-simple-list button,
-.admin-review-list button {
+.admin-simple-list button {
   border: 1px solid #dce3ec;
   background: #fff;
   border-radius: 7px;
@@ -696,36 +535,6 @@
   gap: 18px;
   align-items: center;
 }
-.admin-review-list {
-  display: grid;
-  gap: 10px;
-}
-.admin-review-list article {
-  border: 1px solid var(--line);
-  border-radius: 11px;
-  padding: 12px;
-}
-.admin-review-list article > div {
-  display: flex;
-  justify-content: space-between;
-}
-.admin-review-list strong {
-  font-size: 9px;
-}
-.admin-review-list span {
-  font-size: 8px;
-  color: var(--warning);
-}
-.admin-review-list small,
-.admin-review-list p,
-.admin-review-list blockquote {
-  font-size: 7px;
-}
-.admin-review-list blockquote {
-  background: #f8fafc;
-  padding: 8px;
-  border-radius: 7px;
-}
 .settings-form {
   max-width: 780px;
 }
@@ -754,10 +563,6 @@
   .admin-page-heading {
     align-items: flex-start;
     gap: 10px;
-  }
-  .proof-upload-box {
-    flex-direction: column;
-    align-items: stretch;
   }
 }
 @media (max-width: 600px) {

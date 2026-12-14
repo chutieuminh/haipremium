@@ -51,15 +51,19 @@ export default function ProductsPage() {
       <section className="section catalog-section">
         <div className="container catalog-layout">
           <div className="catalog-main">
-            {error && <div className="api-warning" role="alert">{error} <button onClick={reload}>Thử lại</button></div>}
             <div className="catalog-toolbar">
               <div>
                 <h2>Tất cả sản phẩm</h2>
-                <p>Có <strong>{total}</strong> sản phẩm</p>
+                {!loading && !error && <p>Có <strong>{total}</strong> sản phẩm</p>}
               </div>
             </div>
 
-            {loading ? <div className="loading-panel">Đang tải sản phẩm...</div> : visible.length > 0 ? (
+            {loading ? <div className="loading-panel">Đang tải sản phẩm...</div> : error ? (
+              <div className="api-warning" role="alert">
+                <span>{error}</span>
+                <button type="button" onClick={reload}>Thử lại</button>
+              </div>
+            ) : visible.length > 0 ? (
               <>
                 <div className="product-grid product-grid--catalog">
                   {visible.map((product) => <ProductCard key={product.id} product={product} />)}

@@ -9,11 +9,6 @@ export const calendarDaysBetween = (from, to) =>
 import { addServiceDuration, serviceDuration } from './serviceTerms.js';
 export { addServiceDuration, parseDuration } from './serviceTerms.js';
 
-export function estimateDurationDays(item, catalogPkg, start = new Date()) {
-  const end = addServiceDuration(start, serviceDuration(item, catalogPkg));
-  return end ? calendarDaysBetween(start, end) : null;
-}
-
 export function remainingTimeLabel(ms) {
   if (ms == null || !Number.isFinite(ms)) return 'Chưa xác định hạn';
   if (ms <= 0) return 'Đã hết hạn';

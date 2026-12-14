@@ -22,29 +22,11 @@
   font-size: clamp(23px, 2vw, 30px);
 }
 
-.shop-route-content .account-stat-grid {
-  grid-template-columns: repeat(3, minmax(0, 1fr));
-  gap: 12px;
-}
-
-.shop-route-content .account-stat-grid article {
-  min-width: 0;
-}
-
-.shop-route-content .account-stat-grid small,
-.shop-route-content .account-stat-grid p {
-  overflow-wrap: anywhere;
-}
-
 .shop-route-content .account-panel__head h2 {
   font-size: 18px;
 }
 
 @media (max-width: 700px) {
-
-  .shop-route-content .account-stat-grid {
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-  }
 
   .shop-route-content .account-main {
     padding-top: 0;
@@ -55,57 +37,7 @@
   }
 }
 
-@media (max-width: 420px) {
-  .shop-route-content .account-stat-grid {
-    grid-template-columns: minmax(0, 1fr);
-  }
-}
-
 /* Review screen: prevent the desktop two-column form from squeezing mobile cards. */
-@media (max-width: 640px) {
-
-  .customer-review-layout {
-    grid-template-columns: minmax(0, 1fr);
-    gap: 16px;
-  }
-
-  .customer-review-list {
-    gap: 12px;
-  }
-
-  .customer-review-list article {
-    grid-template-columns: 50px minmax(0, 1fr);
-    gap: 12px;
-    min-height: 0;
-    padding: 12px;
-  }
-
-  .customer-review-list button {
-    grid-column: 1 / -1;
-    width: 100%;
-  }
-
-  .customer-review-form {
-    width: 100%;
-    padding: 16px;
-  }
-
-  .rating-picker {
-    justify-content: space-between;
-    gap: 2px;
-    padding: 0 8px;
-  }
-
-  .rating-picker button {
-    width: 36px;
-    height: 36px;
-  }
-
-  .rating-picker button svg {
-    width: 27px;
-    height: 27px;
-  }
-}
 
 /* Final product-art direction: saturated accent light, no framed logo surface. */
 .product-card__media {
@@ -363,15 +295,6 @@
   backdrop-filter: blur(8px);
 }
 
-.favorite-button {
-  top: 16px;
-  right: 16px;
-  border-color: rgba(255, 255, 255, 0.68);
-  background: rgba(255, 255, 255, 0.86);
-  box-shadow: 0 10px 24px rgba(24, 68, 104, 0.12);
-  backdrop-filter: blur(8px);
-}
-
 .product-card__body {
   padding: 21px 22px 22px;
   background: linear-gradient(
@@ -416,11 +339,6 @@
     top: 9px;
     left: 9px;
     padding: 5px 7px;
-  }
-
-  .favorite-button {
-    top: 9px;
-    right: 9px;
   }
 }
 
@@ -619,15 +537,6 @@
   top: 16px;
   left: 16px;
   border-radius: 9px;
-  box-shadow: none;
-  backdrop-filter: none;
-}
-
-.favorite-button {
-  top: 16px;
-  right: 16px;
-  border-color: #e3e9ef;
-  background: #fff;
   box-shadow: none;
   backdrop-filter: none;
 }

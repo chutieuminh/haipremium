@@ -2,7 +2,7 @@ import { assetUrl } from '../../services/api/client';
 import { useEffect, useRef, useState } from 'react';
 import { Link, useLocation, useNavigate } from 'react-router-dom';
 import {
-  ArrowRight, History, Layers, LayoutDashboard, LogIn, LogOut, Menu, RefreshCw, Store, UserRound, X,
+  History, Layers, LogIn, LogOut, Menu, RefreshCw, ShieldCheck, Store, UserRound, X,
 } from 'lucide-react';
 import { useNotify } from "../../features/checkout/StoreContext";
 import { useAuth } from "../../features/auth/AuthContext";
@@ -141,7 +141,7 @@ export default function ShopFrame({ children }) {
               className={`shop-nav__link ${location.pathname.startsWith('/admin') ? 'is-active' : ''}`}
               onClick={() => setSidebarOpen(false)}
             >
-              <ArrowRight />
+              <ShieldCheck />
               <span className="shop-nav__text">Trang quản trị</span>
             </Link>
           )}
@@ -190,7 +190,7 @@ export default function ShopFrame({ children }) {
             {user && <NotificationCenter key={user.id} />}
             {user?.role === 'admin' && (
               <Link className="shop-admin-pill pressable" to="/admin" title="Trang quản trị">
-                <LayoutDashboard size={15} />
+                <ShieldCheck size={15} />
                 <span>Quản trị</span>
               </Link>
             )}

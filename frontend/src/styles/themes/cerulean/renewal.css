@@ -170,20 +170,19 @@ html.hp-user-theme .rnw-v2-stat__ico {
   width: 28px;
   height: 28px;
   flex: 0 0 28px;
-  border-radius: 8px;
-  background: var(--hp-brand-soft);
+  background: transparent;
   color: var(--hp-brand);
   display: grid;
   place-items: center;
 }
 
 html.hp-user-theme .rnw-v2-stat__ico--green {
-  background: var(--hp-success-soft);
+  background: transparent;
   color: var(--hp-success);
 }
 
 html.hp-user-theme .rnw-v2-stat__ico--amber {
-  background: #fffbeb;
+  background: transparent;
   color: #d97706;
 }
 
@@ -635,7 +634,6 @@ html.hp-user-theme .rnw-v2-empty-actions {
     width: 24px;
     height: 24px;
     flex: 0 0 24px;
-    border-radius: 7px;
   }
 
   html.hp-user-theme .rnw-v2-stat__ico svg {

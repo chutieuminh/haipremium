@@ -369,9 +369,8 @@
 }
 
 .shop-order-card__head h2 span {
-  background: var(--hp-brand-soft);
+  background: transparent;
   color: var(--hp-brand);
-  border-radius: 9px;
 }
 
 .shop-cart-item {
