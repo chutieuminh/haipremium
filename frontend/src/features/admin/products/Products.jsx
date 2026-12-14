@@ -417,41 +417,45 @@ export function ProductsAdminCrud({ serverMeta, serverLoading, setServerPage, se
                         <ImagePlus size={22} />
                       )}
                     </div>
-                    <label className="ap-file-btn">
-                      <span>{logoFile ? 'Đổi ảnh' : 'Tải logo'}</span>
-                      <input
-                        type="file"
-                        accept="image/jpeg,image/png,image/webp"
-                        onChange={(event) => {
-                          const file = event.target.files?.[0];
-                          if (!file) return;
-                          if (!['image/jpeg', 'image/png', 'image/webp'].includes(file.type)) {
-                            notify('Chỉ chấp nhận ảnh JPEG, PNG hoặc WEBP.', 'error');
-                            return;
-                          }
-                          if (file.size > 5 * 1024 * 1024) {
-                            notify('Ảnh tải lên không được vượt quá 5 MB.', 'error');
-                            return;
-                          }
-                          setLogoFile(file);
-                          setLogoPreview(URL.createObjectURL(file));
-                        }}
-                      />
-                    </label>
-                    {(logoPreview || form.logo) && (
-                      <button
-                        type="button"
-                        className="as-upload-clear"
-                        onClick={() => {
-                          setLogoFile(null);
-                          setLogoPreview('');
-                          setForm((current) => ({ ...current, logo: '' }));
-                        }}
-                      >
-                        Xóa ảnh
-                      </button>
-                    )}
-                    <small>JPG, PNG, WEBP ≤ 5MB</small>
+                    <div className="ap-logo-box__controls">
+                      <div className="ap-logo-box__actions">
+                        <label className="ap-file-btn">
+                          <span>{logoFile ? 'Đổi ảnh' : 'Tải logo'}</span>
+                          <input
+                            type="file"
+                            accept="image/jpeg,image/png,image/webp"
+                            onChange={(event) => {
+                              const file = event.target.files?.[0];
+                              if (!file) return;
+                              if (!['image/jpeg', 'image/png', 'image/webp'].includes(file.type)) {
+                                notify('Chỉ chấp nhận ảnh JPEG, PNG hoặc WEBP.', 'error');
+                                return;
+                              }
+                              if (file.size > 5 * 1024 * 1024) {
+                                notify('Ảnh tải lên không được vượt quá 5 MB.', 'error');
+                                return;
+                              }
+                              setLogoFile(file);
+                              setLogoPreview(URL.createObjectURL(file));
+                            }}
+                          />
+                        </label>
+                        {(logoPreview || form.logo) && (
+                          <button
+                            type="button"
+                            className="as-upload-clear"
+                            onClick={() => {
+                              setLogoFile(null);
+                              setLogoPreview('');
+                              setForm((current) => ({ ...current, logo: '' }));
+                            }}
+                          >
+                            Xóa ảnh
+                          </button>
+                        )}
+                      </div>
+                      <small>JPG, PNG, WEBP · tối đa 5 MB</small>
+                    </div>
                   </div>
 
                   <div className="ap-basic-fields">
@@ -477,8 +481,9 @@ export function ProductsAdminCrud({ serverMeta, serverLoading, setServerPage, se
                 </div>
 
                 <Field label="Mô tả ngắn">
-                  <input
-                    type="text"
+                  <textarea
+                    className="ap-short-description"
+                    rows={2}
                     maxLength={500}
                     value={form.shortDescription}
                     placeholder="Tóm tắt ngắn hiển thị ở thẻ sản phẩm..."
@@ -488,7 +493,7 @@ export function ProductsAdminCrud({ serverMeta, serverLoading, setServerPage, se
 
                 <div className="ap-inline-3">
                   {categories.length > 0 && (
-                    <Field label="Danh mục">
+                    <Field label="Danh mục" className="ap-field-wide-mobile">
                       <select
                         value={form.categoryId}
                         onChange={(e) => setForm({ ...form, categoryId: e.target.value })}
@@ -515,7 +520,7 @@ export function ProductsAdminCrud({ serverMeta, serverLoading, setServerPage, se
                 </div>
 
                 <div className="ap-inline-3">
-                  <Field label="Trạng thái">
+                  <Field label="Trạng thái" className="ap-field-wide-mobile">
                     <select
                       value={form.status}
                       onChange={(e) => setForm({ ...form, status: e.target.value })}
@@ -527,14 +532,14 @@ export function ProductsAdminCrud({ serverMeta, serverLoading, setServerPage, se
                   <div className="form-field">
                     <span>Nổi bật</span>
                     <label className={`ap-toggle-pill apk-full-toggle ${form.isFeatured ? 'is-on' : ''}`}>
-                      <input type="checkbox" checked={form.isFeatured} onChange={(e) => setForm({ ...form, isFeatured: e.target.checked })} />
+                      <input type="checkbox" aria-label="Sản phẩm nổi bật" checked={form.isFeatured} onChange={(e) => setForm({ ...form, isFeatured: e.target.checked })} />
                       <span>{form.isFeatured ? 'Có' : 'Không'}</span>
                     </label>
                   </div>
                   <div className="form-field">
                     <span>Bán chạy</span>
                     <label className={`ap-toggle-pill apk-full-toggle ${form.isBestSeller ? 'is-on' : ''}`}>
-                      <input type="checkbox" checked={form.isBestSeller} onChange={(e) => setForm({ ...form, isBestSeller: e.target.checked })} />
+                      <input type="checkbox" aria-label="Sản phẩm bán chạy" checked={form.isBestSeller} onChange={(e) => setForm({ ...form, isBestSeller: e.target.checked })} />
                       <span>{form.isBestSeller ? 'Có' : 'Không'}</span>
                     </label>
                   </div>

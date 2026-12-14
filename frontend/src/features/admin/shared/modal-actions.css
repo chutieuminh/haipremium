@@ -1,0 +1,189 @@
+/* Shared layout for the action rows in admin dialogs. */
+.ao-detail-footer,
+.admin-modal-foot,
+.as-announcement-editor .admin-announcement-form__footer,
+html.hp-admin-theme .hp-confirm-dialog__actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: stretch;
+  justify-content: flex-end;
+  gap: 10px;
+  min-width: 0;
+  padding-top: 16px;
+  border-top: 1px solid var(--adm-border, #dce3eb);
+}
+
+.ao-detail-footer__left,
+.ao-detail-footer__right {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: stretch;
+  gap: 10px;
+  min-width: 0;
+}
+
+.ao-detail-footer {
+  width: 100%;
+}
+
+.ao-detail-footer__left {
+  margin-inline-end: auto;
+}
+
+.ao-detail-footer__right {
+  justify-content: flex-end;
+  margin-inline-start: auto;
+}
+
+.ao-detail-footer > :is(.ao-detail-footer__left, .ao-detail-footer__right):empty {
+  display: none;
+}
+
+.ao-detail-footer .ao-foot-btn,
+.admin-crud-modal .admin-modal-foot > .button,
+.as-announcement-editor .admin-announcement-form__footer > .button,
+html.hp-admin-theme .hp-confirm-dialog__actions > .button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  height: auto;
+  min-height: 44px;
+  min-width: 0;
+  max-width: 100%;
+  margin: 0;
+  padding: 8px 16px;
+  border-radius: 10px;
+  line-height: 1.3;
+  text-align: center;
+  white-space: normal;
+  overflow-wrap: anywhere;
+}
+
+.ao-detail-footer .ao-foot-btn svg {
+  flex: none;
+}
+
+.ap-detail-actions {
+  display: flex;
+  align-items: stretch;
+  gap: 8px;
+  max-width: 100%;
+}
+
+.ap-detail-actions > .ap-detail-actions__icon {
+  flex: 0 0 44px;
+  width: 44px;
+  padding-inline: 0;
+}
+
+html.hp-admin-theme :is(.ao-detail-footer, .admin-modal-foot, .admin-announcement-form__footer, .hp-confirm-dialog__actions)
+  :is(.ao-foot-btn--ghost, .button--ghost) {
+  border-color: var(--adm-border-strong);
+  background: var(--adm-surface);
+  color: var(--adm-ink-2);
+  box-shadow: none;
+}
+
+html.hp-admin-theme :is(.ao-detail-footer, .admin-modal-foot, .admin-announcement-form__footer, .hp-confirm-dialog__actions)
+  :is(.ao-foot-btn--ghost, .button--ghost):hover:not(:disabled) {
+  border-color: var(--adm-border-strong);
+  background: var(--adm-subtle);
+  color: var(--adm-ink);
+}
+
+.ao-detail-footer .ao-foot-btn:disabled,
+html.hp-admin-theme .hp-confirm-dialog__actions > .button:disabled {
+  opacity: 0.55;
+  cursor: not-allowed;
+}
+
+html.hp-admin-theme .hp-confirm-dialog {
+  max-height: calc(100dvh - 36px);
+  overflow-y: auto;
+}
+
+/* Preview toggles stay in their own group, separate from the close control. */
+:is(.as-store-preview__toolbar, .as-announcement-preview__toolbar) {
+  flex: none;
+  flex-wrap: wrap;
+}
+
+:is(.as-store-preview__actions, .as-announcement-preview__actions) {
+  flex: none;
+  margin-inline-start: auto;
+}
+
+:is(.as-store-preview__stage, .as-announcement-preview__stage) {
+  min-height: 0;
+}
+
+.as-announcement-editor .as-card__head {
+  flex-wrap: wrap;
+}
+
+.as-announcement-editor .as-card__head > .button {
+  min-height: 44px;
+}
+
+@media (max-width: 768px) {
+  .ap-detail-actions {
+    width: 100%;
+  }
+
+  .ap-detail-actions__edit {
+    flex: 1 1 auto;
+  }
+
+  .ao-detail-footer,
+  .admin-modal-foot,
+  .as-announcement-editor .admin-announcement-form__footer,
+  html.hp-admin-theme .hp-confirm-dialog__actions {
+    flex-direction: row;
+    gap: 8px;
+    padding-top: 12px;
+  }
+
+  .ao-detail-footer__left,
+  .ao-detail-footer__right {
+    width: 100%;
+    gap: 8px;
+    margin-inline: 0;
+  }
+
+  .ao-detail-footer__right {
+    order: 0;
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 8.5rem), 1fr));
+  }
+
+  .ao-detail-footer__left {
+    order: 1;
+  }
+
+  .ao-detail-footer:has(> .ao-detail-footer__right:not(:empty)) > .ao-detail-footer__left:not(:empty) {
+    margin-top: 2px;
+    padding-top: 10px;
+    border-top: 1px dashed var(--adm-border, #dce3eb);
+  }
+
+  .ao-detail-footer__right > .ao-foot-btn {
+    width: 100%;
+    padding-inline: 10px;
+  }
+
+  .ao-detail-footer > .ao-foot-btn,
+  .admin-crud-modal .admin-modal-foot > .button,
+  .as-announcement-editor .admin-announcement-form__footer > .button,
+  html.hp-admin-theme .hp-confirm-dialog__actions > .button {
+    flex: 1 1 8rem;
+    width: auto;
+    padding-inline: 12px;
+  }
+}
+
+@media (max-width: 600px) {
+  :is(.as-store-preview__actions, .as-announcement-preview__actions) button {
+    min-width: 44px;
+    min-height: 44px;
+  }
+}

@@ -2272,10 +2272,6 @@
   padding: 14px 22px !important;
   background: #ffffff !important;
   border-top: 1px solid var(--adm-border, #e5e7eb) !important;
-  display: flex;
-  align-items: center;
-  justify-content: flex-end;
-  gap: 10px;
 }
 
 .hp-sa-admin-modal input:-webkit-autofill,
@@ -2593,11 +2589,6 @@
   }
   .hp-sa-admin-modal .admin-modal-foot {
     padding: 12px 16px max(14px, env(safe-area-inset-bottom)) !important;
-  }
-  .hp-sa-admin-modal .admin-modal-foot > button {
-    flex: 1;
-    justify-content: center;
-    height: 44px;
   }
   .hp-sa-admin-modal input,
   .hp-sa-admin-modal select {

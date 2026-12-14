@@ -485,6 +485,10 @@ html.hp-admin-theme .admin-console .sp-filter-pills button.is-active span {
   color: #ffffff !important;
 }
 
+html.hp-admin-theme .admin-crud-modal .form-field .ap-toggle-pill.is-on > span {
+  color: inherit !important;
+}
+
 html.hp-admin-theme .ap-field-hint {
   margin: 0;
   font-size: 12px;

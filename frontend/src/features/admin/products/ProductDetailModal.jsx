@@ -2,6 +2,7 @@ import { assetUrl } from "../../../services/api/client";
 import { formatCurrency } from "../../catalog/productData";
 
 import { AdminDialog } from '../shared/Shared';
+import DetailActionRow from '../shared/DetailActionRow';
 
 export default function ProductDetailModal({ product, busy = false, onClose, onEdit, onToggle, onDelete }) {
   const isActive = product.status === 'active';
@@ -27,21 +28,15 @@ export default function ProductDetailModal({ product, busy = false, onClose, onE
   );
 
   const footer = (
-    <>
-      <div className="ao-detail-footer__left">
-        <button type="button" className="ao-foot-btn ao-foot-btn--danger" disabled={busy} onClick={() => onDelete(product)}>
-          Xóa sản phẩm
-        </button>
-      </div>
-      <div className="ao-detail-footer__right">
-        <button type="button" className="ao-foot-btn ao-foot-btn--ghost" disabled={busy} onClick={() => onToggle(product)}>
-          {isActive ? 'Ẩn sản phẩm' : 'Hiện sản phẩm'}
-        </button>
-        <button type="button" className="ao-foot-btn ao-foot-btn--primary" disabled={busy} onClick={() => onEdit(product)}>
-          Chỉnh sửa
-        </button>
-      </div>
-    </>
+    <DetailActionRow
+      isActive={isActive}
+      busy={busy}
+      toggleLabel={isActive ? 'Ẩn sản phẩm' : 'Hiện sản phẩm'}
+      deleteLabel="Xóa sản phẩm"
+      onEdit={() => onEdit(product)}
+      onToggle={() => onToggle(product)}
+      onDelete={() => onDelete(product)}
+    />
   );
 
   return (

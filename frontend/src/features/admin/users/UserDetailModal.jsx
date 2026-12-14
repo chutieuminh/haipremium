@@ -1,10 +1,12 @@
 import { useEffect, useState } from 'react';
+import { Lock, Unlock } from 'lucide-react';
 import { ServerPagination } from '../shared/ServerPagination.jsx';
 import { api } from '../../../services/api/client';
 import { extractApiError } from '../../auth/authValidation';
 import { formatCurrency } from '../../catalog/productData';
 import { formatServiceDate } from '../../services/serviceRecords';
 import { AdminDialog, AdminStateBox } from '../shared/Shared';
+import DetailActionRow from '../shared/DetailActionRow';
 
 export default function UserDetailModal({ user, busy = false, notify, onNoteSaved, onClose, onEdit, onToggle, onDelete }) {
   const isActive = user.status === 'active';
@@ -80,33 +82,17 @@ export default function UserDetailModal({ user, busy = false, notify, onNoteSave
   );
 
   const footer = (
-    <>
-      <div className="ao-detail-footer__left">
-        {onDelete && (
-          <button
-            type="button"
-            className="ao-foot-btn ao-foot-btn--danger"
-            disabled={busy}
-            onClick={() => onDelete(user)}
-          >
-            Xóa tài khoản
-          </button>
-        )}
-      </div>
-      <div className="ao-detail-footer__right">
-        <button
-          type="button"
-          className="ao-foot-btn ao-foot-btn--ghost"
-          disabled={busy}
-          onClick={() => onToggle(user)}
-        >
-          {isActive ? 'Khóa tài khoản' : 'Mở khóa tài khoản'}
-        </button>
-        <button type="button" className="ao-foot-btn ao-foot-btn--primary" disabled={busy} onClick={() => onEdit(user)}>
-          Chỉnh sửa
-        </button>
-      </div>
-    </>
+    <DetailActionRow
+      isActive={isActive}
+      busy={busy || saving}
+      toggleLabel={isActive ? 'Khóa tài khoản' : 'Mở khóa tài khoản'}
+      deleteLabel="Xóa tài khoản"
+      turnOffIcon={Lock}
+      turnOnIcon={Unlock}
+      onEdit={() => onEdit(user)}
+      onToggle={() => onToggle(user)}
+      onDelete={onDelete ? () => onDelete(user) : undefined}
+    />
   );
 
   return (

@@ -633,14 +633,14 @@ export function PackagesAdminCrud({ serverMeta,serverLoading,setServerPage,setSe
                 onClick={() => setFormTab('combo')}
               >
 
-                <span>Thành phần Combo ({form.components.length})</span>
+                <span>Combo ({form.components.length})</span>
               </button>
             </div>
 
             {formTab === 'basic' && (
               <div className="ap-tab-pane">
                 <div className="ap-inline-2">
-                  <Field label="Sản phẩm">
+                  <Field label="Sản phẩm" className="ap-field-wide-mobile">
                     <select
                       value={form.productId}
                       disabled={Boolean(editing)}
@@ -651,7 +651,7 @@ export function PackagesAdminCrud({ serverMeta,serverLoading,setServerPage,setSe
                       ))}
                     </select>
                   </Field>
-                  <Field label="Tên gói">
+                  <Field label="Tên gói" className="ap-field-wide-mobile">
                     <input
                       required
                       maxLength={200}
@@ -662,8 +662,9 @@ export function PackagesAdminCrud({ serverMeta,serverLoading,setServerPage,setSe
                   </Field>
                 </div>
 
+                <h3 className="ap-form-section-title">Thời hạn và bảo hành</h3>
                 <div className="ap-inline-3">
-                  <Field label="Thời hạn">
+                  <Field label="Thời hạn" className="ap-field-wide-mobile">
                     <input
                       required
                       maxLength={80}
@@ -672,7 +673,7 @@ export function PackagesAdminCrud({ serverMeta,serverLoading,setServerPage,setSe
                       onChange={(e) => setForm({ ...form, duration: e.target.value })}
                     />
                   </Field>
-                  <Field label="Loại tài khoản">
+                  <Field label="Loại tài khoản" className="ap-field-wide-mobile">
                     <select
                       value={form.accountType}
                       onChange={(e) => setForm({ ...form, accountType: e.target.value })}
@@ -682,7 +683,7 @@ export function PackagesAdminCrud({ serverMeta,serverLoading,setServerPage,setSe
                       ))}
                     </select>
                   </Field>
-                  <Field label="Hình thức bảo hành">
+                  <Field label="Hình thức bảo hành" className="ap-field-wide-mobile">
                     <select value={form.warrantyMode} onChange={e=>setForm({...form,warrantyMode:e.target.value})}>
                       <option value="none">Không bảo hành</option><option value="days">Theo số ngày</option><option value="full">Trọn thời hạn sử dụng</option>
                     </select>
@@ -701,11 +702,12 @@ export function PackagesAdminCrud({ serverMeta,serverLoading,setServerPage,setSe
                 </div>
                 <div className="ap-inline-2">
                   {form.accountType==='Tài khoản dùng chung'&&<Field label="Số người dùng chung (không bắt buộc)"><input value={form.sharedUsers} maxLength={40} placeholder="VD: 2–4 người" onChange={e=>setForm({...form,sharedUsers:e.target.value})}/></Field>}
-                  <Field label="Thứ tự hiển thị (số nhỏ đứng trước)"><input type="number" min="0" step="1" required value={form.sortOrder} onChange={e=>setForm({...form,sortOrder:e.target.value})}/></Field>
+                  <Field label="Thứ tự hiển thị"><input type="number" min="0" step="1" required value={form.sortOrder} onChange={e=>setForm({...form,sortOrder:e.target.value})}/></Field>
                 </div>
 
+                <h3 className="ap-form-section-title">Giá và trạng thái bán</h3>
                 <div className="ap-inline-3">
-                  <Field label="Giá bán (VNĐ)">
+                  <Field label="Giá bán (VNĐ)" className="ap-field-wide-mobile">
                     <input
                       type="number"
                       min="0"
@@ -715,21 +717,23 @@ export function PackagesAdminCrud({ serverMeta,serverLoading,setServerPage,setSe
                       onChange={(e) => setForm({ ...form, salePrice: e.target.value })}
                     />
                   </Field>
-                  <Field label="Giá vốn (VNĐ, nội bộ)"><input type="number" min="0" step="0.01" value={form.costPrice} placeholder="Chưa xác định" onChange={e=>setForm({...form,costPrice:e.target.value})}/></Field>
-                  <Field label="Giá gốc (không bắt buộc)">
+                  <Field label="Giá vốn nội bộ (VNĐ)"><input type="number" min="0" step="0.01" value={form.costPrice} placeholder="Chưa xác định" onChange={e=>setForm({...form,costPrice:e.target.value})}/></Field>
+                  <Field label="Giá gốc (VNĐ)">
                     <input
                       type="number"
                       min="0"
                       step="0.01"
+                      placeholder="Không bắt buộc"
                       value={form.originalPrice}
                       onChange={(e) => setForm({ ...form, originalPrice: e.target.value })}
                     />
                   </Field>
-                  <div className="form-field">
+                  <div className="form-field ap-field-wide-mobile">
                     <span>Trạng thái bán</span>
                     <label className={`ap-toggle-pill apk-full-toggle ${form.isActive ? 'is-on' : ''}`}>
                       <input
                         type="checkbox"
+                        aria-label="Bật bán gói"
                         checked={form.isActive}
                         onChange={(e) => setForm({ ...form, isActive: e.target.checked })}
                       />

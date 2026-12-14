@@ -33,7 +33,6 @@
 .admin-announcement-form .form-field { min-width: 0; }
 .admin-announcement-form .form-field>span { display: flex; align-items: baseline; justify-content: space-between; gap: 8px; }
 .admin-announcement-form .form-field small { color: #718096; font-size: 11px; font-weight: 500; }
-.admin-announcement-form__footer { display: flex; justify-content: flex-end; gap: 9px; padding-top: 12px; border-top: 1px solid #e5eaf1; }
 @media(max-width:680px){
   .admin-announcements__intro { align-items: flex-start; flex-direction: column; }
   .admin-announcements__toolbar { flex-direction: column; }

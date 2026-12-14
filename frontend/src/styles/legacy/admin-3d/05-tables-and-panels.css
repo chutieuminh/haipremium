@@ -462,21 +462,10 @@
 .admin-modal-foot {
   grid-column: 1 / -1;
   order: 25;
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  justify-content: flex-end;
-  gap: 10px;
   margin-top: 6px;
-  padding-top: 16px;
-  border-top: 1px solid var(--hp-border, #e2e8f2);
 }
 
 .admin-modal-cancel {
-  height: 40px !important;
-  min-height: 40px !important;
-  padding: 0 18px !important;
-  border-radius: 10px !important;
   border: 1px solid var(--hp-border, #e2e8f2) !important;
   background: #ffffff !important;
   color: var(--hp-ink-2, #374151) !important;
@@ -490,10 +479,6 @@
 }
 
 .admin-modal-submit {
-  height: 40px !important;
-  min-height: 40px !important;
-  padding: 0 22px !important;
-  border-radius: 10px !important;
   background: linear-gradient(180deg, #2b50cf 0%, #2445b5 100%) !important;
   border: 1px solid #1e3a9a !important;
   color: #ffffff !important;

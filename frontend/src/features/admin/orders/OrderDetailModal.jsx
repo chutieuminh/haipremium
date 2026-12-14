@@ -1,4 +1,4 @@
-import { Check, Copy, XCircle } from 'lucide-react';
+import { CalendarDays, Check, Copy, Pencil, XCircle } from 'lucide-react';
 
 import { formatCurrency } from "../../catalog/productData";
 
@@ -37,15 +37,16 @@ export default function OrderDetailModal({ order, busy = false, onClose, onEdit,
 
   const footer = (
     <>
-      <div className="ao-detail-footer__left">
-        {!['completed', 'cancelled'].includes(group) && (
+      {!['completed', 'cancelled'].includes(group) && (
+        <div className="ao-detail-footer__left">
           <button type="button" className="ao-foot-btn ao-foot-btn--danger" disabled={busy} onClick={() => onCancel(order)}>
             Hủy đơn
           </button>
-        )}
-      </div>
+        </div>
+      )}
       <div className="ao-detail-footer__right">
         <button type="button" className="ao-foot-btn ao-foot-btn--ghost" disabled={busy} onClick={() => onEdit(order)}>
+          <Pencil size={15} aria-hidden="true" />
           Chỉnh sửa
         </button>
         {group === 'pending' && (
@@ -54,7 +55,8 @@ export default function OrderDetailModal({ order, busy = false, onClose, onEdit,
           </button>
         )}
         {group === 'completed' && items.length === 1 && (
-          <button type="button" className="ao-foot-btn ao-foot-btn--ghost" disabled={busy} onClick={() => onDeliver(order)}>
+          <button type="button" className="ao-foot-btn ao-foot-btn--primary" disabled={busy} onClick={() => onDeliver(order)}>
+            <CalendarDays size={15} aria-hidden="true" />
             Cập nhật thời hạn
           </button>
         )}

@@ -9,3 +9,4 @@
 @import "./admin-3d/09-packages.css";
 @import "./admin-3d/10-settings.css";
 @import "./admin-3d/12-responsive.css";
+@import "../../features/admin/shared/modal-actions.css";

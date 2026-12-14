@@ -388,12 +388,13 @@
 
 .ap-basic-top {
   display: grid;
-  grid-template-columns: 124px minmax(0, 1fr);
+  grid-template-columns: 164px minmax(0, 1fr);
   gap: 16px;
   align-items: start;
 }
 
 .ap-logo-box {
+  min-width: 0;
   padding: 10px;
   border-radius: 14px;
   border: 1px solid var(--hp-border, #e2e8f2);
@@ -402,6 +403,33 @@
   justify-items: center;
   gap: 8px;
   text-align: center;
+}
+
+.ap-logo-box__controls {
+  display: grid;
+  width: 100%;
+  min-width: 0;
+  gap: 6px;
+}
+
+.ap-logo-box__actions {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 6px;
+}
+
+.ap-logo-box__actions :is(.ap-file-btn, .as-upload-clear) {
+  width: auto;
+  height: auto;
+  min-height: 36px;
+  white-space: nowrap;
+}
+
+.ap-logo-box__actions .ap-file-btn:focus-within {
+  outline: 2px solid var(--adm-accent, #2445b5);
+  outline-offset: 2px;
 }
 
 .ap-logo-box__preview {
@@ -419,7 +447,7 @@
 .ap-logo-box__preview img {
   width: 100%;
   height: 100%;
-  object-fit: cover;
+  object-fit: contain;
 }
 
 .ap-logo-box small {
@@ -444,6 +472,23 @@
   display: grid;
   grid-template-columns: repeat(3, minmax(0, 1fr));
   gap: 12px;
+}
+
+.ap-crud-modal :is(.ap-inline-2, .ap-inline-3) {
+  align-items: end;
+}
+
+.ap-crud-modal .form-field textarea.ap-short-description {
+  min-height: 64px !important;
+}
+
+.ap-form-section-title {
+  margin: 2px 0 0;
+  padding-top: 12px;
+  border-top: 1px solid var(--adm-border, #e2e8f2);
+  color: var(--adm-ink, #111827);
+  font-size: 14px;
+  font-weight: 750;
 }
 
 .ap-meta-row {
@@ -480,6 +525,8 @@
   position: absolute;
   inset: 0;
   opacity: 0;
+  width: 100%;
+  height: 100%;
   cursor: pointer;
   min-height: 0 !important;
   padding: 0 !important;

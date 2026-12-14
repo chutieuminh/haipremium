@@ -880,24 +880,6 @@
   color: var(--hp-ink, #111827) !important;
 }
 
-.ao-detail-footer {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  justify-content: space-between;
-  gap: 12px;
-  padding-top: 16px;
-  border-top: 1px solid var(--hp-border, #e2e8f2);
-}
-
-.ao-detail-footer__left,
-.ao-detail-footer__right {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: 10px;
-}
-
 .ao-foot-btn {
   display: inline-flex;
   align-items: center;

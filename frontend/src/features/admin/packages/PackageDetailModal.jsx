@@ -4,6 +4,7 @@ import { warrantyLabel } from '../../catalog/packageDisplay';
 import DescriptionText from '../../catalog/DescriptionText';
 
 import { AdminDialog } from '../shared/Shared';
+import DetailActionRow from '../shared/DetailActionRow';
 import { calcDiscountPercent } from './packages.helpers.js';
 
 export default function PackageDetailModal({ item, busy = false, onClose, onEdit, onToggle, onDelete }) {
@@ -34,21 +35,15 @@ export default function PackageDetailModal({ item, busy = false, onClose, onEdit
   );
 
   const footer = (
-    <>
-      <div className="ao-detail-footer__left">
-        <button type="button" className="ao-foot-btn ao-foot-btn--danger" disabled={busy} onClick={() => onDelete(item)}>
-          Xóa gói sản phẩm
-        </button>
-      </div>
-      <div className="ao-detail-footer__right">
-        <button type="button" className="ao-foot-btn ao-foot-btn--ghost" disabled={busy} onClick={() => onToggle(item)}>
-          {isActive ? 'Ẩn gói' : 'Bật lại gói'}
-        </button>
-        <button type="button" className="ao-foot-btn ao-foot-btn--primary" disabled={busy} onClick={() => onEdit(item)}>
-          Chỉnh sửa
-        </button>
-      </div>
-    </>
+    <DetailActionRow
+      isActive={isActive}
+      busy={busy}
+      toggleLabel={isActive ? 'Ẩn gói' : 'Hiện gói'}
+      deleteLabel="Xóa gói sản phẩm"
+      onEdit={() => onEdit(item)}
+      onToggle={() => onToggle(item)}
+      onDelete={() => onDelete(item)}
+    />
   );
 
   return (

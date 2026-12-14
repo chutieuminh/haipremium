@@ -395,7 +395,7 @@ export function CouponsAdmin({ serverMeta,serverLoading,setServerPage,setServerQ
           <div className="ap-modal-content">
             <div className="ap-tab-pane">
               <div className="ap-inline-2">
-                <Field label="Mã giảm giá">
+                <Field label="Mã giảm giá" className="ap-field-wide-mobile">
                   <input
                     required
                     maxLength={60}
@@ -404,8 +404,10 @@ export function CouponsAdmin({ serverMeta,serverLoading,setServerPage,setServerQ
                     onChange={(e) => setForm({ ...form, code: e.target.value.replace(/\s+/g, '').toUpperCase() })}
                   />
                 </Field>
-                <Field label="Mô tả ngắn">
-                  <input
+                <Field label="Mô tả ngắn" className="ap-field-wide-mobile">
+                  <textarea
+                    className="ap-short-description"
+                    rows={2}
                     maxLength={500}
                     value={form.description}
                     placeholder="VD: Giảm 10% cho đơn từ 100k..."
@@ -414,6 +416,7 @@ export function CouponsAdmin({ serverMeta,serverLoading,setServerPage,setServerQ
                 </Field>
               </div>
 
+              <h3 className="ap-form-section-title">Mức giảm</h3>
               <div className={form.discountType === 'PERCENTAGE' ? 'ap-inline-3' : 'ap-inline-2'}>
                 <Field label="Loại giảm">
                   <select
@@ -425,7 +428,7 @@ export function CouponsAdmin({ serverMeta,serverLoading,setServerPage,setServerQ
                     })}
                   >
                     <option value="PERCENTAGE">Phần trăm (%)</option>
-                    <option value="FIXED_AMOUNT">Số tiền cố định (VNĐ)</option>
+                    <option value="FIXED_AMOUNT">Số tiền cố định</option>
                   </select>
                 </Field>
                 <Field label={form.discountType === 'PERCENTAGE' ? 'Giá trị (%)' : 'Giá trị (VNĐ)'}>
@@ -440,7 +443,7 @@ export function CouponsAdmin({ serverMeta,serverLoading,setServerPage,setServerQ
                   />
                 </Field>
                 {form.discountType === 'PERCENTAGE' && (
-                  <Field label="Giảm tối đa (VNĐ, bỏ trống = không giới hạn)">
+                  <Field label="Giảm tối đa (VNĐ)" className="ap-field-wide-mobile">
                     <input
                       type="number"
                       min="0"
@@ -452,8 +455,9 @@ export function CouponsAdmin({ serverMeta,serverLoading,setServerPage,setServerQ
                 )}
               </div>
 
+              <h3 className="ap-form-section-title">Điều kiện sử dụng</h3>
               <div className="ap-inline-3">
-                <Field label="Đơn tối thiểu (VNĐ)">
+                <Field label="Đơn tối thiểu (VNĐ)" className="ap-field-wide-mobile">
                   <input
                     type="number"
                     min="0"
@@ -461,7 +465,7 @@ export function CouponsAdmin({ serverMeta,serverLoading,setServerPage,setServerQ
                     onChange={(e) => setForm({ ...form, minimumOrderValue: e.target.value })}
                   />
                 </Field>
-                <Field label="Tổng lượt dùng (bỏ trống = không giới hạn)">
+                <Field label="Tổng lượt dùng">
                   <input
                     type="number"
                     min="0"
@@ -481,15 +485,16 @@ export function CouponsAdmin({ serverMeta,serverLoading,setServerPage,setServerQ
                 </Field>
               </div>
 
+              <h3 className="ap-form-section-title">Thời gian và trạng thái</h3>
               <div className="ap-inline-3">
-                <Field label="Ngày bắt đầu">
+                <Field label="Ngày bắt đầu" className="ap-field-wide-mobile">
                   <input
                     type="date"
                     value={form.startDate}
                     onChange={(e) => setForm({ ...form, startDate: e.target.value })}
                   />
                 </Field>
-                <Field label="Ngày kết thúc">
+                <Field label="Ngày kết thúc" className="ap-field-wide-mobile">
                   <input
                     type="date"
                     min={form.startDate || undefined}
@@ -497,11 +502,12 @@ export function CouponsAdmin({ serverMeta,serverLoading,setServerPage,setServerQ
                     onChange={(e) => setForm({ ...form, endDate: e.target.value })}
                   />
                 </Field>
-                <div className="form-field">
+                <div className="form-field ap-field-wide-mobile">
                   <span>Trạng thái</span>
                   <label className={`ap-toggle-pill apk-full-toggle ${form.isActive ? 'is-on' : ''}`}>
                     <input
                       type="checkbox"
+                      aria-label="Bật mã giảm giá"
                       checked={form.isActive}
                       onChange={(e) => setForm({ ...form, isActive: e.target.checked })}
                     />

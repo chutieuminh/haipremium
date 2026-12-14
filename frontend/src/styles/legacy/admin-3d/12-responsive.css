@@ -1190,28 +1190,6 @@
     font-size: 12px;
   }
 
-  /* Compact horizontal logo upload box inside product modal */
-  .ap-logo-box {
-    grid-template-columns: 58px minmax(0, 1fr);
-    justify-items: start;
-    align-items: center;
-    text-align: left;
-    gap: 6px 12px;
-    padding: 10px 12px;
-  }
-
-  .ap-logo-box__preview {
-    grid-row: 1 / span 2;
-    width: 58px;
-    height: 58px;
-  }
-
-  .ap-file-btn {
-    width: auto;
-    padding: 0 12px;
-    height: 32px;
-  }
-
   .ao-stepper {
     padding: 12px 8px;
   }
@@ -1246,44 +1224,6 @@
     word-break: break-word;
   }
 
-  .ao-detail-footer {
-    flex-direction: column-reverse;
-    align-items: stretch;
-    gap: 8px;
-    padding-top: 12px;
-  }
-
-  .ao-detail-footer__left,
-  .ao-detail-footer__right {
-    width: 100%;
-    display: flex;
-    gap: 8px;
-  }
-
-  .ao-detail-footer__left:empty {
-    display: none;
-  }
-
-  .ao-detail-footer .ao-foot-btn {
-    flex: 1;
-    height: 40px;
-    padding: 0 12px;
-    font-size: 13px;
-  }
-
-  .admin-modal-foot {
-    padding-top: 12px;
-    gap: 8px;
-  }
-
-  .admin-modal-cancel,
-  .admin-modal-submit {
-    flex: 1;
-    height: 42px !important;
-    min-height: 42px !important;
-    padding: 0 14px !important;
-  }
-
   .ao-edit-summary {
     padding: 11px 12px;
     gap: 8px;
@@ -1313,6 +1253,61 @@
   }
 }
 
+@media (max-width: 640px) {
+  .ap-basic-top {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 12px;
+  }
+
+  .ap-logo-box {
+    grid-template-columns: 56px minmax(0, 1fr);
+    align-items: center;
+    padding: 10px 12px;
+    gap: 12px;
+    text-align: left;
+  }
+
+  .ap-logo-box__preview {
+    width: 56px;
+    height: 56px;
+  }
+
+  .ap-logo-box__actions {
+    justify-content: flex-start;
+  }
+
+  .ap-logo-box__actions :is(.ap-file-btn, .as-upload-clear) {
+    min-height: 44px;
+  }
+
+  .ap-crud-modal .ap-inline-3 {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .ap-crud-modal .ap-field-wide-mobile {
+    grid-column: 1 / -1;
+  }
+
+  .ap-crud-modal .ap-modal-content .form-field :is(input:not([type="checkbox"]), select, textarea) {
+    min-width: 0;
+    min-height: 44px !important;
+    font-size: 16px !important;
+  }
+
+  .ap-crud-modal .apk-modal-tabs {
+    display: grid;
+    overflow: visible;
+  }
+
+  .ap-crud-modal .apk-modal-tabs button {
+    min-height: 44px;
+    height: auto;
+    padding: 6px 4px;
+    white-space: normal;
+    line-height: 1.25;
+  }
+}
+
 /* ---------- Very Small Phones (<= 420px) ---------- */
 @media (max-width: 420px) {
   .admin-refresh-btn {
@@ -1325,9 +1320,6 @@
     display: none;
   }
 
-  .ao-detail-footer__right {
-    flex-direction: column;
-  }
 }
 
 @media (max-width: 340px) {
