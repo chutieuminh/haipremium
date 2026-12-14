@@ -1282,6 +1282,65 @@
   background: var(--adm-subtle, #f4f5f7);
 }
 
+.hp-sa-maint-schedule {
+  display: grid;
+  gap: 8px;
+  padding: 12px;
+  border: 1px solid var(--adm-border, #e5e7eb);
+  border-radius: 10px;
+  background: #f9fafb;
+}
+
+.hp-sa-maint-schedule__head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  font-size: 12px;
+}
+
+.hp-sa-maint-schedule__head strong {
+  color: var(--adm-ink, #181a1f);
+}
+
+.hp-sa-maint-schedule__head span,
+.hp-sa-maint-schedule > small {
+  color: var(--adm-muted, #6b7280);
+  font-size: 11px;
+}
+
+.hp-sa-maint-schedule__fields {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 10px;
+}
+
+.hp-sa-maint-schedule__fields label {
+  display: grid;
+  gap: 5px;
+  color: var(--adm-ink-2, #374151);
+  font-size: 11.5px;
+  font-weight: 700;
+}
+
+.hp-sa-maint-schedule__fields input {
+  width: 100%;
+  min-width: 0;
+  min-height: 38px;
+  padding: 0 9px;
+  border: 1px solid var(--adm-border-strong, #c2c7d0);
+  border-radius: 8px;
+  background: #fff;
+  color: var(--adm-ink, #181a1f);
+  font: inherit;
+  font-size: 12px;
+}
+
+.hp-sa-maint-schedule__fields input:focus {
+  outline: 2px solid color-mix(in srgb, var(--adm-accent, #1f2328) 22%, transparent);
+  border-color: var(--adm-accent, #1f2328);
+}
+
 /* Right Sticky Summary Card */
 .hp-sa-emergency-aside {
   position: sticky;
@@ -1768,6 +1827,10 @@
 @media (max-width: 768px) {
   .hp-admin-extension {
     gap: 14px;
+  }
+
+  .hp-sa-maint-schedule__fields {
+    grid-template-columns: minmax(0, 1fr);
   }
 
   .hp-admin-panel {
@@ -4037,6 +4100,30 @@
   gap: 8px;
 }
 
+.as-image-inspection {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 6px 14px;
+  margin-top: 8px;
+  color: #087443;
+  font-size: 12px;
+}
+
+.as-image-inspection > span:not(:first-child) {
+  padding-left: 12px;
+  border-left: 1px solid #d1d5db;
+}
+
+.as-image-inspection.is-warning {
+  color: #a15c00;
+}
+
+.as-image-inspection small {
+  flex-basis: 100%;
+  color: inherit;
+}
+
 .as-upload-actions {
   display: flex;
   align-items: center;
@@ -4129,14 +4216,93 @@
   gap: 10px;
 }
 
-.as-brand-strip__body img {
+.as-logo-preview-card img {
   width: 34px;
   height: 34px;
-  border-radius: 8px;
   object-fit: contain;
+  display: block;
+}
+
+.as-brand-strip__body > div:last-child {
+  min-width: 130px;
+}
+
+.as-logo-previews {
+  display: flex;
+  gap: 8px;
+}
+
+.as-logo-preview-card {
+  display: grid;
+  gap: 4px;
+  color: var(--adm-muted, #6b7280);
+  font-size: 10px;
+  text-align: center;
+}
+
+.as-logo-preview-card > div {
+  width: 54px;
+  height: 44px;
+  display: grid;
+  place-items: center;
+  overflow: hidden;
+  padding: 4px;
+  border: 1px solid #d1d5db;
+  border-radius: 6px;
   background: #ffffff;
-  border: 1px solid #e5e7eb;
-  padding: 3px;
+}
+
+.as-logo-preview-card > div.is-checker {
+  background-color: #ffffff;
+  background-image: linear-gradient(45deg, #dfe3e8 25%, transparent 25%), linear-gradient(-45deg, #dfe3e8 25%, transparent 25%), linear-gradient(45deg, transparent 75%, #dfe3e8 75%), linear-gradient(-45deg, transparent 75%, #dfe3e8 75%);
+  background-position: 0 0, 0 6px, 6px -6px, -6px 0;
+  background-size: 12px 12px;
+}
+
+.as-browser-tab-preview {
+  display: grid;
+  gap: 8px;
+  padding: 12px 14px;
+  border: 1px dashed #d1d5db;
+  border-radius: 10px;
+  background: #f9fafb;
+}
+
+.as-browser-tab-preview__tab {
+  width: min(100%, 360px);
+  min-width: 0;
+  height: 38px;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 0 10px;
+  border: 1px solid #d1d5db;
+  border-bottom-color: #ffffff;
+  border-radius: 9px 9px 0 0;
+  background: #ffffff;
+  color: #1f2937;
+  box-shadow: 0 2px 0 #e5e7eb;
+}
+
+.as-browser-tab-preview__tab img {
+  width: 16px;
+  height: 16px;
+  flex: 0 0 16px;
+  object-fit: contain;
+}
+
+.as-browser-tab-preview__tab span {
+  flex: 1;
+  overflow: hidden;
+  font-size: 12px;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.as-browser-tab-preview__tab b {
+  color: #6b7280;
+  font-size: 16px;
+  font-weight: 400;
 }
 
 .as-brand-strip__body strong {
@@ -4332,6 +4498,20 @@
   .as-brand-strip {
     flex-direction: column;
     align-items: flex-start;
+  }
+
+  .as-brand-strip__body {
+    width: 100%;
+    align-items: flex-start;
+    flex-wrap: wrap;
+  }
+
+  .as-logo-previews {
+    max-width: 100%;
+  }
+
+  .as-browser-tab-preview__tab {
+    width: 100%;
   }
 }
 

@@ -369,3 +369,20 @@ CREATE TABLE IF NOT EXISTS `notifications` (
   KEY `notifications_user_type_created` (`userId`,`type`,`createdAt`),
   CONSTRAINT `notifications_user_fk` FOREIGN KEY (`userId`) REFERENCES `users` (`id`) ON DELETE CASCADE ON UPDATE CASCADE
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+CREATE TABLE IF NOT EXISTS `store_announcements` (
+  `id` int unsigned NOT NULL AUTO_INCREMENT,
+  `title` varchar(200) COLLATE utf8mb4_unicode_ci NOT NULL,
+  `message` text COLLATE utf8mb4_unicode_ci NOT NULL,
+  `type` enum('general','promotion','policy') COLLATE utf8mb4_unicode_ci NOT NULL DEFAULT 'general',
+  `status` enum('draft','published','paused') COLLATE utf8mb4_unicode_ci NOT NULL DEFAULT 'draft',
+  `startsAt` datetime DEFAULT NULL,
+  `endsAt` datetime DEFAULT NULL,
+  `buttonLabel` varchar(80) COLLATE utf8mb4_unicode_ci DEFAULT NULL,
+  `buttonUrl` varchar(500) COLLATE utf8mb4_unicode_ci DEFAULT NULL,
+  `displayFrequency` enum('once','session') COLLATE utf8mb4_unicode_ci NOT NULL DEFAULT 'once',
+  `createdAt` datetime NOT NULL,
+  `updatedAt` datetime NOT NULL,
+  PRIMARY KEY (`id`),
+  KEY `store_announcements_schedule` (`status`,`startsAt`,`endsAt`)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;

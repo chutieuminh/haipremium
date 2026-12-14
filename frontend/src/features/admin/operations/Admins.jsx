@@ -31,8 +31,13 @@ const EMPTY_FORM = {
 
 const DEFAULT_EMERGENCY = {
   maintenanceMode: false,
+  maintenanceActive: false,
   maintenanceMessage: '',
   registrationLocked: false,
+  ordersEnabled: true,
+  maintenanceScheduleStart: '',
+  maintenanceScheduleEnd: '',
+  maintenanceSchedulePending: false,
 };
 
 const MAINTENANCE_PRESETS = [
@@ -77,6 +82,7 @@ export function AdminsAdmin({ forcedSection = null, notify, refreshSignal = 0, o
   const [sessionSummary, setSessionSummary] = useState({ totalActiveSessions: 0, subAdminSessions: 0, activeSubAdmins: 0 });
   const [emergency, setEmergency] = useState(DEFAULT_EMERGENCY);
   const [emergencyDraft, setEmergencyDraft] = useState(DEFAULT_EMERGENCY);
+  const [emergencyClock, setEmergencyClock] = useState(Date.now());
 
   const [loading, setLoading] = useState(true);
   const [availability, setAvailability] = useState({ admins: false, sessions: false, emergency: false });
@@ -184,6 +190,20 @@ export function AdminsAdmin({ forcedSection = null, notify, refreshSignal = 0, o
   }, [refreshSignal, forcedSection, onLoadingChange]);
 
   useEffect(() => {
+    const boundaries = [emergencyDraft.maintenanceScheduleStart, emergencyDraft.maintenanceScheduleEnd]
+      .filter(Boolean)
+      .map((value) => Date.parse(`${value}:00+07:00`))
+      .filter((value) => Number.isFinite(value) && value > emergencyClock)
+      .sort((a, b) => a - b);
+    if (!boundaries.length) return undefined;
+    const timer = window.setTimeout(
+      () => setEmergencyClock(Date.now()),
+      Math.min(boundaries[0] - emergencyClock + 1000, 2147483000),
+    );
+    return () => window.clearTimeout(timer);
+  }, [emergencyDraft.maintenanceScheduleStart, emergencyDraft.maintenanceScheduleEnd, emergencyClock]);
+
+  useEffect(() => {
     if (!modalOpen || form.mode !== 'promote') return undefined;
     const term = customerLookup.trim();
     if (term.length < 2) {
@@ -213,7 +233,10 @@ export function AdminsAdmin({ forcedSection = null, notify, refreshSignal = 0, o
   const emergencyDirty = (
     emergencyDraft.maintenanceMode !== emergency.maintenanceMode
     || emergencyDraft.registrationLocked !== emergency.registrationLocked
+    || emergencyDraft.ordersEnabled !== emergency.ordersEnabled
     || (emergencyDraft.maintenanceMessage || '').trim() !== (emergency.maintenanceMessage || '').trim()
+    || emergencyDraft.maintenanceScheduleStart !== emergency.maintenanceScheduleStart
+    || emergencyDraft.maintenanceScheduleEnd !== emergency.maintenanceScheduleEnd
   );
 
   const requestStepUp = ({ title, description, confirmLabel, run }) => {
@@ -520,11 +543,18 @@ export function AdminsAdmin({ forcedSection = null, notify, refreshSignal = 0, o
     event.preventDefault();
     const turningOnMaint = emergencyDraft.maintenanceMode && !emergency.maintenanceMode;
     const turningOnLock = emergencyDraft.registrationLocked && !emergency.registrationLocked;
+    const pausingOrders = !emergencyDraft.ordersEnabled && emergency.ordersEnabled;
+    const changingSchedule = emergencyDraft.maintenanceScheduleStart !== emergency.maintenanceScheduleStart
+      || emergencyDraft.maintenanceScheduleEnd !== emergency.maintenanceScheduleEnd;
     const warningNote = turningOnMaint
       ? 'Bật chế độ bảo trì sẽ chặn khách hàng truy cập & đặt hàng trên cửa hàng (Admin vẫn hoạt động bình thường).'
       : turningOnLock
         ? 'Bật khóa đăng ký sẽ tạm ngưng toàn bộ đăng ký mới (email & Google).'
-        : 'Nhập mật khẩu Super Admin để lưu thay đổi công tắc khẩn cấp.';
+        : pausingOrders
+          ? 'Tạm dừng nhận đơn sẽ giữ cửa hàng cho khách xem nhưng chặn tạo đơn mới, kể cả khi gọi API trực tiếp.'
+          : changingSchedule
+            ? 'Lịch sẽ tự bật bảo trì vào thời điểm bắt đầu và tự kết thúc vào thời điểm kết thúc theo giờ Việt Nam.'
+            : 'Nhập mật khẩu Super Admin để lưu thay đổi công tắc khẩn cấp.';
 
     requestStepUp({
       title: 'Xác nhận cập nhật công tắc khẩn cấp',
@@ -535,6 +565,9 @@ export function AdminsAdmin({ forcedSection = null, notify, refreshSignal = 0, o
           maintenanceMode: Boolean(emergencyDraft.maintenanceMode),
           maintenanceMessage: emergencyDraft.maintenanceMessage,
           registrationLocked: Boolean(emergencyDraft.registrationLocked),
+          ordersEnabled: Boolean(emergencyDraft.ordersEnabled),
+          maintenanceScheduleStart: emergencyDraft.maintenanceScheduleStart || '',
+          maintenanceScheduleEnd: emergencyDraft.maintenanceScheduleEnd || '',
           superAdminPassword,
         }, { auth: true });
         notify(payload.message);
@@ -563,13 +596,16 @@ export function AdminsAdmin({ forcedSection = null, notify, refreshSignal = 0, o
   const restoreNormalOperation = () => {
     requestStepUp({
       title: 'Khôi phục hoạt động bình thường',
-      description: 'Tắt chế độ bảo trì cửa hàng và mở lại đăng ký tài khoản mới ngay lập tức. Nhập mật khẩu Super Admin để xác nhận.',
+      description: 'Tắt bảo trì, xóa lịch bảo trì, mở lại đăng ký và tiếp tục nhận đơn ngay lập tức. Nhập mật khẩu Super Admin để xác nhận.',
       confirmLabel: 'Khôi phục ngay',
       run: async (superAdminPassword) => {
         const payload = await api.put('/admin/emergency', {
           maintenanceMode: false,
           maintenanceMessage: emergencyDraft.maintenanceMessage,
           registrationLocked: false,
+          ordersEnabled: true,
+          maintenanceScheduleStart: '',
+          maintenanceScheduleEnd: '',
           superAdminPassword,
         }, { auth: true });
         notify('Đã tắt toàn bộ chế độ khẩn cấp. Cửa hàng hoạt động bình thường.');
@@ -583,7 +619,16 @@ export function AdminsAdmin({ forcedSection = null, notify, refreshSignal = 0, o
   };
 
   const isEditingSelf = form.mode === 'edit' && Number(form.id) === Number(currentUser?.id);
-  const emergencyActive = availability.emergency && (emergency.maintenanceMode || emergency.registrationLocked);
+  const savedStartMs = emergency.maintenanceScheduleStart ? Date.parse(`${emergency.maintenanceScheduleStart}:00+07:00`) : NaN;
+  const savedEndMs = emergency.maintenanceScheduleEnd ? Date.parse(`${emergency.maintenanceScheduleEnd}:00+07:00`) : NaN;
+  const savedScheduleActive = Number.isFinite(savedStartMs) && Number.isFinite(savedEndMs) && emergencyClock >= savedStartMs && emergencyClock < savedEndMs && savedStartMs < savedEndMs;
+  const savedSchedulePending = Number.isFinite(savedStartMs) && Number.isFinite(savedEndMs) && emergencyClock < savedStartMs && savedStartMs < savedEndMs;
+  const emergencyActive = availability.emergency && (emergency.maintenanceMode || savedScheduleActive || emergency.registrationLocked || emergency.ordersEnabled === false || savedSchedulePending);
+  const draftStartMs = emergencyDraft.maintenanceScheduleStart ? Date.parse(`${emergencyDraft.maintenanceScheduleStart}:00+07:00`) : NaN;
+  const draftEndMs = emergencyDraft.maintenanceScheduleEnd ? Date.parse(`${emergencyDraft.maintenanceScheduleEnd}:00+07:00`) : NaN;
+  const draftSchedulePending = Number.isFinite(draftStartMs) && Number.isFinite(draftEndMs) && emergencyClock < draftStartMs && draftStartMs < draftEndMs;
+  const draftScheduleActive = Number.isFinite(draftStartMs) && Number.isFinite(draftEndMs) && emergencyClock >= draftStartMs && emergencyClock < draftEndMs && draftStartMs < draftEndMs;
+  const draftMaintenanceActive = emergencyDraft.maintenanceMode || draftScheduleActive;
   const stat = (available, value) => available && value != null ? value : "—";
   const sessionByUserId = useMemo(
     () => new Map(sessionRows.map((s) => [Number(s.userId), s])),
@@ -944,20 +989,20 @@ export function AdminsAdmin({ forcedSection = null, notify, refreshSignal = 0, o
             <form className="hp-sa-emergency-layout" onSubmit={saveEmergency}>
               <div className="hp-sa-emergency-main">
                 {/* Switch Card 1: Maintenance Mode */}
-                <section className={`admin-panel hp-admin-panel hp-sa-switch-panel ${emergencyDraft.maintenanceMode ? 'is-danger' : ''}`}>
+                <section className={`admin-panel hp-admin-panel hp-sa-switch-panel ${draftMaintenanceActive ? 'is-danger' : ''}`}>
                   <div className="hp-sa-switch-row">
                     <div className="hp-sa-switch-copy">
                       <div>
                         <div className="hp-sa-switch-title">
                           <h3>Chế độ bảo trì cửa hàng</h3>
-                          <span className={`status-badge ${emergencyDraft.maintenanceMode ? 'status-badge--cancelled' : 'status-badge--completed'}`}>
-                            {emergencyDraft.maintenanceMode ? 'Đang bật bảo trì' : 'Đang hoạt động'}
+                          <span className={`status-badge ${draftMaintenanceActive ? 'status-badge--cancelled' : draftSchedulePending ? 'status-badge--pending' : 'status-badge--completed'}`}>
+                            {draftMaintenanceActive ? 'Đang bảo trì' : draftSchedulePending ? 'Đã hẹn lịch' : 'Đang hoạt động'}
                           </span>
                         </div>
                         <p>Khách hàng truy cập cửa hàng sẽ thấy màn hình bảo trì và bị chặn đặt đơn mới. Riêng tài khoản Admin vẫn truy cập bình thường.</p>
                       </div>
                     </div>
-                    <label className="hp-toggle" aria-label="Bật hoặc tắt chế độ bảo trì cửa hàng">
+                    <label className="hp-toggle" aria-label="Bật hoặc tắt bảo trì ngay">
                       <input
                         type="checkbox"
                         checked={Boolean(emergencyDraft.maintenanceMode)}
@@ -992,6 +1037,17 @@ export function AdminsAdmin({ forcedSection = null, notify, refreshSignal = 0, o
                         </button>
                       ))}
                     </div>
+                    <div className="hp-sa-maint-schedule">
+                      <div className="hp-sa-maint-schedule__head">
+                        <strong>Hẹn lịch tự bật / tắt</strong>
+                        <span>Giờ Việt Nam (UTC+7)</span>
+                      </div>
+                      <div className="hp-sa-maint-schedule__fields">
+                        <label>Bắt đầu<input type="datetime-local" value={emergencyDraft.maintenanceScheduleStart || ''} onChange={(e) => setEmergencyDraft((c) => ({ ...c, maintenanceScheduleStart: e.target.value }))} /></label>
+                        <label>Kết thúc<input type="datetime-local" value={emergencyDraft.maintenanceScheduleEnd || ''} onChange={(e) => setEmergencyDraft((c) => ({ ...c, maintenanceScheduleEnd: e.target.value }))} /></label>
+                      </div>
+                      <small>Lịch chạy độc lập với công tắc bảo trì ngay. Để trống cả hai ô để hủy lịch; lịch vẫn chạy sau khi VPS khởi động lại.</small>
+                    </div>
                   </div>
                 </section>
 
@@ -1019,6 +1075,31 @@ export function AdminsAdmin({ forcedSection = null, notify, refreshSignal = 0, o
                     </label>
                   </div>
                 </section>
+
+                {/* Switch Card 3: Pause orders without hiding the storefront */}
+                <section className={`admin-panel hp-admin-panel hp-sa-switch-panel ${!emergencyDraft.ordersEnabled ? 'is-warn' : ''}`}>
+                  <div className="hp-sa-switch-row">
+                    <div className="hp-sa-switch-copy">
+                      <div>
+                        <div className="hp-sa-switch-title">
+                          <h3>Tạm dừng nhận đơn mới</h3>
+                          <span className={`status-badge ${!emergencyDraft.ordersEnabled ? 'status-badge--pending' : 'status-badge--completed'}`}>
+                            {!emergencyDraft.ordersEnabled ? 'Đang tạm dừng' : 'Đang nhận đơn'}
+                          </span>
+                        </div>
+                        <p>Khách vẫn xem sản phẩm và thông tin cửa hàng, nhưng không thể gửi đơn mới. API cũng từ chối tạo đơn.</p>
+                      </div>
+                    </div>
+                    <label className="hp-toggle" aria-label="Tạm dừng hoặc tiếp tục nhận đơn mới">
+                      <input
+                        type="checkbox"
+                        checked={!emergencyDraft.ordersEnabled}
+                        onChange={(e) => setEmergencyDraft((c) => ({ ...c, ordersEnabled: !e.target.checked }))}
+                      />
+                      <span className="hp-toggle__track" aria-hidden="true" />
+                    </label>
+                  </div>
+                </section>
               </div>
 
               {/* Right Sticky Summary & Save Rail */}
@@ -1033,14 +1114,20 @@ export function AdminsAdmin({ forcedSection = null, notify, refreshSignal = 0, o
                 <div className="hp-sa-summary-list">
                   <div className="hp-sa-summary-row">
                     <span>Cửa hàng</span>
-                    <strong className={emergencyDraft.maintenanceMode ? 'is-danger' : 'is-ok'}>
-                      {emergencyDraft.maintenanceMode ? 'Đang bảo trì' : 'Hoạt động'}
+                    <strong className={draftMaintenanceActive ? 'is-danger' : draftSchedulePending ? 'is-warn' : 'is-ok'}>
+                      {draftMaintenanceActive ? 'Đang bảo trì' : draftSchedulePending ? 'Đã hẹn lịch' : 'Hoạt động'}
                     </strong>
                   </div>
                   <div className="hp-sa-summary-row">
                     <span>Đăng ký mới</span>
                     <strong className={emergencyDraft.registrationLocked ? 'is-warn' : 'is-ok'}>
                       {emergencyDraft.registrationLocked ? 'Tạm khóa' : 'Đang mở'}
+                    </strong>
+                  </div>
+                  <div className="hp-sa-summary-row">
+                    <span>Nhận đơn mới</span>
+                    <strong className={emergencyDraft.ordersEnabled ? 'is-ok' : 'is-warn'}>
+                      {emergencyDraft.ordersEnabled ? 'Đang mở' : 'Tạm dừng'}
                     </strong>
                   </div>
                 </div>

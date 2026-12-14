@@ -1,0 +1,470 @@
+.hp-announcement-backdrop {
+  position: fixed;
+  z-index: 1400;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  box-sizing: border-box;
+  min-height: 100vh;
+  min-height: 100dvh;
+  padding: max(20px, env(safe-area-inset-top)) max(20px, env(safe-area-inset-right))
+    max(20px, env(safe-area-inset-bottom)) max(20px, env(safe-area-inset-left));
+  overflow-y: auto;
+  background: rgba(15, 23, 42, 0.58);
+  --hpa-brand: var(--hp-brand, #0284c7);
+  --hpa-brand-hover: var(--hp-brand-hover, #0369a1);
+  --hpa-border: var(--hp-border, #dce8f5);
+  --hpa-surface: var(--hp-surface, #ffffff);
+  --hpa-ink: var(--hp-ink, #0f172a);
+  --hpa-ink-2: var(--hp-ink-2, #334155);
+  --hpa-bg: var(--hp-bg, #f5f9ff);
+  -webkit-backdrop-filter: blur(6px);
+  backdrop-filter: blur(6px);
+  animation: hp-announcement-fade-in 180ms ease-out both;
+}
+
+.hp-announcement-backdrop--contained {
+  position: absolute;
+  z-index: 1;
+  min-height: 0;
+  padding: 16px;
+  border-radius: inherit;
+}
+
+.hp-announcement-backdrop--preview {
+  --hpa-brand: #0789c9;
+  --hpa-brand-hover: #0876ae;
+  --hpa-border: #d8e5f3;
+  --hpa-surface: #ffffff;
+  --hpa-ink: #10233f;
+  --hpa-ink-2: #334b68;
+  --hpa-bg: #f4f8ff;
+}
+
+.hp-announcement {
+  position: relative;
+  display: flex;
+  width: min(100%, 560px);
+  max-height: calc(100vh - 40px);
+  max-height: calc(100dvh - 40px);
+  flex-direction: column;
+  overflow: hidden;
+  border: 1px solid rgba(255, 255, 255, 0.72);
+  border-radius: 22px;
+  background: var(--hpa-surface);
+  color: var(--hpa-ink);
+  box-shadow:
+    0 32px 90px rgba(15, 23, 42, 0.3),
+    0 4px 18px rgba(2, 132, 199, 0.12);
+  animation: hp-announcement-rise-in 220ms cubic-bezier(0.2, 0.8, 0.2, 1) both;
+}
+
+.hp-announcement__head {
+  position: relative;
+  display: flex;
+  flex: 0 0 auto;
+  min-height: 126px;
+  align-items: flex-start;
+  gap: 16px;
+  padding: 25px 26px 23px;
+  overflow: hidden;
+  background: var(--hpa-brand);
+  color: #ffffff;
+  isolation: isolate;
+}
+
+.hp-announcement__head::after {
+  position: absolute;
+  z-index: -1;
+  top: -78px;
+  right: 46px;
+  width: 205px;
+  height: 205px;
+  border: 1px solid rgba(255, 255, 255, 0.11);
+  border-radius: 50%;
+  box-shadow: 0 0 0 24px rgba(255, 255, 255, 0.035), 0 0 0 50px rgba(255, 255, 255, 0.025);
+  content: "";
+  pointer-events: none;
+}
+
+.hp-announcement__brand-mark {
+  position: relative;
+  display: grid;
+  width: 54px;
+  height: 54px;
+  flex: 0 0 54px;
+  place-items: center;
+  border: 1px solid rgba(255, 255, 255, 0.42);
+  border-radius: 16px;
+  background: #ffffff;
+  box-shadow: 0 7px 18px rgba(3, 63, 108, 0.2);
+}
+
+.hp-announcement__brand-mark > img {
+  width: 38px;
+  height: 38px;
+  object-fit: contain;
+}
+
+.hp-announcement__brand-badge {
+  position: absolute;
+  right: -6px;
+  bottom: -5px;
+  display: grid;
+  width: 23px;
+  height: 23px;
+  place-items: center;
+  border: 2px solid var(--hpa-brand);
+  border-radius: 50%;
+  background: #ffffff;
+  color: var(--hpa-brand);
+}
+
+.hp-announcement__heading {
+  min-width: 0;
+  flex: 1;
+  padding: 1px 44px 0 0;
+}
+
+.hp-announcement__eyebrow {
+  display: inline-flex;
+  max-width: 100%;
+  align-items: center;
+  gap: 7px;
+  margin-bottom: 8px;
+  color: rgba(255, 255, 255, 0.92);
+  font-size: 11px;
+  font-weight: 800;
+  letter-spacing: 0.075em;
+  line-height: 1.35;
+  text-transform: uppercase;
+  overflow-wrap: anywhere;
+}
+
+.hp-announcement__eyebrow::before {
+  width: 7px;
+  height: 7px;
+  flex: 0 0 7px;
+  border-radius: 50%;
+  background: #a7f3d0;
+  box-shadow: 0 0 0 3px rgba(167, 243, 208, 0.16);
+  content: "";
+}
+
+.hp-announcement__heading h2 {
+  display: -webkit-box;
+  overflow: hidden;
+  margin: 0;
+  color: #ffffff;
+  font-size: clamp(19px, 3.2vw, 23px);
+  font-weight: 800;
+  letter-spacing: -0.025em;
+  line-height: 1.25;
+  overflow-wrap: anywhere;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 3;
+}
+
+.hp-announcement__type {
+  display: inline-flex;
+  align-items: center;
+  margin-top: 8px;
+  color: rgba(255, 255, 255, 0.82);
+  font-size: 12px;
+  font-weight: 650;
+}
+
+.hp-announcement__close {
+  position: absolute;
+  top: 18px;
+  right: 18px;
+  display: grid;
+  width: 36px;
+  height: 36px;
+  flex: 0 0 36px;
+  place-items: center;
+  border: 1px solid rgba(255, 255, 255, 0.12);
+  border-radius: 50%;
+  background: rgba(255, 255, 255, 0.16);
+  color: #ffffff;
+  cursor: pointer;
+  transition: background-color 150ms ease, transform 150ms ease;
+}
+
+.hp-announcement__close:hover {
+  transform: rotate(5deg);
+  background: rgba(255, 255, 255, 0.26);
+}
+
+.hp-announcement__body {
+  min-height: 0;
+  padding: 22px 24px;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+}
+
+.hp-announcement__body p {
+  margin: 0;
+  padding: 17px 18px;
+  border: 1px solid var(--hpa-border);
+  border-radius: 15px;
+  background: var(--hpa-bg);
+  color: var(--hpa-ink-2);
+  font-size: 14px;
+  line-height: 1.75;
+  overflow-wrap: anywhere;
+  white-space: pre-wrap;
+}
+
+.hp-announcement__footer {
+  display: flex;
+  flex: 0 0 auto;
+  flex-wrap: wrap;
+  gap: 10px;
+  justify-content: flex-end;
+  padding: 14px 24px 20px;
+  border-top: 1px solid var(--hpa-border);
+  background: #ffffff;
+}
+
+.hp-announcement__action {
+  display: inline-flex;
+  min-height: 48px;
+  align-items: center;
+  justify-content: center;
+  padding: 0 18px;
+  border: 1px solid var(--hpa-brand);
+  border-radius: 12px;
+  background: #ffffff;
+  color: var(--hpa-brand);
+  font-size: 14px;
+  font-weight: 750;
+  text-align: center;
+  text-decoration: none;
+}
+
+.hp-announcement__action:hover { background: var(--hpa-bg); }
+
+.hp-announcement__acknowledge {
+  display: inline-flex;
+  min-width: 148px;
+  min-height: 48px;
+  align-items: center;
+  justify-content: center;
+  gap: 9px;
+  padding: 0 21px;
+  border: 1px solid var(--hpa-brand);
+  border-radius: 12px;
+  background: var(--hpa-brand);
+  color: #ffffff;
+  font: inherit;
+  font-size: 14px;
+  font-weight: 750;
+  cursor: pointer;
+  box-shadow: 0 8px 18px rgba(2, 132, 199, 0.2);
+  transition: background-color 150ms ease, box-shadow 150ms ease, transform 150ms ease;
+}
+
+.hp-announcement__acknowledge:hover {
+  transform: translateY(-1px);
+  border-color: var(--hpa-brand-hover);
+  background: var(--hpa-brand-hover);
+  box-shadow: 0 11px 22px rgba(2, 132, 199, 0.25);
+}
+
+@keyframes hp-announcement-fade-in {
+  from { opacity: 0; }
+  to { opacity: 1; }
+}
+
+@keyframes hp-announcement-rise-in {
+  from { opacity: 0; transform: translateY(12px) scale(0.985); }
+  to { opacity: 1; transform: translateY(0) scale(1); }
+}
+
+@media (max-width: 600px) {
+  html.hp-user-theme .hp-announcement-backdrop:not(.hp-announcement-backdrop--contained) {
+    place-items: center;
+    padding: max(14px, env(safe-area-inset-top)) max(14px, env(safe-area-inset-right))
+      max(14px, env(safe-area-inset-bottom)) max(14px, env(safe-area-inset-left));
+  }
+
+  html.hp-user-theme .hp-announcement {
+    width: 100%;
+    max-height: calc(100vh - 28px);
+    max-height: calc(100dvh - 28px);
+    border-radius: 19px;
+  }
+
+  html.hp-user-theme .hp-announcement__head {
+    min-height: 0;
+    gap: 13px;
+    padding: 19px 17px 18px;
+  }
+
+  html.hp-user-theme .hp-announcement__brand-mark {
+    width: 47px;
+    height: 47px;
+    flex-basis: 47px;
+    border-radius: 14px;
+  }
+
+  html.hp-user-theme .hp-announcement__brand-mark > img {
+    width: 33px;
+    height: 33px;
+  }
+
+  html.hp-user-theme .hp-announcement__heading {
+    padding: 1px 42px 0 0;
+  }
+
+  html.hp-user-theme .hp-announcement__eyebrow {
+    margin-bottom: 6px;
+    font-size: 9.5px;
+    letter-spacing: 0.055em;
+  }
+
+  html.hp-user-theme .hp-announcement__heading h2 {
+    font-size: clamp(17px, 5vw, 20px);
+  }
+
+  html.hp-user-theme .hp-announcement__type {
+    margin-top: 6px;
+    font-size: 11.5px;
+  }
+
+  html.hp-user-theme .hp-announcement__close {
+    top: 12px;
+    right: 12px;
+    width: 32px;
+    height: 32px;
+  }
+
+  html.hp-user-theme .hp-announcement__body {
+    padding: 16px 17px;
+  }
+
+  html.hp-user-theme .hp-announcement__body p {
+    padding: 14px;
+    border-radius: 13px;
+    font-size: 13.5px;
+    line-height: 1.65;
+  }
+
+  html.hp-user-theme .hp-announcement__footer {
+    padding: 12px 17px max(15px, env(safe-area-inset-bottom));
+  }
+
+  html.hp-user-theme .hp-announcement__acknowledge {
+    width: 100%;
+    min-height: 46px;
+  }
+}
+
+@media (max-width: 360px) {
+  html.hp-user-theme .hp-announcement__head {
+    gap: 11px;
+    padding-inline: 14px;
+  }
+
+  html.hp-user-theme .hp-announcement__brand-mark {
+    width: 42px;
+    height: 42px;
+    flex-basis: 42px;
+  }
+
+  html.hp-user-theme .hp-announcement__brand-mark > img {
+    width: 30px;
+    height: 30px;
+  }
+
+  html.hp-user-theme .hp-announcement__heading {
+    padding-right: 38px;
+  }
+
+  html.hp-user-theme .hp-announcement__eyebrow {
+    font-size: 9px;
+  }
+}
+
+.hp-announcement-backdrop--mobile .hp-announcement {
+  width: 100%;
+  max-height: calc(100% - 0px);
+  border-radius: 19px;
+}
+
+.hp-announcement-backdrop--mobile .hp-announcement__head {
+  min-height: 0;
+  gap: 13px;
+  padding: 19px 17px 18px;
+}
+
+.hp-announcement-backdrop--mobile .hp-announcement__brand-mark {
+  width: 47px;
+  height: 47px;
+  flex-basis: 47px;
+  border-radius: 14px;
+}
+
+.hp-announcement-backdrop--mobile .hp-announcement__brand-mark > img {
+  width: 33px;
+  height: 33px;
+}
+
+.hp-announcement-backdrop--mobile .hp-announcement__heading {
+  padding: 1px 42px 0 0;
+}
+
+.hp-announcement-backdrop--mobile .hp-announcement__eyebrow {
+  margin-bottom: 6px;
+  font-size: 9.5px;
+  letter-spacing: 0.055em;
+}
+
+.hp-announcement-backdrop--mobile .hp-announcement__heading h2 {
+  font-size: clamp(17px, 5vw, 20px);
+}
+
+.hp-announcement-backdrop--mobile .hp-announcement__type {
+  margin-top: 6px;
+  font-size: 11.5px;
+}
+
+.hp-announcement-backdrop--mobile .hp-announcement__close {
+  top: 12px;
+  right: 12px;
+  width: 32px;
+  height: 32px;
+}
+
+.hp-announcement-backdrop--mobile .hp-announcement__body {
+  padding: 16px 17px;
+}
+
+.hp-announcement-backdrop--mobile .hp-announcement__body p {
+  padding: 14px;
+  border-radius: 13px;
+  font-size: 13.5px;
+  line-height: 1.65;
+}
+
+.hp-announcement-backdrop--mobile .hp-announcement__footer {
+  padding: 12px 17px max(15px, env(safe-area-inset-bottom));
+}
+
+.hp-announcement-backdrop--mobile .hp-announcement__acknowledge {
+  width: 100%;
+  min-height: 46px;
+}
+
+.hp-announcement-backdrop--mobile .hp-announcement__action { width: 100%; min-height: 44px; }
+
+@media (prefers-reduced-motion: reduce) {
+  html.hp-user-theme .hp-announcement-backdrop,
+  html.hp-user-theme .hp-announcement,
+  html.hp-user-theme .hp-announcement__close,
+  html.hp-user-theme .hp-announcement__acknowledge {
+    animation: none;
+    transition: none;
+  }
+}

@@ -11,7 +11,7 @@ const enforceMaintenanceForCustomers = asyncHandler(async (req, _res, next) => {
     return next();
   }
   const controls = await getSystemControls();
-  if (controls.maintenanceMode) {
+  if (controls.maintenanceActive) {
     throw new AppError(controls.maintenanceMessage, 503);
   }
   return next();

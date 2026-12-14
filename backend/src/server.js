@@ -6,6 +6,7 @@ import { startMaintenance } from './services/maintenance.js';
 import { ensureNotificationTable } from './services/notifications.js';
 import { ensureCatalogColumns } from './services/catalogSchema.js';
 import { ensurePasswordResetTable } from './services/passwordReset.js';
+import { ensureStoreAnnouncements } from './services/storeAnnouncements.js';
 
 const start = async () => {
   try {
@@ -13,6 +14,7 @@ const start = async () => {
     await ensureCatalogColumns();
     await ensureNotificationTable();
     await ensurePasswordResetTable();
+    await ensureStoreAnnouncements();
     console.log('Da ket noi MySQL');
     const server = createServer(app);
 

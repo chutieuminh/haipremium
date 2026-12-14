@@ -19,4 +19,5 @@ export { Review } from './Review.js';
 export { Setting } from './Setting.js';
 export { AuditLog } from './AuditLog.js';
 export { Notification } from './Notification.js';
+export { StoreAnnouncement } from './StoreAnnouncement.js';
 export { Op } from 'sequelize';

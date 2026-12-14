@@ -28,6 +28,7 @@ const tabSlugToLabel = {
   coupons: "Mã giảm giá",
   users: "Khách hàng",
   settings: "Cấu hình website",
+  announcements: "Thông báo cửa hàng",
   security: "Bảo mật",
   "system-health": "Tình trạng hệ thống",
   "system-backups": "Sao lưu dữ liệu",
@@ -57,6 +58,7 @@ const SELF_FETCHING_TABS = new Set([
   "Phiên đăng nhập",
   "Công tắc khẩn cấp",
   "Nhật ký hoạt động",
+  "Thông báo cửa hàng",
 ]);
 
 const resolveRequestedTabLabel = (params) => {

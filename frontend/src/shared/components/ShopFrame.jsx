@@ -1,4 +1,3 @@
-import { scheduled } from '../utils/websiteSettings';
 import { assetUrl } from '../../services/api/client';
 import { useEffect, useRef, useState } from 'react';
 import { Link, useLocation, useNavigate } from 'react-router-dom';
@@ -9,6 +8,7 @@ import { useNotify } from "../../features/checkout/StoreContext";
 import { useAuth } from "../../features/auth/AuthContext";
 import { useCatalog } from "../../features/catalog/CatalogContext";
 import NotificationCenter from "../../features/notifications/components/NotificationCenter";
+import GlobalAnnouncement from "../../features/notifications/components/GlobalAnnouncement";
 
 const groups = [
   { label: 'CỬA HÀNG', items: [['/', Store, 'Cửa hàng']] },
@@ -225,8 +225,11 @@ export default function ShopFrame({ children }) {
           </div>
         </header>
 
-        {scheduled(settings,'banner',clock)&&settings.banner_text&&<div className="hp-site-banner" role="status">{settings.banner_text}</div>}
-        {scheduled(settings,'notice',clock)&&settings.notice_message&&<div className={"hp-site-notice hp-site-notice--"+(settings.notice_type||"general")} role="status"><strong>{settings.notice_title||'Thông báo'}</strong><p>{settings.notice_message}</p></div>}
+        <GlobalAnnouncement
+          settings={settings}
+          now={clock}
+          defer={['/checkout', '/reset-password'].includes(location.pathname)}
+        />
         <main key={location.pathname} className={location.pathname === '/' ? 'shop-content hp-route-enter' : 'shop-content shop-content--route hp-route-enter'}>
           {location.pathname === '/' ? children : <section className="shop-route-content">{children}</section>}
         </main>

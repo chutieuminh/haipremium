@@ -37,6 +37,3 @@ export async function getWebsiteSettings({transaction}={}){
   const rows=await Setting.findAll({where:{key:keys},attributes:['key','value','type'],transaction});
   return {...defaults,...Object.fromEntries(rows.filter(row=>keys.includes(row.key)&&row.type!=='secret').map(row=>[row.key,row.value]))};
 }
-export function isScheduled(settings,prefix,now=Date.now()){
-  return settings[prefix+'_enabled']==='true'&&(!settings[prefix+'_start']||Date.parse(settings[prefix+'_start']+'+07:00')<=now)&&(!settings[prefix+'_end']||Date.parse(settings[prefix+'_end']+'+07:00')>now);
-}

@@ -1,5 +1,5 @@
 import { assetUrl } from '../../services/api/client';
-import { useLayoutEffect, useState } from 'react';
+import { useEffect, useLayoutEffect, useState } from 'react';
 import { Link, useLocation } from 'react-router-dom';
 import {
   ArrowUpRight,
@@ -16,8 +16,29 @@ export default function MaintenanceGate({ children }) {
   const { user, openAuthModal } = useAuth();
   const location = useLocation();
   const [checking, setChecking] = useState(false);
+  const [scheduleTick, setScheduleTick] = useState(0);
 
   const isMaintenance = settings?.maintenance_mode === 'true';
+  useEffect(() => {
+    const boundaries = [settings?.maintenance_starts_at, settings?.maintenance_ends_at]
+      .filter(Boolean)
+      .map((value) => Date.parse(`${value}:00+07:00`))
+      .filter((value) => Number.isFinite(value) && value > Date.now())
+      .sort((a, b) => a - b);
+    if (!boundaries.length) return undefined;
+    const timer = window.setTimeout(() => {
+      setScheduleTick((value) => value + 1);
+      void reloadContent();
+    }, Math.min(boundaries[0] - Date.now() + 1000, 2147483000));
+    return () => window.clearTimeout(timer);
+  }, [settings?.maintenance_starts_at, settings?.maintenance_ends_at, scheduleTick, reloadContent]);
+  useEffect(() => {
+    if (location.pathname.startsWith('/admin') || location.pathname === '/login') return undefined;
+    const timer = window.setInterval(() => {
+      if (document.visibilityState === 'visible') void reloadContent();
+    }, 60000);
+    return () => window.clearInterval(timer);
+  }, [location.pathname, reloadContent]);
   const isAdminRoute = location.pathname.startsWith('/admin') || location.pathname === '/login';
   const isAdminUser = user?.role === 'admin';
   const showMaintenanceScreen = isMaintenance && !isAdminRoute && !isAdminUser;

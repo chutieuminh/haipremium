@@ -5,19 +5,9 @@ import { formatCurrency } from "../productData";
 import { useStore } from "../../checkout/StoreContext";
 import { assetUrl } from "../../../services/api/client";
 import { createMicroTiltHandlers } from "../../../shared/utils/tactile3d";
+import { getProductBadge } from '../productBadge';
 
 const cardTilt = createMicroTiltHandlers(3);
-
-function getBadge(product) {
-  if (!product.badge) return null;
-  const value = String(product.badge).trim().toLocaleLowerCase('vi-VN');
-
-  if (value === 'hot' || value === 'nổi bật') return { type: 'hot', label: 'HOT' };
-  if (value === 'mới' || value === 'moi') return { type: 'new', label: 'Mới' };
-  if (value === 'bán chạy' || value === 'ban chay') return { type: 'best-seller', label: 'Bán chạy' };
-
-  return null;
-}
 
 export default function ProductCard({ product }) {
   const { settings }=useCatalog();
@@ -27,7 +17,7 @@ export default function ProductCard({ product }) {
   const price = Number(product.price ?? product.basePrice ?? 0);
   const discount = originalPrice > price ? Math.round((1 - price / originalPrice) * 100) : 0;
 
-  const badge = getBadge(product);
+  const badge = getProductBadge(product);
 
   return (
     <article
@@ -39,13 +29,14 @@ export default function ProductCard({ product }) {
         <Link to={`/products/${product.slug}`} className="product-card__logo-link">
           <img src={assetUrl(product.logo)||'/assets/brand-icon.svg'} alt={`Logo ${product.name}`} loading="lazy" />
         </Link>
-        {badge && <span className={`product-card__badge product-card__badge--${badge.type}`}>
+        {badge && settings.product_badges_visible !== 'false' && <span className={`product-card__badge product-card__badge--${badge.type}`}>
           {badge.label}
         </span>}
 
       </div>
       <div className="product-card__body">
         <Link className="product-card__name" to={`/products/${product.slug}`}>{product.name}</Link>
+        {settings.product_short_description_visible === 'true' && product.shortDescription?.trim() && <p className="product-card__short-description">{product.shortDescription}</p>}
         {settings.sales_visible!=='false'&&Number.isFinite(Number(product.soldCount))&&<small>{Number(product.soldCount)} lượt bán</small>}
         <div className="product-card__price">
           <div><strong>{product.packages?.length?formatCurrency(price):'Tạm ngừng bán'}</strong>{product.packages?.length>0&&originalPrice > price && <del>{formatCurrency(originalPrice)}</del>}</div>

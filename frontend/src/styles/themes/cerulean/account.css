@@ -309,6 +309,11 @@ html.hp-user-theme .acc-card-clean__head {
   border-bottom: 1px solid #edf3fa;
 }
 
+html.hp-user-theme .acc-card-clean__head > div {
+  min-width: 0;
+  flex: 1 1 200px;
+}
+
 html.hp-user-theme .acc-card-clean__head h1,
 html.hp-user-theme .acc-card-clean__head h2 {
   margin: 0;
@@ -466,10 +471,13 @@ html.hp-user-theme .acc-svc-row__btn:hover {
 /* Recent Orders inside Overview */
 html.hp-user-theme .acc-recent-list {
   display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  min-width: 0;
 }
 
 html.hp-user-theme .acc-recent-item {
   width: 100%;
+  min-width: 0;
   display: flex;
   align-items: center;
   justify-content: space-between;
@@ -498,8 +506,10 @@ html.hp-user-theme .acc-recent-item:hover strong {
 }
 
 html.hp-user-theme .acc-recent-item__left {
+  flex: 1 1 auto;
   min-width: 0;
   display: grid;
+  grid-template-columns: minmax(0, 1fr);
   gap: 3px;
 }
 
@@ -762,8 +772,15 @@ html.hp-user-theme .acc-inline-security svg {
 }
 
 /* Services & Renew Section Header Hierarchy */
+html.hp-user-theme .acc-section {
+  grid-template-columns: minmax(0, 1fr);
+  min-width: 0;
+}
+
 html.hp-user-theme .acc-section-head--stacked {
   display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  min-width: 0;
   gap: 14px;
   padding: 18px 22px;
 }

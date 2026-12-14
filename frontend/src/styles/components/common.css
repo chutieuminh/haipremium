@@ -363,6 +363,16 @@
 .product-card__name:hover {
   color: var(--primary);
 }
+.product-card__short-description {
+  display: -webkit-box;
+  overflow: hidden;
+  margin: -4px 0 10px;
+  color: var(--muted, #64748b);
+  font-size: 12px;
+  line-height: 1.45;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+}
 .rating-row {
   display: flex;
   align-items: center;

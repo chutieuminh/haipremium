@@ -22,6 +22,13 @@ import {
 } from '../../services/validation.js';
 import { assertUniquePhone } from '../auth/phone.service.js';
 
+const isValidVietnamDateTime = (value) => {
+  if (!/^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}$/.test(value)) return false;
+  const timestamp = Date.parse(`${value}:00+07:00`);
+  return Number.isFinite(timestamp)
+    && new Date(timestamp + 7 * 60 * 60 * 1000).toISOString().slice(0, 16) === value;
+};
+
 const serializeAdminAccount = (record) => {
   const plain = record.get ? record.get({ plain: true }) : { ...record };
   return {
@@ -496,30 +503,54 @@ export const getEmergencyControls = async (_req, res) => {
 export const putEmergencyControls = async (req, res) => {
   await verifyStepUpPassword(req, 'ADMIN_EMERGENCY_CONTROLS');
 
-  const { maintenanceMode, maintenanceMessage, registrationLocked } = req.body || {};
+  const { maintenanceMode, maintenanceMessage, registrationLocked, ordersEnabled, maintenanceScheduleStart, maintenanceScheduleEnd } = req.body || {};
   if (maintenanceMode !== undefined && typeof maintenanceMode !== 'boolean') {
     throw new AppError('Giá trị chế độ bảo trì không hợp lệ.', 422);
   }
   if (registrationLocked !== undefined && typeof registrationLocked !== 'boolean') {
     throw new AppError('Giá trị khóa đăng ký không hợp lệ.', 422);
   }
+  if (ordersEnabled !== undefined && typeof ordersEnabled !== 'boolean') {
+    throw new AppError('Giá trị nhận đơn không hợp lệ.', 422);
+  }
   if (maintenanceMessage !== undefined && (typeof maintenanceMessage !== 'string' || maintenanceMessage.length > 600)) {
     throw new AppError('Thông báo bảo trì tối đa 600 ký tự.', 422);
   }
 
+  const scheduleStart = maintenanceScheduleStart === undefined ? undefined : String(maintenanceScheduleStart || '').trim();
+  const scheduleEnd = maintenanceScheduleEnd === undefined ? undefined : String(maintenanceScheduleEnd || '').trim();
   const before = await getSystemControls({ fresh: true });
+  if (scheduleStart !== undefined || scheduleEnd !== undefined) {
+    const nextStart = scheduleStart ?? before.maintenanceScheduleStart;
+    const nextEnd = scheduleEnd ?? before.maintenanceScheduleEnd;
+    if (Boolean(nextStart) !== Boolean(nextEnd)) {
+      throw new AppError('Lịch bảo trì cần có cả thời điểm bắt đầu và kết thúc.', 422);
+    }
+    if (nextStart && !isValidVietnamDateTime(nextStart)) {
+      throw new AppError('Thời điểm bắt đầu bảo trì không hợp lệ.', 422);
+    }
+    if (nextEnd && !isValidVietnamDateTime(nextEnd)) {
+      throw new AppError('Thời điểm kết thúc bảo trì không hợp lệ.', 422);
+    }
+    if (nextStart && Date.parse(`${nextStart}:00+07:00`) >= Date.parse(`${nextEnd}:00+07:00`)) {
+      throw new AppError('Thời điểm kết thúc phải sau thời điểm bắt đầu.', 422);
+    }
+  }
+
   await sequelize.transaction(async (transaction) => {
     await lockSuperActor(req, transaction);
-    await saveSystemControls({ maintenanceMode, maintenanceMessage, registrationLocked }, transaction);
+    await saveSystemControls({ maintenanceMode, maintenanceMessage, registrationLocked, ordersEnabled, maintenanceScheduleStart: scheduleStart, maintenanceScheduleEnd: scheduleEnd }, transaction);
   });
 
   invalidateSystemControlsCache();
   const next = await getSystemControls({ fresh: true });
-  const changes = buildFieldChanges(before, next, ['maintenanceMode', 'registrationLocked', 'maintenanceMessage']);
+  const changes = buildFieldChanges(before, next, ['maintenanceMode', 'maintenanceActive', 'registrationLocked', 'ordersEnabled', 'maintenanceMessage', 'maintenanceScheduleStart', 'maintenanceScheduleEnd']);
   await audit(req, 'ADMIN_EMERGENCY_UPDATED', 'Setting', null, {
     targetLabel: 'Công tắc khẩn cấp',
     maintenanceMode: next.maintenanceMode,
+    maintenanceActive: next.maintenanceActive,
     registrationLocked: next.registrationLocked,
+    ordersEnabled: next.ordersEnabled,
     changes,
   });
   return success(res, next, 'Đã cập nhật công tắc khẩn cấp hệ thống.');

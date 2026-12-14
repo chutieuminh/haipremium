@@ -26,30 +26,6 @@
         "Favicon",
         "image",
         ""
-      ],
-      [
-        "business_name",
-        "Tên đơn vị kinh doanh",
-        "text",
-        ""
-      ],
-      [
-        "business_address",
-        "Địa chỉ",
-        "text",
-        ""
-      ],
-      [
-        "site_description",
-        "Giới thiệu cửa hàng",
-        "textarea",
-        ""
-      ],
-      [
-        "copyright",
-        "Nội dung bản quyền",
-        "text",
-        ""
       ]
     ]
   ],
@@ -58,38 +34,8 @@
     "Giao diện cửa hàng",
     [
       [
-        "banner_enabled",
-        "Hiện banner",
-        "boolean",
-        "false"
-      ],
-      [
-        "banner_text",
-        "Nội dung banner",
-        "textarea",
-        ""
-      ],
-      [
-        "banner_start",
-        "Bắt đầu (giờ Việt Nam)",
-        "datetime",
-        ""
-      ],
-      [
-        "banner_end",
-        "Kết thúc (giờ Việt Nam)",
-        "datetime",
-        ""
-      ],
-      [
-        "contact_widget_enabled",
-        "Hiện nút hỗ trợ nổi",
-        "boolean",
-        "true"
-      ],
-      [
         "default_product",
-        "Sản phẩm mặc định (slug)",
+        "Sản phẩm nổi bật trang chủ",
         "text",
         "chatgpt-plus"
       ],
@@ -104,6 +50,18 @@
         "Hiện lượt bán",
         "boolean",
         "true"
+      ],
+      [
+        "product_badges_visible",
+        "Hiện nhãn sản phẩm",
+        "boolean",
+        "true"
+      ],
+      [
+        "product_short_description_visible",
+        "Hiện mô tả ngắn",
+        "boolean",
+        "false"
       ]
     ]
   ],
@@ -172,28 +130,10 @@
         "true"
       ],
       [
-        "support_open",
-        "Giờ mở cửa",
-        "time",
-        "08:00"
-      ],
-      [
-        "support_close",
-        "Giờ đóng cửa",
-        "time",
-        "23:00"
-      ],
-      [
-        "support_days",
-        "Ngày hỗ trợ",
-        "days",
-        "1,2,3,4,5,6,0"
-      ],
-      [
-        "support_response",
-        "Thời gian phản hồi dự kiến",
-        "text",
-        "3–10 phút"
+        "contact_widget_enabled",
+        "Hiện nút hỗ trợ nổi",
+        "boolean",
+        "true"
       ]
     ]
   ],
@@ -287,49 +227,8 @@
   ],
   [
     "notifications",
-    "Thông báo",
+    "Thông báo đơn & gia hạn",
     [
-      [
-        "notice_enabled",
-        "Hiện thông báo cửa hàng",
-        "boolean",
-        "false"
-      ],
-      [
-        "notice_title",
-        "Tiêu đề",
-        "text",
-        ""
-      ],
-      [
-        "notice_message",
-        "Nội dung",
-        "textarea",
-        ""
-      ],
-      [
-        "notice_type",
-        "Loại thông báo",
-        "select",
-        "general",
-        [
-          "general",
-          "promotion",
-          "policy"
-        ]
-      ],
-      [
-        "notice_start",
-        "Bắt đầu (giờ Việt Nam)",
-        "datetime",
-        ""
-      ],
-      [
-        "notice_end",
-        "Kết thúc (giờ Việt Nam)",
-        "datetime",
-        ""
-      ],
       [
         "notify_order_created",
         "Thông báo đơn mới",
@@ -366,6 +265,12 @@
     "seo",
     "SEO",
     [
+      [
+        "site_description",
+        "Mô tả website (dự phòng SEO)",
+        "textarea",
+        ""
+      ],
       [
         "seo_title",
         "Tiêu đề SEO",

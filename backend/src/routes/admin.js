@@ -14,6 +14,7 @@ import registerAuditLogsRoutes from "../modules/audit-logs/admin.routes.js";
 
 import registerOperations from "../modules/operations/admin.routes.js";
 import registerAdminsRoutes from "../modules/admins/admin.routes.js";
+import registerAnnouncementsRoutes from "../modules/announcements/admin.routes.js";
 
 const adminLimiter = rateLimit({
   windowMs: 15 * 60 * 1000,
@@ -43,5 +44,6 @@ registerSettingsRoutes(router);
 registerAuditLogsRoutes(router);
 registerOperations(router);
 registerAdminsRoutes(router);
+registerAnnouncementsRoutes(router);
 
 export default router;

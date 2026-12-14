@@ -7,7 +7,7 @@ export const ADMIN_PERMISSIONS = [
   { key: 'packages', label: 'Gói sản phẩm', desc: 'Quản lý giá bán, giá vốn, bảo hành & combo' },
   { key: 'coupons', label: 'Mã giảm giá', desc: 'Tạo, sửa & bật/tắt mã khuyến mãi' },
   { key: 'users', label: 'Khách hàng', desc: 'Xem hồ sơ, sửa, khóa & xóa khách hàng' },
-  { key: 'settings', label: 'Cấu hình website', desc: 'Chỉnh thông tin thương hiệu, liên hệ & chính sách' },
+  { key: 'settings', label: 'Cấu hình website & thông báo', desc: 'Chỉnh thương hiệu, nội dung cửa hàng và popup thông báo' },
   { key: 'audit', label: 'Nhật ký hoạt động', desc: 'Xem lịch sử thao tác quản trị hệ thống' },
 ];
 
@@ -46,6 +46,7 @@ export const TAB_PERMISSIONS = {
   'Mã giảm giá': 'coupons',
   'Khách hàng': 'users',
   'Cấu hình website': 'settings',
+  'Thông báo cửa hàng': 'settings',
   'Bảo mật': null,
   'Tình trạng hệ thống': '__super_admin__',
   'Sao lưu dữ liệu': '__super_admin__',
@@ -66,6 +67,7 @@ export const TAB_ORDER = [
   'Mã giảm giá',
   'Khách hàng',
   'Cấu hình website',
+  'Thông báo cửa hàng',
   'Bảo mật',
   'Tình trạng hệ thống',
   'Sao lưu dữ liệu',

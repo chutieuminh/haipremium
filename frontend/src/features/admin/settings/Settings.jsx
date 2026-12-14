@@ -1,7 +1,9 @@
 import { useEffect, useMemo, useState } from 'react';
-import { ExternalLink } from 'lucide-react';
+import { ExternalLink, Monitor } from 'lucide-react';
 import { api, assetUrl } from '../../../services/api/client';
 import { extractApiError } from '../../auth/authValidation';
+import { useCatalog } from '../../catalog/CatalogContext';
+import { StorefrontPreview } from './StorefrontPreview';
 import schema from './websiteSettings.json';
 import { Field } from '../shared/Shared';
 
@@ -12,6 +14,7 @@ const groupKeysMap = Object.fromEntries(schema.map(([id, , items]) => [id, items
 const SELECT_LABELS = {
   general: 'Thông báo chung',
   promotion: 'Khuyến mãi',
+  policy: 'Chính sách',
 };
 
 const WEEK_DAYS = [
@@ -62,8 +65,59 @@ function ToggleRow({ label, hint, checked, onChange }) {
   );
 }
 
-function ImageUploader({ label, hint, value, uploading, wide = false, onUpload, onChange }) {
-  const previewSrc = value ? assetUrl(value) : '';
+function imageRatio(width, height) {
+  const gcd = (a, b) => (b ? gcd(b, a % b) : a);
+  const divisor = gcd(width, height);
+  return `${width / divisor}:${height / divisor}`;
+}
+
+function ImageUploader({ label, hint, value, uploading, wide = false, imageKind, onUpload, onChange }) {
+  const [localPreview, setLocalPreview] = useState('');
+  const [inspection, setInspection] = useState(null);
+  const [inspectionError, setInspectionError] = useState('');
+  const [inspecting, setInspecting] = useState(false);
+  const previewSrc = localPreview || (value ? assetUrl(value) : '');
+
+  useEffect(() => () => {
+    if (localPreview) URL.revokeObjectURL(localPreview);
+  }, [localPreview]);
+
+  const inspectAndUpload = async (file) => {
+    setInspectionError('');
+    setInspection(null);
+    if (file.size > 5 * 1024 * 1024) {
+      setLocalPreview('');
+      setInspectionError('Ảnh vượt quá giới hạn 5 MB. Hãy chọn ảnh nhẹ hơn.');
+      return;
+    }
+    const objectUrl = URL.createObjectURL(file);
+    setLocalPreview(objectUrl);
+    setInspecting(true);
+    try {
+      const dimensions = await new Promise((resolve, reject) => {
+        const image = new Image();
+        image.onload = () => resolve({ width: image.naturalWidth, height: image.naturalHeight });
+        image.onerror = () => reject(new Error('Không thể đọc ảnh này. Hãy chọn tệp PNG, JPG hoặc WebP hợp lệ.'));
+        image.src = objectUrl;
+      });
+      const warnings = [];
+      if (imageKind === 'favicon' && (dimensions.width !== dimensions.height || dimensions.width < 64)) {
+        warnings.push('Favicon nên là ảnh vuông và có kích thước tối thiểu 64 × 64 px.');
+      }
+      if (imageKind === 'logo' && (dimensions.width < 128 || dimensions.height < 64)) {
+        warnings.push('Logo có thể bị mờ khi hiển thị; nên dùng ảnh rộng ít nhất 128 px và cao ít nhất 64 px.');
+      }
+      setInspection({ ...dimensions, ratio: imageRatio(dimensions.width, dimensions.height), size: file.size, warnings });
+      setInspecting(false);
+      const uploaded = await onUpload(file);
+      if (uploaded) setLocalPreview('');
+    } catch (error) {
+      setInspectionError(error.message || 'Không thể kiểm tra ảnh.');
+    } finally {
+      setInspecting(false);
+    }
+  };
+
   return (
     <div className="as-upload-field">
       <div className="as-field-label-row">
@@ -88,7 +142,7 @@ function ImageUploader({ label, hint, value, uploading, wide = false, onUpload, 
                 onChange={(e) => {
                   const file = e.target.files?.[0];
                   e.target.value = '';
-                  if (file) onUpload(file);
+                  if (file) inspectAndUpload(file);
                 }}
               />
               {uploading ? 'Đang tải lên...' : 'Tải ảnh lên'}
@@ -98,7 +152,7 @@ function ImageUploader({ label, hint, value, uploading, wide = false, onUpload, 
                 type="button"
                 className="as-upload-clear"
                 disabled={Boolean(uploading)}
-                onClick={() => onChange('')}
+                onClick={() => { setLocalPreview(''); setInspection(null); setInspectionError(''); onChange(''); }}
               >
                 Xóa ảnh
               </button>
@@ -109,15 +163,30 @@ function ImageUploader({ label, hint, value, uploading, wide = false, onUpload, 
             className="as-upload-url"
             value={value}
             placeholder="Hoặc dán đường dẫn ảnh HTTPS..."
-            onChange={(e) => onChange(e.target.value)}
+            onChange={(e) => { setLocalPreview(''); setInspection(null); setInspectionError(''); onChange(e.target.value); }}
           />
         </div>
       </div>
+      {(inspecting || inspection || inspectionError) && (
+        <div className={`as-image-inspection ${inspectionError || inspection?.warnings.length ? 'is-warning' : ''}`} aria-live="polite">
+          {inspecting ? <span>Đang đọc thông tin ảnh…</span> : uploading ? <span>Đang tải ảnh lên…</span> : inspection && (
+            <>
+              <span>{inspection.width} × {inspection.height} px</span>
+              <span>Tỷ lệ {inspection.ratio}</span>
+              <span>{inspection.size >= 1024 * 1024 ? `${(inspection.size / 1024 / 1024).toFixed(2)} MB` : `${Math.max(1, Math.round(inspection.size / 1024))} KB`}</span>
+              {inspection.warnings.map((warning) => <small key={warning}>{warning}</small>)}
+            </>
+          )}
+          {inspectionError && <small>{inspectionError}</small>}
+        </div>
+      )}
     </div>
   );
 }
 
 export function SettingsAdmin({ data, notify, reload, products = [] }) {
+  const { products: catalogProducts } = useCatalog();
+  const availableProducts = catalogProducts.length ? catalogProducts : products;
   const baseline = useMemo(
     () => Object.fromEntries(allFields.map(([key, , , def]) => [key, data?.[key]?.value ?? def])),
     [data],
@@ -127,6 +196,8 @@ export function SettingsAdmin({ data, notify, reload, products = [] }) {
   const [tab, setTab] = useState('general');
   const [saving, setSaving] = useState(false);
   const [uploading, setUploading] = useState('');
+  const [storePreviewOpen, setStorePreviewOpen] = useState(false);
+  const [storePreviewMode, setStorePreviewMode] = useState('desktop');
 
   useEffect(() => {
     setForm(baseline);
@@ -157,8 +228,10 @@ export function SettingsAdmin({ data, notify, reload, products = [] }) {
       const result = await api.post('/admin/settings/image', body, { auth: true });
       update(key, result.data.url);
       notify('Đã tải ảnh lên. Bấm "Lưu thay đổi" để áp dụng.');
+      return true;
     } catch (e) {
       notify(extractApiError(e), 'error');
+      return false;
     } finally {
       setUploading('');
     }
@@ -202,6 +275,22 @@ export function SettingsAdmin({ data, notify, reload, products = [] }) {
       );
     }
 
+    if (key === 'default_product') {
+      return (
+        <Field key={key} label={options.label || label}>
+          <select value={value} onChange={(e) => onChange(e.target.value)}>
+            <option value="">Tự chọn sản phẩm đầu tiên</option>
+            {value && !availableProducts.some((product) => product.slug === value) && (
+              <option value={value}>{value} (không còn trong danh mục)</option>
+            )}
+            {availableProducts.map((product) => (
+              <option key={product.id} value={product.slug}>{product.name}</option>
+            ))}
+          </select>
+        </Field>
+      );
+    }
+
     if (type === 'image') {
       return (
         <ImageUploader
@@ -210,6 +299,7 @@ export function SettingsAdmin({ data, notify, reload, products = [] }) {
           hint={options.hint}
           value={value}
           wide={options.wide}
+          imageKind={options.imageKind}
           uploading={uploading === key}
           onUpload={(file) => upload(key, file)}
           onChange={onChange}
@@ -245,24 +335,6 @@ export function SettingsAdmin({ data, notify, reload, products = [] }) {
             })}
           </div>
         </div>
-      );
-    }
-
-    if (key === 'default_product') {
-      return (
-        <Field key={key} label="Sản phẩm hiển thị mặc định">
-          <select value={value} onChange={(e) => onChange(e.target.value)}>
-            <option value="">Sản phẩm đầu tiên trong danh mục</option>
-            {value && !products.some((p) => p.slug === value) && (
-              <option value={value}>{value}</option>
-            )}
-            {products.map((p) => (
-              <option key={p.id} value={p.slug}>
-                {p.name}
-              </option>
-            ))}
-          </select>
-        </Field>
       );
     }
 
@@ -323,6 +395,10 @@ export function SettingsAdmin({ data, notify, reload, products = [] }) {
   const renderSection = () => {
     if (tab === 'general') {
       const logoSrc = getVal('site_logo') ? assetUrl(getVal('site_logo')) : '/assets/brand-icon.svg';
+      const faviconSrc = getVal('site_favicon') ? assetUrl(getVal('site_favicon')) : logoSrc;
+      const siteName = getVal('site_name') || 'Hải Premium';
+      const slogan = getVal('slogan') || 'Premium Apps';
+      const tabTitle = getVal('seo_title') || `${siteName} - ${slogan}`;
       return (
         <div className="as-cards-stack">
           <section className="admin-panel as-card">
@@ -337,35 +413,28 @@ export function SettingsAdmin({ data, notify, reload, products = [] }) {
               {renderField('slogan', { placeholder: 'Premium Apps' })}
             </div>
             <div className="as-grid-2">
-              {renderField('site_logo', { hint: 'PNG/WebP nền trong suốt' })}
-              {renderField('site_favicon', { hint: 'Ảnh vuông 64×64 hoặc 128×128' })}
+              {renderField('site_logo', { hint: 'PNG/WebP nền trong suốt', imageKind: 'logo' })}
+              {renderField('site_favicon', { hint: 'Ảnh vuông 64×64 hoặc 128×128', imageKind: 'favicon' })}
             </div>
             <div className="as-brand-strip">
               <span className="as-brand-strip__eyebrow">Xem trước nhận diện</span>
               <div className="as-brand-strip__body">
-                <img src={logoSrc} alt="Logo" />
+                <div className="as-logo-previews">
+                  <div className="as-logo-preview-card"><span>Nền sáng</span><div><img src={logoSrc} alt="Logo trên nền sáng" /></div></div>
+                  <div className="as-logo-preview-card"><span>Nền caro</span><div className="is-checker"><img src={logoSrc} alt="Logo trên nền caro" /></div></div>
+                </div>
                 <div>
-                  <strong>{getVal('site_name') || 'Hải Premium'}</strong>
-                  <small>{getVal('slogan') || 'Chưa nhập khẩu hiệu'}</small>
+                  <strong>{siteName}</strong>
+                  <small>{slogan}</small>
                 </div>
               </div>
             </div>
+            <div className="as-browser-tab-preview" aria-label="Xem trước tab trình duyệt">
+              <span className="as-brand-strip__eyebrow">Xem trước tab trình duyệt</span>
+              <div className="as-browser-tab-preview__tab"><img src={faviconSrc} alt="" /><span>{tabTitle}</span><b aria-hidden="true">×</b></div>
+            </div>
           </section>
 
-          <section className="admin-panel as-card">
-            <div className="as-card__head">
-              <div>
-                <h2>Thông tin doanh nghiệp &amp; Mô tả</h2>
-                <p>Thông tin giới thiệu chung và dòng bản quyền hiển thị khi cần.</p>
-              </div>
-            </div>
-            <div className="as-grid-2">
-              {renderField('business_name', { placeholder: 'VD: Hộ kinh doanh Hải Premium' })}
-              {renderField('business_address', { placeholder: 'Địa chỉ liên hệ (tùy chọn)' })}
-            </div>
-            {renderField('site_description', { rows: 3, placeholder: 'Giới thiệu ngắn gọn về dịch vụ của cửa hàng...' })}
-            {renderField('copyright', { placeholder: '© 2026 Hải Premium' })}
-          </section>
         </div>
       );
     }
@@ -376,31 +445,20 @@ export function SettingsAdmin({ data, notify, reload, products = [] }) {
           <section className="admin-panel as-card">
             <div className="as-card__head">
               <div>
-                <h2>Banner thông báo đầu trang</h2>
-                <p>Hiển thị dải thông báo ngắn ở đầu cửa hàng theo lịch giờ Việt Nam.</p>
+                <h2>Trang chủ &amp; Hiển thị</h2>
+                <p>Chọn sản phẩm được mở sẵn và kiểm soát thông tin xuất hiện trên thẻ sản phẩm.</p>
               </div>
+              <button type="button" className="button button--ghost as-store-preview-trigger" onClick={() => setStorePreviewOpen(true)}>
+                <Monitor size={15} /> Xem trước
+              </button>
             </div>
-            {renderField('banner_enabled', { hint: 'Bật để hiển thị banner trên giao diện khách hàng' })}
-            {renderField('banner_text', { rows: 3, placeholder: 'VD: Nhập mã SALE10 giảm 10% đơn từ 100.000đ...' })}
-            <div className="as-grid-2">
-              {renderField('banner_start')}
-              {renderField('banner_end')}
-            </div>
-          </section>
-
-          <section className="admin-panel as-card">
-            <div className="as-card__head">
-              <div>
-                <h2>Bố cục danh mục &amp; Hiển thị</h2>
-                <p>Tùy chỉnh sản phẩm chọn sẵn, thứ tự sắp xếp và các thành phần giao diện.</p>
-              </div>
-            </div>
-            <div className="as-grid-2">
+            <div className="as-grid-2 as-storefront-settings-grid">
               {renderField('default_product')}
             </div>
             <div className="as-switch-list">
-              {renderField('contact_widget_enabled', { hint: 'Hiển thị nút liên hệ nhanh ở góc màn hình' })}
-              {renderField('sales_visible', { hint: 'Hiển thị số lượng đã bán trên thẻ sản phẩm' })}
+              {renderField('sales_visible', { hint: 'Chỉ bật khi số lượt bán được cập nhật chính xác' })}
+              {renderField('product_badges_visible', { hint: 'Hiện nhãn HOT, Mới hoặc Bán chạy đã đặt trong từng sản phẩm' })}
+              {renderField('product_short_description_visible', { hint: 'Hiện mô tả ngắn đã nhập trong phần quản lý sản phẩm' })}
               {renderField('motion_enabled', { hint: 'Bật hiệu ứng chuyển cảnh mượt trên cửa hàng' })}
             </div>
           </section>
@@ -459,22 +517,11 @@ export function SettingsAdmin({ data, notify, reload, products = [] }) {
                 );
               })}
             </div>
+            <div className="as-switch-list as-contact-widget-setting">
+              {renderField('contact_widget_enabled', { hint: 'Hiển thị nút liên hệ nhanh nổi ở góc màn hình cửa hàng' })}
+            </div>
           </section>
 
-          <section className="admin-panel as-card">
-            <div className="as-card__head">
-              <div>
-                <h2>Lịch làm việc &amp; Thời gian phản hồi</h2>
-                <p>Giúp khách hàng biết khung giờ trực và tốc độ xử lý đơn.</p>
-              </div>
-            </div>
-            <div className="as-grid-3">
-              {renderField('support_open')}
-              {renderField('support_close')}
-              {renderField('support_response', { placeholder: '3–10 phút' })}
-            </div>
-            {renderField('support_days')}
-          </section>
         </div>
       );
     }
@@ -546,25 +593,6 @@ export function SettingsAdmin({ data, notify, reload, products = [] }) {
           <section className="admin-panel as-card">
             <div className="as-card__head">
               <div>
-                <h2>Thông báo toàn cửa hàng</h2>
-                <p>Hiển thị hộp thông báo nổi bật trên cửa hàng trong khoảng thời gian tùy chọn.</p>
-              </div>
-            </div>
-            {renderField('notice_enabled', { hint: 'Bật để hiển thị thông báo trên giao diện cửa hàng' })}
-            <div className="as-grid-2">
-              {renderField('notice_title', { placeholder: 'VD: Lịch hỗ trợ cuối tuần' })}
-              {renderField('notice_type')}
-            </div>
-            {renderField('notice_message', { rows: 3, placeholder: 'Nội dung chi tiết của thông báo...' })}
-            <div className="as-grid-2">
-              {renderField('notice_start')}
-              {renderField('notice_end')}
-            </div>
-          </section>
-
-          <section className="admin-panel as-card">
-            <div className="as-card__head">
-              <div>
                 <h2>Mẫu thông báo trạng thái đơn &amp; Gia hạn</h2>
                 <p>Tùy biến nội dung gửi tới hộp thông báo trong tài khoản khách hàng.</p>
               </div>
@@ -598,6 +626,7 @@ export function SettingsAdmin({ data, notify, reload, products = [] }) {
               {renderField('seo_title', { placeholder: 'VD: Hải Premium - Tài khoản bản quyền chính hãng' })}
               {renderField('canonical_url', { placeholder: 'https://haipremium.vn' })}
             </div>
+            {renderField('site_description', { label: 'Mô tả website (dự phòng SEO)', rows: 3, placeholder: 'Mô tả mặc định khi chưa nhập mô tả SEO riêng...' })}
             {renderField('seo_description', { rows: 3, recommendedMax: 160, placeholder: 'Mô tả ngắn khoảng 120–160 ký tự...' })}
             {renderField('seo_image', { wide: true, hint: 'Khuyên dùng tỷ lệ 1200×630 (1.91:1)' })}
             {renderField('seo_index', { hint: 'Cho phép Google và các công cụ tìm kiếm lập chỉ mục website' })}
@@ -638,6 +667,7 @@ export function SettingsAdmin({ data, notify, reload, products = [] }) {
   };
 
   return (
+    <>
     <form className="as-workspace" onSubmit={save}>
       <div className="as-topbar">
         <div className="as-topbar__status">
@@ -694,5 +724,15 @@ export function SettingsAdmin({ data, notify, reload, products = [] }) {
 
       {renderSection()}
     </form>
+    {storePreviewOpen && (
+      <StorefrontPreview
+        settings={form}
+        products={availableProducts}
+        mode={storePreviewMode}
+        onModeChange={setStorePreviewMode}
+        onClose={() => setStorePreviewOpen(false)}
+      />
+    )}
+    </>
   );
 }

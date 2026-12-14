@@ -335,6 +335,34 @@
   color: #46536a;
   font-size: 12px;
 }
+.shop-product__description {
+  display: -webkit-box;
+  overflow: hidden;
+  line-height: 1.35;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+}
+.shop-product__badge {
+  justify-self: start;
+  padding: 2px 6px;
+  border: 1px solid #dbeafe;
+  border-radius: 999px;
+  background: #eff6ff;
+  color: #1d4ed8 !important;
+  font-size: 9px !important;
+  font-weight: 750;
+  line-height: 1.2;
+}
+.shop-product__badge--hot {
+  border-color: #fed7aa;
+  background: #fff7ed;
+  color: #c2410c !important;
+}
+.shop-product__badge--best-seller {
+  border-color: #fde68a;
+  background: #fffbeb;
+  color: #a16207 !important;
+}
 .shop-package-heading {
   display: flex;
   align-items: center;

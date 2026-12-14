@@ -11,6 +11,7 @@ import { warrantyLabel, sharedUsersLabel } from '../packageDisplay';
 import DescriptionText from '../DescriptionText';
 import { api, assetUrl } from "../../../services/api/client";
 import { createMicroTiltHandlers, useRollingNumber } from "../../../shared/utils/tactile3d";
+import { getProductBadge } from '../productBadge';
 
 const money = (value) => formatCurrency(Number(value || 0));
 const productTilt = createMicroTiltHandlers(2.8);
@@ -85,9 +86,10 @@ export default function HomePage() {
         {loading ? <div className="shop-loading">Đang tải sản phẩm…</div> : <div className="shop-product-grid">
           {visibleProducts.map((product) => {
             const selected = Number(selectedProduct?.id) === Number(product.id);
+            const badge = settings.product_badges_visible !== 'false' ? getProductBadge(product) : null;
             return <button key={product.id} type="button" onClick={() => chooseProduct(product)} onPointerMove={productTilt.onPointerMove} onPointerLeave={productTilt.onPointerLeave} className={`shop-product tactile-3d is-resting ${selected ? 'is-selected' : ''}`}>
               <span className={`shop-product__logo shop-product__logo--${product.slug}`}><img src={assetUrl(product.logo)||'/assets/brand-icon.svg'} alt="" loading="lazy" /></span>
-              <span className="shop-product__copy"><strong>{product.name}</strong>{settings.sales_visible!=='false'&&Number.isFinite(Number(product.soldCount))&&<small>{Number(product.soldCount)} lượt bán</small>}<small>{product.packages?.length?`Từ ${money(product.price)}`:'Chưa có gói'}</small></span>
+              <span className="shop-product__copy"><strong>{product.name}</strong>{badge&&<span className={`shop-product__badge shop-product__badge--${badge.type}`}>{badge.label}</span>}{settings.product_short_description_visible==='true'&&product.shortDescription?.trim()&&<small className="shop-product__description">{product.shortDescription}</small>}{settings.sales_visible!=='false'&&Number.isFinite(Number(product.soldCount))&&<small>{Number(product.soldCount)} lượt bán</small>}<small>{product.packages?.length?`Từ ${money(product.price)}`:'Chưa có gói'}</small></span>
             </button>;
           })}
           {!visibleProducts.length && <p className="shop-empty">Không tìm thấy sản phẩm phù hợp.</p>}

@@ -14,6 +14,7 @@ import { UsersAdminCrud } from "../users/Users";
 import { CouponsAdmin } from "../coupons/Coupons";
 import { SettingsWorkspace } from "../operations/SettingsWorkspace";
 import { SettingsAdmin } from "../settings/Settings";
+import { AnnouncementsAdmin } from "../announcements/Announcements";
 import { SystemTools } from "../operations/SystemTools";
 import { AdminsAdmin } from "../operations/Admins";
 import { AuditLogPanel } from "../operations/AuditLogPanel";
@@ -52,7 +53,7 @@ const opsNavGroups = [
   },
   {
     group: "CẤU HÌNH CỬA HÀNG",
-    items: [[Settings, "Cấu hình website"]],
+    items: [[Bell, "Thông báo cửa hàng"], [Settings, "Cấu hình website"]],
   },
 ];
 
@@ -108,6 +109,7 @@ const sectionMeta = {
     "Quản lý tài khoản khách hàng, thông tin liên hệ và trạng thái hoạt động.",
   "Cấu hình website":
     "Thiết lập thông tin thương hiệu, kênh liên hệ nhanh và chính sách cửa hàng.",
+  "Thông báo cửa hàng": "Tạo, lên lịch và quản lý popup thông báo hiển thị cho khách truy cập.",
   "Bảo mật": "Quản lý mật khẩu và các phiên đăng nhập của tài khoản quản trị.",
   "Phân quyền":
     "Tạo mới, nâng cấp khách và phân quyền chi tiết 11 phân mục cho từng Admin phụ.",
@@ -545,6 +547,8 @@ function AdminSection(props) {
       return <CouponsAdmin {...props} />;
     case "Cấu hình website":
       return hasAdminPermission(props.user, "settings") ? <SettingsAdmin {...props} /> : null;
+    case "Thông báo cửa hàng":
+      return hasAdminPermission(props.user, "settings") ? <AnnouncementsAdmin {...props} /> : null;
     case "Bảo mật":
       return <SettingsWorkspace {...props} />;
     case "Tình trạng hệ thống": return <SystemTools mode="health" {...props} />;
