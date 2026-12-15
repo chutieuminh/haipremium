@@ -212,7 +212,7 @@ export default function RenewalPanel({
         >
           <div className="rnw-v2-stat__top">
             <span>Cần gia hạn gấp</span>
-            <i className={`rnw-v2-stat__ico ${counts.urgent > 0 ? 'rnw-v2-stat__ico--amber' : 'rnw-v2-stat__ico--green'}`}>
+            <i className="rnw-v2-stat__ico">
               <AlertCircle size={15} />
             </i>
           </div>

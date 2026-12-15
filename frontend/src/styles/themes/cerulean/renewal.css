@@ -176,16 +176,6 @@ html.hp-user-theme .rnw-v2-stat__ico {
   place-items: center;
 }
 
-html.hp-user-theme .rnw-v2-stat__ico--green {
-  background: transparent;
-  color: var(--hp-success);
-}
-
-html.hp-user-theme .rnw-v2-stat__ico--amber {
-  background: transparent;
-  color: #d97706;
-}
-
 html.hp-user-theme .rnw-v2-stat strong {
   font-size: clamp(19px, 2vw, 22px);
   font-weight: 800;

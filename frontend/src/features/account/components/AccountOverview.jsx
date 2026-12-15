@@ -53,7 +53,7 @@ export default function AccountOverview({
         >
           <div className="acc-kpi-clean__top">
             <span>Dịch vụ đang dùng</span>
-            <i className="acc-kpi-clean__ico acc-kpi-clean__ico--green">
+            <i className="acc-kpi-clean__ico">
               <Layers size={15} />
             </i>
           </div>
@@ -68,9 +68,7 @@ export default function AccountOverview({
         >
           <div className="acc-kpi-clean__top">
             <span>Cần gia hạn</span>
-            <i
-              className={`acc-kpi-clean__ico ${urgentRenewCount > 0 ? "acc-kpi-clean__ico--amber" : ""}`}
-            >
+            <i className="acc-kpi-clean__ico">
               <RefreshCw size={15} />
             </i>
           </div>

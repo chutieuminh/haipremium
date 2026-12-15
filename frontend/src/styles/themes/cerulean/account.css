@@ -246,16 +246,6 @@ html.hp-user-theme .acc-kpi-clean__ico {
   flex: 0 0 28px;
 }
 
-html.hp-user-theme .acc-kpi-clean__ico--green {
-  background: transparent;
-  color: var(--hp-success);
-}
-
-html.hp-user-theme .acc-kpi-clean__ico--amber {
-  background: transparent;
-  color: #d97706;
-}
-
 html.hp-user-theme .acc-kpi-clean strong {
   font-size: clamp(18px, 2vw, 22px);
   font-weight: 800;
