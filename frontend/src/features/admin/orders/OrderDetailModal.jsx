@@ -61,7 +61,7 @@ export default function OrderDetailModal({ order, busy = false, onClose, onEdit,
           </button>
         )}
         {group === 'processing' && (
-          <button type="button" className="ao-foot-btn ao-foot-btn--deliver" disabled={busy} onClick={() => onDeliver(order)}>
+          <button type="button" className="ao-foot-btn ao-foot-btn--primary" disabled={busy} onClick={() => onDeliver(order)}>
             Xác nhận bàn giao
           </button>
         )}

@@ -91,12 +91,6 @@ html.hp-admin-theme :is(.ao-detail-footer, .admin-modal-foot, .admin-announcemen
   color: var(--adm-ink);
 }
 
-.ao-detail-footer .ao-foot-btn:disabled,
-html.hp-admin-theme .hp-confirm-dialog__actions > .button:disabled {
-  opacity: 0.55;
-  cursor: not-allowed;
-}
-
 html.hp-admin-theme .hp-confirm-dialog {
   max-height: calc(100dvh - 36px);
   overflow-y: auto;

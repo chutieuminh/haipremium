@@ -232,7 +232,6 @@ export default function AdminPage() {
               role="tab"
               aria-selected={sidebarMode === "ops"}
               title="Chế độ Vận hành cửa hàng"
-              className={sidebarMode === "ops" ? "is-active" : ""}
               onClick={() => handleModeSwitch("ops")}
             >
               <Store size={14} />
@@ -243,7 +242,6 @@ export default function AdminPage() {
               role="tab"
               aria-selected={sidebarMode === "system"}
               title="Chế độ Hệ thống Super Admin"
-              className={sidebarMode === "system" ? "is-active is-system" : ""}
               onClick={() => handleModeSwitch("system")}
             >
               <ShieldCheck size={14} />

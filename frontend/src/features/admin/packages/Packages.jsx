@@ -410,7 +410,7 @@ export function PackagesAdminCrud({ serverMeta,serverLoading,setServerPage,setSe
           {discountPct > 0 ? <small className="ao-discount-tag">Giảm {discountPct}%</small> : <small>Giá niêm yết</small>}
         </div>
         <div className="ap-cell-status">
-          <span className={`status-badge ${isActive ? 'status-badge--completed' : 'status-badge--cancelled'}`}>
+          <span className={`status-badge ${isActive ? 'status-badge--completed' : 'status-badge--neutral'}`}>
             {isActive ? 'Đang bật' : 'Đã ẩn'}
           </span>
         </div>

@@ -694,7 +694,7 @@ export function OrdersAdminCrud({ serverMeta,serverLoading,setServerPage,setServ
                         {group === 'processing' && (
                           <button
                             type="button"
-                            className="ao-quick-btn ao-quick-btn--deliver pressable"
+                            className="ao-quick-btn ao-quick-btn--confirm pressable"
                             disabled={isBusy}
                             onClick={() => deliverOrder(order)}
                           >

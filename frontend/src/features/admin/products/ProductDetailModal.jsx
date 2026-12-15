@@ -15,7 +15,7 @@ export default function ProductDetailModal({ product, busy = false, onClose, onE
       <div className="ap-detail-head__copy">
         <div className="ao-detail-modal__code-row">
           <h2>{product.name}</h2>
-          <span className={`status-badge ${isActive ? 'status-badge--completed' : 'status-badge--cancelled'}`}>
+          <span className={`status-badge ${isActive ? 'status-badge--completed' : 'status-badge--neutral'}`}>
             {isActive ? 'Hiển thị' : 'Đã ẩn'}
           </span>
           {product.badge && <span className="ap-badge-pill">{product.badge === 'Hot' ? 'HOT' : product.badge}</span>}

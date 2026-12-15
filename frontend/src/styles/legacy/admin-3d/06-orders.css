@@ -402,17 +402,6 @@
   color: #ffffff;
 }
 
-.ao-quick-btn--deliver {
-  background: var(--hp-success-soft, #ecfdf5);
-  border-color: rgba(15, 159, 110, 0.28);
-  color: var(--hp-success, #0f9f6e);
-}
-
-.ao-quick-btn--deliver:hover:not(:disabled) {
-  background: var(--hp-success, #0f9f6e);
-  color: #ffffff;
-}
-
 .ao-quick-btn--view {
   background: var(--hp-bg, #f5f7fb);
   border-color: var(--hp-border, #e2e8f2);
@@ -921,17 +910,6 @@
 
 .ao-foot-btn--primary:hover {
   background: linear-gradient(180deg, #2445b5 0%, #1c3691 100%);
-}
-
-.ao-foot-btn--deliver {
-  background: linear-gradient(180deg, #10b981 0%, #0f9f6e 100%);
-  border-color: #0b845b;
-  color: #ffffff;
-  box-shadow: 0 8px 18px -6px rgba(15, 159, 110, 0.42);
-}
-
-.ao-foot-btn--deliver:hover {
-  background: linear-gradient(180deg, #0f9f6e 0%, #0b845b 100%);
 }
 
 .ao-foot-btn--danger {

@@ -5,7 +5,7 @@ export { couponStatus } from './couponStatus.js';
 export function getCouponBadgeClass(statusKey) {
   if (statusKey === 'active') return 'status-badge status-badge--completed';
   if (statusKey === 'scheduled') return 'status-badge status-badge--pending';
-  return 'status-badge status-badge--cancelled';
+  return 'status-badge status-badge--neutral';
 }
 
 export function formatCouponDate(value) {

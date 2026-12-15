@@ -995,7 +995,7 @@ export function AdminsAdmin({ forcedSection = null, notify, refreshSignal = 0, o
                       <div>
                         <div className="hp-sa-switch-title">
                           <h3>Chế độ bảo trì cửa hàng</h3>
-                          <span className={`status-badge ${draftMaintenanceActive ? 'status-badge--cancelled' : draftSchedulePending ? 'status-badge--pending' : 'status-badge--completed'}`}>
+                          <span className={`status-badge ${draftMaintenanceActive ? 'status-badge--danger' : draftSchedulePending ? 'status-badge--pending' : 'status-badge--completed'}`}>
                             {draftMaintenanceActive ? 'Đang bảo trì' : draftSchedulePending ? 'Đã hẹn lịch' : 'Đang hoạt động'}
                           </span>
                         </div>
@@ -1052,13 +1052,13 @@ export function AdminsAdmin({ forcedSection = null, notify, refreshSignal = 0, o
                 </section>
 
                 {/* Switch Card 2: Lock New Registrations */}
-                <section className={`admin-panel hp-admin-panel hp-sa-switch-panel ${emergencyDraft.registrationLocked ? 'is-warn' : ''}`}>
+                <section className={`admin-panel hp-admin-panel hp-sa-switch-panel ${emergencyDraft.registrationLocked ? 'is-danger' : ''}`}>
                   <div className="hp-sa-switch-row">
                     <div className="hp-sa-switch-copy">
                       <div>
                         <div className="hp-sa-switch-title">
                           <h3>Tạm khóa đăng ký tài khoản mới</h3>
-                          <span className={`status-badge ${emergencyDraft.registrationLocked ? 'status-badge--pending' : 'status-badge--completed'}`}>
+                          <span className={`status-badge ${emergencyDraft.registrationLocked ? 'status-badge--danger' : 'status-badge--completed'}`}>
                             {emergencyDraft.registrationLocked ? 'Đang khóa đăng ký' : 'Cho phép đăng ký'}
                           </span>
                         </div>
@@ -1077,13 +1077,13 @@ export function AdminsAdmin({ forcedSection = null, notify, refreshSignal = 0, o
                 </section>
 
                 {/* Switch Card 3: Pause orders without hiding the storefront */}
-                <section className={`admin-panel hp-admin-panel hp-sa-switch-panel ${!emergencyDraft.ordersEnabled ? 'is-warn' : ''}`}>
+                <section className={`admin-panel hp-admin-panel hp-sa-switch-panel ${!emergencyDraft.ordersEnabled ? 'is-danger' : ''}`}>
                   <div className="hp-sa-switch-row">
                     <div className="hp-sa-switch-copy">
                       <div>
                         <div className="hp-sa-switch-title">
                           <h3>Tạm dừng nhận đơn mới</h3>
-                          <span className={`status-badge ${!emergencyDraft.ordersEnabled ? 'status-badge--pending' : 'status-badge--completed'}`}>
+                          <span className={`status-badge ${!emergencyDraft.ordersEnabled ? 'status-badge--danger' : 'status-badge--completed'}`}>
                             {!emergencyDraft.ordersEnabled ? 'Đang tạm dừng' : 'Đang nhận đơn'}
                           </span>
                         </div>
@@ -1120,13 +1120,13 @@ export function AdminsAdmin({ forcedSection = null, notify, refreshSignal = 0, o
                   </div>
                   <div className="hp-sa-summary-row">
                     <span>Đăng ký mới</span>
-                    <strong className={emergencyDraft.registrationLocked ? 'is-warn' : 'is-ok'}>
+                    <strong className={emergencyDraft.registrationLocked ? 'is-danger' : 'is-ok'}>
                       {emergencyDraft.registrationLocked ? 'Tạm khóa' : 'Đang mở'}
                     </strong>
                   </div>
                   <div className="hp-sa-summary-row">
                     <span>Nhận đơn mới</span>
-                    <strong className={emergencyDraft.ordersEnabled ? 'is-ok' : 'is-warn'}>
+                    <strong className={emergencyDraft.ordersEnabled ? 'is-ok' : 'is-danger'}>
                       {emergencyDraft.ordersEnabled ? 'Đang mở' : 'Tạm dừng'}
                     </strong>
                   </div>

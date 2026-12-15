@@ -20,7 +20,7 @@ export default function PackageDetailModal({ item, busy = false, onClose, onEdit
       <div className="ap-detail-head__copy">
         <div className="ao-detail-modal__code-row">
           <h2>{item.name}</h2>
-          <span className={`status-badge ${isActive ? 'status-badge--completed' : 'status-badge--cancelled'}`}>
+          <span className={`status-badge ${isActive ? 'status-badge--completed' : 'status-badge--neutral'}`}>
             {isActive ? 'Đang bật' : 'Đã ẩn'}
           </span>
           {components.length > 0 && (

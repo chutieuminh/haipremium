@@ -251,7 +251,7 @@ export function ProductsAdminCrud({ serverMeta, serverLoading, setServerPage, se
         </div>
 
         <div className="ap-cell-status">
-          <span className={`status-badge ${isActive ? 'status-badge--completed' : 'status-badge--cancelled'}`}>
+          <span className={`status-badge ${isActive ? 'status-badge--completed' : 'status-badge--neutral'}`}>
             {isActive ? 'Hiển thị' : 'Đã ẩn'}
           </span>
         </div>
