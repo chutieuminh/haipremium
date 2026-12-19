@@ -4,10 +4,10 @@ import { Check, ChevronDown, ChevronLeft, ChevronRight, Copy, Package, RefreshCw
 import { api, assetUrl } from "../../../services/api/client";
 import { invalidateOrderHistory, ordersApi } from '../../../services/api/orders';
 import { useCatalog } from '../../catalog/CatalogContext';
-import { ZALO_CONTACT_URL, safeContact } from '../../../shared/constants/contact';
+import { getSupportLinks } from '../../../shared/constants/contact';
 import ConfirmDialog from '../../../shared/components/ConfirmDialog';
 import { formatCurrency } from "../../catalog/productData";
-import { ORDER_STATES, orderState, orderLabel, displayDate, summarizeOrders } from "../orderHistory";
+import { ORDER_STATES, orderState, orderLabel, displayDate, summarizeOrders, buildOrderSupportMessage } from "../orderHistory";
 
 const PAGE_SIZE=8;
 const EMPTY_ORDERS = [];
@@ -25,14 +25,62 @@ function Progress({order}) {
 }
 function OrderDetail({order,onCopy,detailId,onCancel,cancelling}) {
   const { settings } = useCatalog();
-  const zaloUrl = settings.zalo_enabled==='false'?null:safeContact(settings?.zalo_url, ZALO_CONTACT_URL);
+  const { zalo: zaloUrl } = getSupportLinks(settings);
+  const [copyingSupport, setCopyingSupport] = useState(false);
+  const [supportMessage, setSupportMessage] = useState('');
+
+  const contactSupport = async () => {
+    const message = buildOrderSupportMessage(order);
+    setCopyingSupport(true);
+    try {
+      await navigator.clipboard.writeText(message);
+    } catch {
+      setSupportMessage(message);
+      return;
+    } finally {
+      setCopyingSupport(false);
+    }
+    window.location.assign(zaloUrl);
+  };
+
   return <div className="oh-detail" id={detailId}>
     <Progress order={order}/>
     <div className="oh-detail-grid">
       <div><h4>Thông tin đơn hàng</h4><dl><dt>Mã đơn</dt><dd>{order.orderCode}</dd><dt>Ngày đặt</dt><dd>{displayDate(order.createdAt)}</dd>{order.completedAt&&<><dt>Hoàn thành</dt><dd>{displayDate(order.completedAt)}</dd></>}<dt>Người nhận</dt><dd>{order.customerName||'—'}</dd><dt>Email</dt><dd>{order.customerEmail||'—'}</dd><dt>Điện thoại</dt><dd>{order.customerPhone||'—'}</dd>{order.note&&<><dt>Ghi chú</dt><dd>{order.note}</dd></>}</dl></div>
       <div><h4>Chi tiết sản phẩm</h4><div className="oh-items">{(order.items||[]).map((item,i)=><div key={item.id??i}><div><strong>{item.productName}</strong><small>{item.packageName} · {item.accountType} · SL {item.quantity}</small>{item.components?.length>0&&<small>Combo gồm: {item.components.map(component=>`${component.productName} — ${component.packageName}${component.quantity>1?` × ${component.quantity}`:''}`).join('; ')}</small>}<small>{formatCurrency(item.unitPrice)} / gói</small></div><strong>{formatCurrency(item.lineTotal)}</strong></div>)}</div><dl className="oh-totals"><dt>Tạm tính</dt><dd>{formatCurrency(order.subtotal||0)}</dd><dt>Giảm giá</dt><dd>−{formatCurrency(order.discountAmount||0)}</dd><dt>Tổng tiền</dt><dd className="oh-total">{formatCurrency(order.total||0)}</dd></dl></div>
     </div>
-    <div className="oh-detail-actions">{settings.customer_cancel==='true'&&order.orderStatus==='pending'&&<button type="button" className="oh-button" disabled={cancelling} onClick={()=>onCancel(order)}>{cancelling?'Đang hủy...':'Hủy đơn'}</button>}<button type="button" className="oh-button" onClick={()=>onCopy(order.orderCode)}><Copy size={15}/> Sao chép mã</button>{zaloUrl&&<a className="oh-button oh-button--zalo" href={zaloUrl} target="_blank" rel="noreferrer"><img src="/assets/zalo_icon.svg" alt="" width="16" height="16"/> Liên hệ Zalo</a>}</div>
+    {zaloUrl && supportMessage && (
+      <div className="oh-support-message">
+        <p role="status">Hãy sao chép tin nhắn mẫu bên dưới, rồi mở Zalo để dán và gửi.</p>
+        <textarea
+          aria-label="Tin nhắn hỗ trợ theo đơn hàng"
+          value={supportMessage}
+          onFocus={(event) => event.currentTarget.select()}
+          readOnly
+          rows={5}
+        />
+      </div>
+    )}
+    <div className="oh-detail-actions">
+      {settings.customer_cancel === 'true' && order.orderStatus === 'pending' && (
+        <button type="button" className="oh-button" disabled={cancelling} onClick={() => onCancel(order)}>
+          {cancelling ? 'Đang hủy...' : 'Hủy đơn'}
+        </button>
+      )}
+      <button type="button" className="oh-button" onClick={() => onCopy(order.orderCode)}>
+        <Copy size={15}/> Sao chép mã
+      </button>
+      {zaloUrl && (supportMessage ? (
+        <a className="oh-button oh-button--zalo" href={zaloUrl} target="_blank" rel="noreferrer">
+          <img src="/assets/zalo_icon.svg" alt="" width="16" height="16"/> Mở Zalo
+        </a>
+      ) : (
+        <button type="button" className="oh-button oh-button--zalo" disabled={copyingSupport} onClick={contactSupport}>
+          <img src="/assets/zalo_icon.svg" alt="" width="16" height="16"/>
+          {copyingSupport ? 'Đang sao chép…' : 'Sao chép tin nhắn và mở Zalo'}
+        </button>
+      ))}
+    </div>
   </div>;
 }
 export default function OrderHistory({ notify, initialOrderCode = null }) {

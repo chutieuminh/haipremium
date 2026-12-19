@@ -417,6 +417,24 @@
 .oh-detail-actions {
   justify-content: flex-end;
 }
+.oh-support-message {
+  display: grid;
+  gap: 8px;
+  margin-bottom: 12px;
+}
+.oh-support-message p {
+  margin: 0;
+  font-size: 13px;
+}
+.oh-support-message textarea {
+  width: 100%;
+  padding: 10px 12px;
+  border: 1px solid #d5e3f1;
+  border-radius: 8px;
+  background: #fff;
+  color: inherit;
+  resize: vertical;
+}
 .oh-button--zalo {
   text-decoration: none;
 }
