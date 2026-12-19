@@ -2,10 +2,11 @@
 .admin-announcements__intro { align-items: center; }
 .admin-announcements__intro .button { display: inline-flex; align-items: center; gap: 8px; }
 .admin-announcements__toolbar { display: flex; gap: 10px; margin: 16px 0; }
-.admin-announcements__search { display: flex; min-width: 220px; flex: 1; align-items: center; gap: 9px; padding: 0 12px; border: 1px solid var(--adm-border); border-radius: 10px; background: var(--adm-surface); color: var(--adm-muted); }
-.admin-announcements__search input { width: 100%; min-height: 42px; border: 0; outline: 0; background: transparent; color: var(--adm-ink); }
+.admin-announcements__search { display: flex; min-width: 220px; height: 36px; flex: 1; align-items: center; gap: 8px; padding: 0 11px; border: 1px solid var(--adm-border-strong); border-radius: 9px; background: var(--adm-surface); color: var(--adm-muted); transition: border-color 0.16s ease, box-shadow 0.16s ease; }
+.admin-announcements__search input { width: 100%; height: 100%; border: 0; outline: 0; background: transparent; color: var(--adm-ink); font-size: 13px; }
 .admin-announcements__search:focus-within { border-color: var(--adm-accent); box-shadow: 0 0 0 3px var(--adm-focus-shadow); }
-.admin-announcements__toolbar select { min-width: 190px; }
+.admin-announcements__toolbar select { min-width: 190px; height: 36px; padding: 0 11px; border: 1px solid var(--adm-border-strong); border-radius: 9px; background: var(--adm-surface); color: var(--adm-ink); font: inherit; font-size: 13px; transition: border-color 0.16s ease, box-shadow 0.16s ease; }
+.admin-announcements__toolbar select:focus { outline: none; border-color: var(--adm-accent); box-shadow: 0 0 0 3px var(--adm-focus-shadow); }
 .admin-announcements__list { display: grid; border-top: 1px solid var(--adm-border); }
 .admin-announcement-row { display: flex; min-width: 0; align-items: center; gap: 14px; padding: 16px 4px; border-bottom: 1px solid var(--adm-border); }
 .admin-announcement-row__icon { display: grid; width: 42px; height: 42px; flex: 0 0 42px; place-items: center; border-radius: 12px; background: var(--adm-accent-tint); color: var(--adm-accent); }
@@ -14,11 +15,12 @@
 .admin-announcement-row__title strong { max-width: 100%; overflow: hidden; color: var(--adm-ink); text-overflow: ellipsis; white-space: nowrap; }
 .admin-announcement-row__main p { display: -webkit-box; overflow: hidden; margin: 5px 0 7px; color: var(--adm-muted); font-size: 13px; line-height: 1.5; -webkit-box-orient: vertical; -webkit-line-clamp: 2; }
 .admin-announcement-row__main small { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; color: var(--adm-muted); font-size: 11px; }
-.admin-announcement-status,.admin-announcement-type { display: inline-flex; align-items: center; padding: 4px 8px; border-radius: 999px; background: var(--adm-subtle); color: var(--adm-ink-2); font-size: 11px; font-weight: 700; white-space: nowrap; }
-.admin-announcement-status.is-published { background: var(--adm-ok-bg); color: var(--adm-ok-text); }
-.admin-announcement-status.is-scheduled { background: var(--adm-warn-bg); color: var(--adm-warn-text); }
-.admin-announcement-status.is-paused { background: var(--adm-subtle); color: var(--adm-ink-2); }
-.admin-announcement-status.is-ended { background: var(--adm-subtle); color: var(--adm-ink-2); }
+.admin-announcement-status,.admin-announcement-type { display: inline-flex; align-items: center; gap: 6px; padding: 3px 9px; border: 1px solid var(--adm-border); border-radius: 999px; background: var(--adm-subtle); color: var(--adm-ink-2); font-size: 11px; font-weight: 700; white-space: nowrap; }
+.admin-announcement-status::before { content: ""; width: 6px; height: 6px; border-radius: 50%; background: currentColor; }
+.admin-announcement-status.is-published { border-color: var(--adm-ok-border); background: var(--adm-ok-bg); color: var(--adm-ok-text); }
+.admin-announcement-status.is-scheduled { border-color: var(--adm-warn-border); background: var(--adm-warn-bg); color: var(--adm-warn-text); }
+.admin-announcement-status.is-paused { border-color: var(--adm-border); background: var(--adm-subtle); color: var(--adm-ink-2); }
+.admin-announcement-status.is-ended { border-color: var(--adm-border); background: var(--adm-subtle); color: var(--adm-ink-2); }
 .admin-announcement-row__actions { display: flex; flex: 0 0 auto; gap: 5px; }
 .admin-announcement-row__actions button { display: grid; width: 34px; height: 34px; place-items: center; border: 1px solid transparent; border-radius: 9px; background: transparent; color: var(--adm-ink-2); cursor: pointer; }
 .admin-announcement-row__actions button:hover { border-color: var(--adm-border); background: var(--adm-canvas); color: var(--adm-ink); }

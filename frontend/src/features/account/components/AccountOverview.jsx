@@ -64,7 +64,7 @@ export default function AccountOverview({
         <button
           type="button"
           className="acc-kpi-clean"
-          onClick={() => navigate("/renew")}
+          onClick={() => navigate("/services")}
         >
           <div className="acc-kpi-clean__top">
             <span>Cần gia hạn</span>
@@ -164,7 +164,7 @@ export default function AccountOverview({
                       <button
                         type="button"
                         className="acc-svc-row__btn"
-                        onClick={() => navigate(`/renew?service=${encodeURIComponent(svc.key)}`)}
+                        onClick={() => navigate(`/services?service=${encodeURIComponent(svc.key)}`)}
                       >
                         Gia hạn
                       </button>

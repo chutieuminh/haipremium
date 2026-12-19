@@ -2,7 +2,7 @@ import { assetUrl } from '../../services/api/client';
 import { useEffect, useRef, useState } from 'react';
 import { Link, useLocation, useNavigate } from 'react-router-dom';
 import {
-  History, Layers, LogIn, LogOut, Menu, RefreshCw, ShieldCheck, Store, UserRound, X,
+  History, Layers, LogIn, LogOut, Menu, ShieldCheck, Store, UserRound, X,
 } from 'lucide-react';
 import { useNotify } from "../../features/checkout/StoreContext";
 import { useAuth } from "../../features/auth/AuthContext";
@@ -17,7 +17,6 @@ const groups = [
     label: 'DỊCH VỤ',
     items: [
       ['/services', Layers, 'Gói đang sử dụng'],
-      ['/renew', RefreshCw, 'Gia hạn gói'],
     ],
   },
 ];
@@ -124,7 +123,8 @@ export default function ShopFrame({ children }) {
               const [route, hash = ''] = to.split('#');
               const [path, query] = route.split('?');
               const shopActive = path === '/' && (location.pathname === '/' || location.pathname.startsWith('/products') || ['/cart', '/checkout'].includes(location.pathname))
-                || (['/account', '/orders', '/services', '/renew'].includes(path) && location.pathname === path);
+                || (['/account', '/orders'].includes(path) && location.pathname === path)
+                || (path === '/services' && ['/services', '/renew'].includes(location.pathname));
               const active = shopActive || (location.pathname === path
                 && location.search === (query ? `?${query}` : '')
                 && location.hash === (hash ? `#${hash}` : ''));

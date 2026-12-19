@@ -102,33 +102,35 @@ export default function MaintenanceGate({ children }) {
 
           <p className="hp-maint-desc">{message}</p>
 
-          <div className="hp-maint-actions">
-            {zaloUrl&&<a
-              href={zaloUrl}
-              target="_blank"
-              rel="noopener noreferrer"
-              className="hp-maint-btn hp-maint-btn--zalo"
-            >
-              <span className="hp-maint-btn__brand-icon">
-                <img src="/assets/zalo_icon.svg" alt="" />
-              </span>
-              <span>Hỗ trợ qua Zalo</span>
-              <ArrowUpRight size={15} className="hp-maint-btn__arrow" />
-            </a>}
+          {(zaloUrl || telegramUrl) && (
+            <div className="hp-maint-actions">
+              {zaloUrl&&<a
+                href={zaloUrl}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="hp-maint-btn hp-maint-btn--zalo"
+              >
+                <span className="hp-maint-btn__brand-icon">
+                  <img src="/assets/zalo_icon.svg" alt="" />
+                </span>
+                <span>Hỗ trợ qua Zalo</span>
+                <ArrowUpRight size={15} className="hp-maint-btn__arrow" />
+              </a>}
 
-            {telegramUrl&&<a
-              href={telegramUrl}
-              target="_blank"
-              rel="noopener noreferrer"
-              className="hp-maint-btn hp-maint-btn--telegram"
-            >
-              <span className="hp-maint-btn__brand-icon">
-                <img src="/assets/telegram_icon.svg" alt="" />
-              </span>
-              <span>Liên hệ Telegram</span>
-              <ArrowUpRight size={15} className="hp-maint-btn__arrow" />
-            </a>}
-          </div>
+              {telegramUrl&&<a
+                href={telegramUrl}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="hp-maint-btn hp-maint-btn--telegram"
+              >
+                <span className="hp-maint-btn__brand-icon">
+                  <img src="/assets/telegram_icon.svg" alt="" />
+                </span>
+                <span>Liên hệ Telegram</span>
+                <ArrowUpRight size={15} className="hp-maint-btn__arrow" />
+              </a>}
+            </div>
+          )}
 
           <div className="hp-maint-retry">
             <button

@@ -21,7 +21,8 @@ function AccountRoute() {
   const tab = params.get('tab');
   if (['orders', 'services', 'renew'].includes(tab)) {
     params.delete('tab');
-    return <Navigate to={{ pathname: `/${tab}`, search: params.toString() }} state={location.state} replace />;
+    const targetPath = tab === 'renew' ? '/services' : `/${tab}`;
+    return <Navigate to={{ pathname: targetPath, search: params.toString() }} state={location.state} replace />;
   }
   return <AccountPage />;
 }
@@ -38,7 +39,7 @@ export default function AppRoutes() {
           <Route path="/checkout" element={<ProtectedRoute><CheckoutPage /></ProtectedRoute>} />
           <Route path="/account" element={<ProtectedRoute><AccountRoute /></ProtectedRoute>} />
           <Route path="/services" element={<ProtectedRoute><ServicePage /></ProtectedRoute>} />
-          <Route path="/renew" element={<ProtectedRoute><ServicePage renew /></ProtectedRoute>} />
+          <Route path="/renew" element={<ProtectedRoute><ServicePage /></ProtectedRoute>} />
           <Route path="/orders" element={<ProtectedRoute><OrderHistoryPage /></ProtectedRoute>} />
           <Route path="/login" element={<AuthPromptRedirect fromLogin />} />
           <Route path="/reset-password" element={<ResetPasswordPage />} />

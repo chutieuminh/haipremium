@@ -76,7 +76,7 @@ export default function OrderReceipt({ settings, navigate, displayedOrder, copie
                     cy="26"
                     r="24"
                     fill={isCancelled ? "#fef2f2" : "#ecfdf5"}
-                    stroke={isCancelled ? "#dc2626" : "#0f9f6e"}
+                    stroke={isCancelled ? "#dc2626" : "#059669"}
                     strokeWidth="2.5"
                   />
                   {isCancelled ? (
@@ -92,7 +92,7 @@ export default function OrderReceipt({ settings, navigate, displayedOrder, copie
                     <path
                       className="co-check-ring__tick"
                       fill="none"
-                      stroke="#0f9f6e"
+                      stroke="#059669"
                       strokeWidth="3.2"
                       strokeLinecap="round"
                       strokeLinejoin="round"

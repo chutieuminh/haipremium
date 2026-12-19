@@ -541,7 +541,7 @@
   position: fixed;
   right: 22px;
   bottom: 24px;
-  z-index: 320;
+  z-index: 2500;
   max-width: min(420px, calc(100vw - 32px));
   display: inline-flex;
   align-items: center;
@@ -619,7 +619,7 @@
 .hp-confirm-backdrop {
   position: fixed;
   inset: 0;
-  z-index: 260;
+  z-index: 2200;
   display: grid;
   place-items: center;
   padding: 18px;
@@ -745,22 +745,11 @@
   padding: 32px 18px 28px;
   overflow-x: hidden;
   overflow-y: auto;
-  background:
-    radial-gradient(640px 360px at 50% -6%, rgba(2, 132, 199, 0.12), transparent 72%),
-    radial-gradient(480px 320px at 12% 88%, rgba(14, 165, 233, 0.08), transparent 70%),
-    radial-gradient(460px 320px at 88% 84%, rgba(2, 132, 199, 0.06), transparent 72%),
-    #f5f9ff;
+  background: var(--hp-bg, #f5f9ff);
 }
 
 .hp-maint-screen__bg {
-  position: absolute;
-  inset: 0;
-  pointer-events: none;
-  background-image: radial-gradient(rgba(22, 137, 216, 0.14) 1px, transparent 1px);
-  background-size: 26px 26px;
-  mask-image: radial-gradient(ellipse 72% 68% at 50% 44%, #000 18%, transparent 82%);
-  -webkit-mask-image: radial-gradient(ellipse 72% 68% at 50% 44%, #000 18%, transparent 82%);
-  opacity: 0.65;
+  display: none;
 }
 
 .hp-maint-shell {
@@ -818,7 +807,7 @@
   left: 0;
   right: 0;
   height: 3px;
-  background: linear-gradient(90deg, #38bdf8 0%, #1689d8 50%, #0284c7 100%);
+  background: var(--hp-brand, #0284c7);
 }
 
 .hp-maint-hero {
@@ -851,7 +840,7 @@
   width: 100%;
   margin-top: 8px;
   display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
+  grid-template-columns: repeat(auto-fit, minmax(190px, 1fr));
   gap: 10px;
 }
 

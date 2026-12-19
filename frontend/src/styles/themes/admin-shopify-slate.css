@@ -427,8 +427,8 @@ html.hp-admin-theme .button--danger {
 }
 
 html.hp-admin-theme .button--danger:hover:not(:disabled) {
-  background: #a51818 !important;
-  border-color: #a51818 !important;
+  background: var(--adm-err-text) !important;
+  border-color: var(--adm-err-text) !important;
   color: #ffffff !important;
   transform: none !important;
 }
@@ -656,8 +656,7 @@ html.hp-admin-theme .status-badge--danger {
   border: 1px solid var(--adm-err-border) !important;
 }
 
-html.hp-admin-theme .status-badge.status-badge--neutral,
-html.hp-admin-theme :is(.admin-orders-workspace, .ao-detail-modal) .status-badge.status-badge--cancelled {
+html.hp-admin-theme .status-badge.status-badge--neutral {
   background: var(--adm-subtle) !important;
   color: var(--adm-ink-2) !important;
   border-color: var(--adm-border) !important;
@@ -940,9 +939,79 @@ html.hp-admin-theme .admin-action-menu__panel button.is-primary {
 
 html.hp-admin-theme .admin-crud-modal .form-field input:focus,
 html.hp-admin-theme .admin-crud-modal .form-field select:focus,
-html.hp-admin-theme .admin-crud-modal .form-field textarea:focus {
+html.hp-admin-theme .admin-crud-modal .form-field textarea:focus,
+html.hp-admin-theme .as-card input:focus,
+html.hp-admin-theme .as-card select:focus,
+html.hp-admin-theme .as-card textarea:focus {
   border-color: var(--adm-accent) !important;
   box-shadow: 0 0 0 3px var(--adm-focus-shadow) !important;
+}
+
+html.hp-admin-theme .ad-kpi-card--amber small {
+  color: var(--adm-warn-text) !important;
+}
+
+/* Sync Toast & ConfirmDialog with Admin Flat Slate tokens */
+html.hp-admin-theme .toast {
+  border-color: var(--adm-border);
+  background: var(--adm-surface);
+  color: var(--adm-ink);
+  box-shadow: var(--hp-shadow-hover);
+}
+
+html.hp-admin-theme .toast--success {
+  border-color: var(--adm-ok-border);
+  background: var(--adm-ok-bg);
+  color: var(--adm-ok-text);
+}
+
+html.hp-admin-theme .toast--success svg {
+  color: var(--adm-success);
+}
+
+html.hp-admin-theme .toast--error {
+  border-color: var(--adm-err-border);
+  background: var(--adm-err-bg);
+  color: var(--adm-err-text);
+}
+
+html.hp-admin-theme .toast--error svg {
+  color: var(--adm-danger);
+}
+
+html.hp-admin-theme .toast--info {
+  border-color: var(--adm-info-border);
+  background: var(--adm-accent-tint);
+  color: var(--adm-accent-hover);
+}
+
+html.hp-admin-theme .toast--info svg {
+  color: var(--adm-accent);
+}
+
+html.hp-admin-theme .hp-confirm-dialog {
+  border-color: var(--adm-border);
+  background: var(--adm-surface);
+  color: var(--adm-ink);
+}
+
+html.hp-admin-theme .hp-confirm-dialog__icon {
+  background: var(--adm-warn-bg);
+  color: var(--adm-warning);
+}
+
+html.hp-admin-theme .hp-confirm-dialog__icon.is-danger {
+  background: var(--adm-err-bg);
+  color: var(--adm-danger);
+}
+
+html.hp-admin-theme .hp-confirm-dialog p {
+  color: var(--adm-ink-2);
+}
+
+html.hp-admin-theme .hp-confirm-dialog__confirm.is-danger {
+  background: var(--adm-danger) !important;
+  border-color: var(--adm-danger) !important;
 }
 
 html.hp-admin-theme .ap-toolbar__right {
@@ -1208,7 +1277,7 @@ html.hp-admin-theme .adm-alert {
 
 html.hp-admin-theme .adm-alert--error {
   background: var(--adm-err-bg);
-  border-color: #f8c9c9;
+  border-color: var(--adm-err-border);
   color: var(--adm-err-text);
 }
 

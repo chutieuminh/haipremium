@@ -3,6 +3,7 @@ import { Bell, CalendarClock, Copy, Eye, Pause, Pencil, Play, Plus, Search, Tras
 import { api } from '../../../services/api/client';
 import { useCatalog } from '../../catalog/CatalogContext';
 import AnnouncementPreview from '../../notifications/components/AnnouncementPreview';
+import { confirmAction } from '../shared/confirmAction';
 import './announcements.css';
 
 const EMPTY = {
@@ -131,7 +132,11 @@ export function AnnouncementsAdmin({ notify, reloadContent, refreshSignal = 0 })
   };
 
   const remove = async (item) => {
-    if (!window.confirm(`Xóa thông báo “${item.title}”? Khách sẽ không còn nhìn thấy thông báo này.`)) return;
+    const confirmed = await confirmAction(
+      `Xóa thông báo “${item.title}”? Khách sẽ không còn nhìn thấy thông báo này.`,
+      { title: 'Xóa thông báo', confirmLabel: 'Xóa thông báo', danger: true },
+    );
+    if (!confirmed) return;
     try {
       await api.delete(`/admin/announcements/${item.id}`, { auth: true });
       setRows((old) => old.filter((row) => row.id !== item.id));
@@ -200,7 +205,10 @@ export function AnnouncementsAdmin({ notify, reloadContent, refreshSignal = 0 })
         </div>
 
         {loading ? (
-          <div className="admin-announcements__empty">Đang tải danh sách thông báo...</div>
+          <div className="adm-state-box">
+            <span className="adm-spinner" aria-hidden="true" />
+            <span>Đang tải danh sách thông báo...</span>
+          </div>
         ) : visibleRows.length ? (
           <div className="admin-announcements__list">
             {visibleRows.map((item) => {

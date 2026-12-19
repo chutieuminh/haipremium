@@ -32,13 +32,13 @@
 }
 
 .hp-announcement-backdrop--preview {
-  --hpa-brand: #0789c9;
-  --hpa-brand-hover: #0876ae;
-  --hpa-border: #d8e5f3;
+  --hpa-brand: #0284c7;
+  --hpa-brand-hover: #0369a1;
+  --hpa-border: #dce8f5;
   --hpa-surface: #ffffff;
-  --hpa-ink: #10233f;
-  --hpa-ink-2: #334b68;
-  --hpa-bg: #f4f8ff;
+  --hpa-ink: #0f172a;
+  --hpa-ink-2: #334155;
+  --hpa-bg: #f5f9ff;
 }
 
 .hp-announcement {
@@ -358,6 +358,11 @@
   html.hp-user-theme .hp-announcement__acknowledge {
     width: 100%;
     min-height: 46px;
+  }
+
+  html.hp-user-theme .hp-announcement__action {
+    width: 100%;
+    min-height: 44px;
   }
 }
 

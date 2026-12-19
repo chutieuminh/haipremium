@@ -1,22 +1,31 @@
-import { useMemo, useState } from 'react';
-import { Link } from 'react-router-dom';
+import { useEffect, useMemo, useState } from 'react';
+import { Link, useNavigate } from 'react-router-dom';
 import {
+  AlertCircle,
+  ArrowRight,
+  CalendarCheck2,
   CalendarClock,
   Check,
+  ChevronRight,
+  Clock3,
   Copy,
-  Eye,
-  EyeOff,
   Layers,
-  Lock,
+  RefreshCw,
   Search,
   ShieldCheck,
   Store,
   X,
 } from 'lucide-react';
-import { api, assetUrl } from "../../../services/api/client";
+import { assetUrl } from "../../../services/api/client";
+import { warrantyLabel } from '../../catalog/packageDisplay';
+import { formatCurrency } from "../../catalog/productData";
 import { createMicroTiltHandlers } from "../../../shared/utils/tactile3d";
-
-import { formatServiceDate, remainingTimeLabel } from "../serviceRecords";
+import {
+  addServiceDuration,
+  formatServiceDate,
+  parseDuration,
+  remainingTimeLabel,
+} from "../serviceRecords";
 
 const cardTilt = createMicroTiltHandlers(2.2);
 
@@ -28,18 +37,82 @@ const SERVICE_FILTERS = [
   { id: 'pending', label: 'Chờ kích hoạt' },
 ];
 
+const pendingStatuses = new Set(['pending', 'pending_payment', 'payment_review', 'paid', 'processing']);
+const renewalStatuses = {
+  pending: 'Chờ xác nhận',
+  pending_payment: 'Chờ xác nhận',
+  payment_review: 'Đang xử lý',
+  paid: 'Đang xử lý',
+  processing: 'Đang xử lý',
+  completed: 'Đã gia hạn',
+  cancelled: 'Đã hủy',
+  refunded: 'Đã hoàn tiền',
+};
+const isAvailable = (pkg) => pkg.isActive !== false;
+
+function getRenewalStatusTone(status) {
+  if (status === 'completed') return 'active';
+  if (status === 'cancelled' || status === 'refunded') return 'expired';
+  if (status === 'pending' || status === 'pending_payment') return 'expiring';
+  return 'pending';
+}
+
 export default function ActiveServicesPanel({
-  services,
-  onRenewService,
+  services = [],
+  orders = [],
+  catalogProducts = [],
+  settings = {},
+  addToCart,
+  syncing,
+  zaloUrl,
+  focusedKey,
   notify,
 }) {
+  const navigate = useNavigate();
   const [filter, setFilter] = useState('all');
   const [query, setQuery] = useState('');
-  const [deliveriesByOrder, setDeliveriesByOrder] = useState({});
-  const [loadingKey, setLoadingKey] = useState('');
-  const [openKey, setOpenKey] = useState('');
-  const [revealedMap, setRevealedMap] = useState({});
   const [copiedKey, setCopiedKey] = useState('');
+  const [openRenewKey, setOpenRenewKey] = useState(() => focusedKey || '');
+  const [selectedPkgByKey, setSelectedPkgByKey] = useState({});
+  const [renewingKey, setRenewingKey] = useState('');
+
+  useEffect(() => {
+    if (focusedKey) {
+      setOpenRenewKey(focusedKey);
+    }
+  }, [focusedKey]);
+
+  const renewalOrders = useMemo(
+    () =>
+      orders
+        .filter((order) => order.renewalItemId)
+        .sort(
+          (a, b) =>
+            new Date(b.createdAt || 0).getTime() -
+            new Date(a.createdAt || 0).getTime(),
+        ),
+    [orders],
+  );
+
+  const pendingByItem = useMemo(
+    () =>
+      new Map(
+        renewalOrders
+          .filter((order) => pendingStatuses.has(order.orderStatus))
+          .map((order) => [Number(order.renewalItemId), order]),
+      ),
+    [renewalOrders],
+  );
+
+  const renewedItems = useMemo(
+    () =>
+      new Set(
+        orders
+          .filter((order) => order.renewalItemId && order.orderStatus === 'completed')
+          .map((order) => Number(order.renewalItemId)),
+      ),
+    [orders],
+  );
 
   const counts = useMemo(() => {
     const map = { all: services.length, active: 0, expiring: 0, expired: 0, pending: 0 };
@@ -49,36 +122,21 @@ export default function ActiveServicesPanel({
     return map;
   }, [services]);
 
+  const urgentCount = counts.expiring + counts.expired;
+
   const visibleServices = useMemo(() => {
     const q = query.trim().toLocaleLowerCase('vi');
-    return services.filter((s) => {
+    const filtered = services.filter((s) => {
       if (filter !== 'all' && s.state !== filter) return false;
       if (!q) return true;
       return s.productName.toLocaleLowerCase('vi').includes(q)
         || s.packageName.toLocaleLowerCase('vi').includes(q)
         || s.orderCode.toLocaleLowerCase('vi').includes(q);
     });
-  }, [services, filter, query]);
-
-  const toggleDeliveries = async (service) => {
-    const { orderCode: code, key } = service;
-    if (openKey === key) {
-      setOpenKey('');
-      return;
-    }
-    setOpenKey(key);
-    if (deliveriesByOrder[code]) return;
-    setLoadingKey(key);
-    try {
-      const payload = await api.get(`/orders/${encodeURIComponent(code)}/deliveries`, { auth: true });
-      setDeliveriesByOrder((prev) => ({ ...prev, [code]: payload.data || [] }));
-    } catch (error) {
-      notify(error.message || 'Không thể tải thông tin bàn giao.', 'error');
-      setOpenKey((current) => (current === key ? '' : current));
-    } finally {
-      setLoadingKey((current) => (current === key ? '' : current));
-    }
-  };
+    if (!focusedKey) return filtered;
+    const focused = filtered.find((s) => s.key === focusedKey);
+    return focused ? [focused, ...filtered.filter((s) => s !== focused)] : filtered;
+  }, [services, filter, query, focusedKey]);
 
   const copySecret = async (key, value, label = 'Đã sao chép.') => {
     if (!value) return;
@@ -92,6 +150,44 @@ export default function ActiveServicesPanel({
     }
   };
 
+  const canRenewService = (svc) =>
+    settings[svc.state === 'expired' ? 'renew_after' : 'renew_before'] !== 'false';
+
+  const handleToggleRenew = (svc) => {
+    if (openRenewKey === svc.key) {
+      setOpenRenewKey('');
+      return;
+    }
+    if (!canRenewService(svc)) {
+      notify('Cửa hàng chưa cho phép gia hạn ở trạng thái này.', 'error');
+      return;
+    }
+    setOpenRenewKey(svc.key);
+  };
+
+  const handleRenewNow = async (svc, prod, pkg) => {
+    if (!prod || !pkg || syncing || renewingKey || pendingByItem.has(Number(svc.itemId))) return;
+    setRenewingKey(svc.key);
+    try {
+      const ok = await addToCart(prod, pkg, svc.quantity);
+      if (ok) {
+        notify(`Đã chọn gia hạn ${prod.name} (${pkg.name || pkg.label}).`);
+        navigate('/checkout', {
+          state: {
+            renewal: {
+              itemId: svc.itemId,
+              orderCode: svc.orderCode,
+              packageId: pkg.id,
+              quantity: svc.quantity,
+            },
+          },
+        });
+      }
+    } finally {
+      setRenewingKey('');
+    }
+  };
+
   return (
     <section className="acc-section hp-depth-enter">
       {/* Header + Filter Toolbar */}
@@ -99,7 +195,7 @@ export default function ActiveServicesPanel({
         <div className="acc-section-head__top">
           <div>
             <h1><Layers size={18} /> Gói đang sử dụng</h1>
-            <p>Theo dõi thời hạn sử dụng và xem thông tin bàn giao bảo mật.</p>
+            <p>Theo dõi thời hạn sử dụng và gia hạn gói dịch vụ nhanh chóng ngay tại đây.</p>
           </div>
 
           <label className="sp-ticket-search acc-search">
@@ -134,34 +230,59 @@ export default function ActiveServicesPanel({
         </div>
       </div>
 
+      {/* Urgent Warning Callout */}
+      {urgentCount > 0 && (
+        <div className="rnw-alert hp-receipt-enter" role="status">
+          <AlertCircle size={18} />
+          <div>
+            <strong>Bạn có {urgentCount} dịch vụ sắp hết hạn hoặc đã hết hạn</strong>
+            <span>Chọn &ldquo;Gia hạn gói&rdquo; ngay bên dưới để giữ nguyên tài khoản và tránh gián đoạn công việc.</span>
+          </div>
+        </div>
+      )}
+
       {visibleServices.length ? (
         <div className="svc-grid">
           {visibleServices.map((svc) => {
             const isCompleted = svc.orderStatus === 'completed';
-            const isCredOpen = openKey === svc.key;
-            const isLoadingCred = loadingKey === svc.key;
-            const deliveries = deliveriesByOrder[svc.orderCode] || [];
-            const isRevealed = Boolean(revealedMap[svc.key]);
+            const pendingOrder = pendingByItem.get(Number(svc.itemId));
+            const isAlreadyRenewed = renewedItems.has(Number(svc.itemId));
+            const isRenewAllowed = canRenewService(svc);
+            const isRenewOpen = openRenewKey === svc.key && isCompleted && !pendingOrder && !isAlreadyRenewed && isRenewAllowed;
+            const liveProduct = (catalogProducts || []).find((p) =>
+              Number(p.id) === Number(svc.productId) || (svc.productSlug && p.slug === svc.productSlug),
+            );
+            const livePackages = (liveProduct?.packages || []).filter(isAvailable);
+            const currentPackage = livePackages.find((pkg) => String(pkg.id) === String(svc.packageId));
+            const chosenPkgId = selectedPkgByKey[svc.key] ?? currentPackage?.id ?? livePackages[0]?.id;
+            const chosenPkg = livePackages.find((p) => String(p.id) === String(chosenPkgId))
+              || currentPackage
+              || livePackages[0];
+            const duration = parseDuration(chosenPkg?.duration, true);
+            const estimatedDate = addServiceDuration(svc.endDate && svc.endDate > new Date() ? svc.endDate : new Date(), duration);
+            const estimatedEnd = estimatedDate ? formatServiceDate(estimatedDate) : null;
+            const isUnexpiredStack = Boolean(svc.endDate && svc.endDate > new Date());
+            const isFocused = focusedKey === svc.key;
 
             return (
               <article
                 key={svc.key}
-                className={`svc-card tactile-3d is-resting svc-card--${svc.state}`}
+                className={`svc-card tactile-3d is-resting svc-card--${pendingOrder ? 'pending' : svc.state} ${isFocused ? 'is-focused' : ''}`}
                 onPointerMove={cardTilt.onPointerMove}
                 onPointerLeave={cardTilt.onPointerLeave}
               >
                 <div className="svc-card__top">
                   <div className="svc-card__brand">
                     <span className="shop-product__logo">
-                      <img src={assetUrl(svc.logo) || '/assets/brand-icon.svg'} alt="" loading="lazy" onError={(e) => { e.currentTarget.src = '/assets/brand-icon.svg'; }} />
+                      <img src={assetUrl(liveProduct?.logo || svc.logo) || '/assets/brand-icon.svg'} alt="" loading="lazy" onError={(e) => { e.currentTarget.src = '/assets/brand-icon.svg'; }} />
                     </span>
                     <div className="svc-card__title">
                       <h3>{svc.productName}</h3>
                       <span>{svc.packageName}{svc.quantity > 1 ? ` × ${svc.quantity}` : ''}</span>
                     </div>
                   </div>
-                  <span className={`svc-pill svc-pill--${svc.state}`}>
-                    <i /> {svc.stateLabel}
+                  <span className={`svc-pill svc-pill--${pendingOrder ? 'pending' : svc.state}`}>
+                    <i /> {pendingOrder ? renewalStatuses[pendingOrder.orderStatus] : svc.stateLabel}
                   </span>
                 </div>
 
@@ -208,94 +329,158 @@ export default function ActiveServicesPanel({
                   </div>
                 </div>
 
-                {/* Secure Delivery Credentials Drawer */}
-                {isCredOpen && (
-                  <div className="svc-cred-drawer hp-receipt-enter">
-                    <div className="svc-cred-drawer__head">
-                      <span><Lock size={13} /> Thông tin bàn giao bảo mật</span>
-                      {deliveries.length > 0 && (
-                        <button
-                          type="button"
-                          className="hp-credential-toggle pressable"
-                          onClick={() => setRevealedMap((m) => ({ ...m, [svc.key]: !m[svc.key] }))}
-                        >
-                          {isRevealed ? <><EyeOff size={12} /> Ẩn bớt</> : <><Eye size={12} /> Hiện thông tin</>}
-                        </button>
-                      )}
+                {/* Pending Renewal State */}
+                {pendingOrder && (
+                  <div className="rnw-v2-pending-box hp-receipt-enter">
+                    <div className="rnw-v2-pending-box__head">
+                      <Clock3 size={15} />
+                      <strong>Đã gửi yêu cầu gia hạn</strong>
                     </div>
+                    <p>
+                      Đơn <code>{pendingOrder.orderCode}</code> ({pendingOrder.items?.[0]?.packageName || svc.packageName}) đang ở trạng thái <strong>{renewalStatuses[pendingOrder.orderStatus]}</strong>.
+                    </p>
+                  </div>
+                )}
 
-                    {isLoadingCred ? (
-                      <div className="svc-cred-empty">Đang giải mã dữ liệu bàn giao an toàn...</div>
-                    ) : deliveries.length ? (
-                      <div className="svc-cred-list">
-                        {deliveries.map((del) => {
-                          const rows = [
-                            del.loginEmail && ['Email đăng nhập', del.loginEmail],
-                            del.loginUsername && ['Tên đăng nhập', del.loginUsername],
-                            del.password && ['Mật khẩu', del.password],
-                            del.activationCode && ['Mã kích hoạt / Key', del.activationCode],
-                            del.recoveryInfo && ['Thông tin khôi phục', del.recoveryInfo],
-                            del.additionalInformation && ['Hướng dẫn thêm', del.additionalInformation],
-                          ].filter(Boolean);
-
-                          return (
-                            <div className="svc-cred-block" key={del.id}>
-                              {del.expiresAt && (
-                                <small className="svc-cred-exp">
-                                  Hạn sử dụng ghi nhận: {formatServiceDate(del.expiresAt)}
-                                </small>
-                              )}
-                              {rows.map(([label, val]) => {
-                                const k = `${del.id}-${label}`;
-                                return (
-                                  <div className="hp-credential-row" key={k}>
-                                    <div className="svc-cred-val">
-                                      <small>{label}</small>
-                                      <span className={`hp-credential-secret ${isRevealed ? 'is-revealed' : ''}`}>
-                                        {val}
-                                      </span>
-                                    </div>
-                                    <button
-                                      type="button"
-                                      className={`hp-copy-btn pressable ${copiedKey === k ? 'is-copied' : ''}`}
-                                      onClick={() => copySecret(k, val, `Đã sao chép ${label.toLowerCase()}.`)}
-                                    >
-                                      {copiedKey === k ? <><Check size={12} /> Đã chép</> : <><Copy size={12} /> Chép</>}
-                                    </button>
-                                  </div>
-                                );
-                              })}
-                            </div>
-                          );
-                        })}
+                {/* Inline Renewal Package Picker */}
+                {isRenewOpen && (
+                  <div className="svc-cred-drawer hp-receipt-enter">
+                    {livePackages.length > 0 ? (
+                      <div className="rnw-tiers">
+                        <div className="rnw-tiers__head">
+                          <small>Chọn gói gia hạn</small>
+                          <span>{livePackages.length} lựa chọn</span>
+                        </div>
+                        {!currentPackage && (
+                          <p className="rnw-fallback-note">
+                            Gói cũ đã ngừng bán. Hãy chọn gói thay thế phù hợp bên dưới hoặc liên hệ shop.
+                          </p>
+                        )}
+                        <div className="rnw-tier-list">
+                          {livePackages.map((pkg) => {
+                            const active = String(chosenPkg?.id) === String(pkg.id);
+                            const isCurrent = String(pkg.id) === String(svc.packageId);
+                            return (
+                              <button
+                                key={pkg.id}
+                                type="button"
+                                className={`rnw-tier-btn rnw-v2-tier pressable ${active ? 'is-active' : ''}`}
+                                aria-pressed={active}
+                                onClick={() => setSelectedPkgByKey((prev) => ({ ...prev, [svc.key]: pkg.id }))}
+                              >
+                                <span className="rnw-v2-tier__left">
+                                  <span className={`rnw-v2-radio ${active ? 'is-checked' : ''}`} aria-hidden="true">
+                                    {active && <Check size={11} strokeWidth={3} />}
+                                  </span>
+                                  <span className="rnw-v2-tier__copy">
+                                    <span className="rnw-v2-tier__name">
+                                      {pkg.name || pkg.label}
+                                      {isCurrent && <em className="rnw-v2-current-pill">Gói hiện tại</em>}
+                                    </span>
+                                    {(pkg.duration || pkg.warrantyDays > 0) && (
+                                      <small>
+                                        {[pkg.duration, warrantyLabel(pkg)].filter(Boolean).join(' · ')}
+                                      </small>
+                                    )}
+                                  </span>
+                                </span>
+                                <b>{formatCurrency(pkg.price)}</b>
+                              </button>
+                            );
+                          })}
+                        </div>
                       </div>
                     ) : (
-                      <div className="svc-cred-empty">
-                        Gói này được kích hoạt trực tiếp trên tài khoản / email cá nhân của bạn hoặc đã bàn giao qua Zalo hỗ trợ.
+                      <p className="rnw-fallback-note">
+                        Gói sản phẩm hiện không còn mở bán tự động. Nhấn liên hệ để shop báo giá gia hạn riêng.
+                      </p>
+                    )}
+
+                    {chosenPkg && (
+                      <div className="rnw-v2-forecast">
+                        <CalendarCheck2 size={15} />
+                        <span>
+                          {estimatedEnd ? (
+                            <>
+                              {isUnexpiredStack
+                                ? 'Gia hạn cộng dồn thời gian còn lại. '
+                                : 'Gia hạn tính từ khi kích hoạt lại. '}
+                              Hạn mới dự kiến đến <strong>{estimatedEnd}</strong>.
+                            </>
+                          ) : (
+                            'Shop sẽ xác nhận hạn sử dụng mới khi xử lý yêu cầu gia hạn.'
+                          )}
+                        </span>
                       </div>
                     )}
+
+                    <div className="rnw-card__foot">
+                      <div className="rnw-price-box">
+                        <small>Giá gói gia hạn</small>
+                        <strong>
+                          {chosenPkg
+                            ? formatCurrency(Number(chosenPkg.price) * svc.quantity)
+                            : '—'}
+                        </strong>
+                      </div>
+
+                      <div className="rnw-card__btns">
+                        {liveProduct && chosenPkg ? (
+                          <button
+                            type="button"
+                            className="button button--primary co-submit-btn pressable"
+                            disabled={syncing || renewingKey === svc.key}
+                            onClick={() => handleRenewNow(svc, liveProduct, chosenPkg)}
+                          >
+                            {renewingKey === svc.key ? (
+                              <><span className="auth-spinner" aria-hidden="true" /> Đang tạo...</>
+                            ) : (
+                              <>Gia hạn ngay <ArrowRight size={15} /></>
+                            )}
+                          </button>
+                        ) : zaloUrl ? (
+                          <a className="button button--primary pressable" href={zaloUrl} target="_blank" rel="noreferrer">
+                            Liên hệ cửa hàng
+                          </a>
+                        ) : (
+                          <button
+                            type="button"
+                            className="button button--primary pressable"
+                            disabled
+                            onClick={() => notify?.('Cửa hàng chưa cấu hình kênh liên hệ.', 'info')}
+                          >
+                            Chưa có kênh liên hệ
+                          </button>
+                        )}
+                      </div>
+                    </div>
                   </div>
                 )}
 
                 {/* Action Row */}
-                <div className={`svc-card__actions ${isCompleted ? 'svc-card__actions--paired' : 'svc-card__actions--single'}`}>
-                  {isCompleted && (
+                <div className="svc-card__actions svc-card__actions--single">
+                  {pendingOrder ? (
+                    <Link
+                      className="svc-act-btn svc-act-btn--primary pressable"
+                      to={`/checkout?order=${encodeURIComponent(pendingOrder.orderCode)}`}
+                    >
+                      Xem đơn gia hạn <ArrowRight size={14} />
+                    </Link>
+                  ) : (
                     <button
                       type="button"
-                      className={`svc-act-btn svc-act-btn--primary pressable ${isCredOpen ? 'is-open' : ''}`}
-                      onClick={() => toggleDeliveries(svc)}
+                      className={`svc-act-btn ${isCompleted && !isAlreadyRenewed ? 'svc-act-btn--primary' : ''} pressable ${isRenewOpen ? 'is-open' : ''}`}
+                      disabled={!isCompleted || isAlreadyRenewed}
+                      onClick={() => handleToggleRenew(svc)}
                     >
-                      {isCredOpen ? 'Ẩn thông tin nhận' : 'Xem tài khoản / Key'}
+                      <RefreshCw size={14} />{' '}
+                      {isAlreadyRenewed
+                        ? 'Đã gia hạn'
+                        : isRenewOpen
+                          ? 'Thu gọn gia hạn'
+                          : 'Gia hạn gói'}
                     </button>
                   )}
-                  <button
-                    type="button"
-                    className="svc-act-btn pressable"
-                    disabled={!isCompleted}
-                    onClick={() => onRenewService(svc)}
-                  >
-                    Gia hạn gói
-                  </button>
                 </div>
               </article>
             );
@@ -313,11 +498,57 @@ export default function ActiveServicesPanel({
         <div className="acc-empty-card">
           <span className="support-empty__icon"><Layers size={24} /></span>
           <strong>Bạn chưa có dịch vụ nào</strong>
-          <p>Các gói ChatGPT Plus, Microsoft 365, Canva Pro, Autodesk... sau khi đặt mua sẽ hiển thị tập trung tại đây để quản lý thời hạn và nhận bàn giao.</p>
+          <p>Các gói ChatGPT Plus, Microsoft 365, Canva Pro, Autodesk... sau khi đặt mua sẽ hiển thị tập trung tại đây để quản lý thời hạn và gia hạn.</p>
           <Link to="/" className="button button--primary pressable">
             <Store size={15} /> Khám phá cửa hàng
           </Link>
         </div>
+      )}
+
+      {/* Renewal Order History */}
+      {renewalOrders.length > 0 && (
+        <section className="acc-card-clean">
+          <div className="acc-card-clean__head">
+            <div>
+              <h2>Lịch sử đơn gia hạn</h2>
+              <p className="acc-card-clean__sub">
+                Theo dõi các yêu cầu gia hạn đã gửi và kiểm tra trạng thái xác nhận.
+              </p>
+            </div>
+            <span className="rnw-v2-count-pill">{renewalOrders.length} đơn</span>
+          </div>
+          <div className="acc-recent-list">
+            {renewalOrders.map((order) => {
+              const tone = getRenewalStatusTone(order.orderStatus);
+              const firstItem = order.items?.[0];
+              const title = [firstItem?.productName, firstItem?.packageName].filter(Boolean).join(' · ') || 'Đơn gia hạn';
+              return (
+                <Link
+                  key={order.id}
+                  className="acc-recent-item"
+                  to={`/checkout?order=${encodeURIComponent(order.orderCode)}`}
+                >
+                  <div className="acc-recent-item__left">
+                    <div className="acc-recent-item__top">
+                      <code>{order.orderCode}</code>
+                      <span className={`svc-pill svc-pill--${tone}`}>
+                        <i /> {renewalStatuses[order.orderStatus] || order.statusLabel}
+                      </span>
+                    </div>
+                    <strong>{title}</strong>
+                    {order.createdAt && (
+                      <small>{formatServiceDate(order.createdAt)}</small>
+                    )}
+                  </div>
+                  <div className="acc-recent-item__right">
+                    <b>{formatCurrency(order.total)}</b>
+                    <ChevronRight size={15} aria-hidden="true" />
+                  </div>
+                </Link>
+              );
+            })}
+          </div>
+        </section>
       )}
     </section>
   );

@@ -117,7 +117,7 @@ export default function CheckoutPage() {
         <div className="container empty-state">
           <h1>Chưa chọn sản phẩm</h1>
           <Link
-            to={renewal ? "/renew" : "/"}
+            to={renewal ? "/services" : "/"}
             className="button button--primary"
           >
             {renewal ? "Chọn lại gói gia hạn" : "Về cửa hàng"}
@@ -141,9 +141,9 @@ export default function CheckoutPage() {
   return (
     <div className="page page--muted co-page co-v2">
       <div className="co-v2-topbar">
-        <Link className="co-v2-back pressable" to={renewal ? "/renew" : "/"}>
+        <Link className="co-v2-back pressable" to={renewal ? "/services" : "/"}>
           <ArrowLeft size={15} />{" "}
-          {renewal ? "Quay lại gia hạn" : "Quay lại cửa hàng"}
+          {renewal ? "Quay lại gói đang sử dụng" : "Quay lại cửa hàng"}
         </Link>
 
         <ol className="co-v2-stepper" aria-label="Tiến trình đặt hàng">

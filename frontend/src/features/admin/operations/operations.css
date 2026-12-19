@@ -153,8 +153,8 @@
 .hp-admin-toolbar input:focus,
 .hp-admin-toolbar select:focus {
   outline: none;
-  border-color: var(--adm-accent, #1f2328);
-  box-shadow: 0 0 0 3px rgba(31, 35, 40, 0.1);
+  border-color: var(--adm-accent);
+  box-shadow: 0 0 0 3px var(--adm-focus-shadow);
 }
 
 .hp-admin-toolbar label {
@@ -179,8 +179,8 @@
   max-width: 100%;
   padding: 4px;
   border-radius: 12px;
-  background: var(--adm-sidebar, #ebecef);
-  border: 1px solid var(--adm-border, #dcdfe5);
+  background: var(--adm-subtle);
+  border: 1px solid var(--adm-border);
   gap: 4px;
 }
 
@@ -247,8 +247,8 @@
 }
 
 .admin-inline-search:focus-within {
-  border-color: var(--adm-accent, #1f2328);
-  box-shadow: 0 0 0 3px rgba(31, 35, 40, 0.1);
+  border-color: var(--adm-accent);
+  box-shadow: 0 0 0 3px var(--adm-focus-shadow);
 }
 
 .admin-inline-search input {
@@ -618,8 +618,8 @@
 }
 
 .hp-stepup-input:focus-within {
-  border-color: var(--adm-accent, #1f2328);
-  box-shadow: 0 0 0 3px rgba(31, 35, 40, 0.1);
+  border-color: var(--adm-accent);
+  box-shadow: 0 0 0 3px var(--adm-focus-shadow);
 }
 
 .hp-stepup-input input {
@@ -1152,24 +1152,24 @@
 
 .hp-toggle__track {
   position: relative;
-  width: 46px;
-  height: 26px;
+  width: 40px;
+  height: 22px;
   border-radius: 999px;
   background: var(--adm-border-strong);
-  transition: background-color 0.18s ease;
+  transition: background-color 0.16s ease;
 }
 
 .hp-toggle__track::after {
   content: "";
   position: absolute;
-  top: 3px;
-  left: 3px;
-  width: 20px;
-  height: 20px;
+  top: 2px;
+  left: 2px;
+  width: 18px;
+  height: 18px;
   border-radius: 50%;
   background: var(--adm-surface);
-  box-shadow: 0 1px 4px rgba(15, 23, 42, 0.24);
-  transition: transform 0.18s cubic-bezier(0.22, 1, 0.36, 1);
+  box-shadow: 0 1px 2px rgba(15, 23, 42, 0.22);
+  transition: transform 0.16s ease;
 }
 
 .hp-toggle input:checked + .hp-toggle__track {
@@ -1177,12 +1177,13 @@
 }
 
 .hp-toggle input:checked + .hp-toggle__track::after {
-  transform: translateX(20px);
+  transform: translateX(18px);
 }
 
 .hp-toggle input:focus-visible + .hp-toggle__track {
-  outline: 2px solid var(--adm-accent, #1f2328);
+  outline: 2px solid var(--adm-accent);
   outline-offset: 2px;
+  box-shadow: 0 0 0 3px var(--adm-focus-shadow);
 }
 
 .hp-sa-maint-msg {
@@ -2295,8 +2296,8 @@
 }
 
 .hp-sa-pass-wrap:focus-within {
-  border-color: var(--adm-accent, #1f2328);
-  box-shadow: 0 0 0 3px rgba(31, 35, 40, 0.08);
+  border-color: var(--adm-accent);
+  box-shadow: 0 0 0 3px var(--adm-focus-shadow);
 }
 
 .hp-sa-pass-wrap input,
@@ -3432,12 +3433,21 @@
 .hp-fin-badge {
   display: inline-flex;
   align-items: center;
+  gap: 6px;
   padding: 2px 9px;
   border-radius: 999px;
   font-size: 11.5px;
   font-weight: 600;
   white-space: nowrap;
   border: 1px solid transparent;
+}
+
+.hp-fin-badge::before {
+  content: "";
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: currentColor;
 }
 
 .hp-fin-badge.is-warn {
@@ -3915,18 +3925,18 @@
   display: flex;
   align-items: center;
   justify-content: space-between;
-  gap: 16px;
-  padding: 12px 14px;
+  gap: 14px;
+  padding: 11px 13px;
   border: 1px solid var(--adm-border);
   border-radius: 10px;
-  background: var(--adm-canvas);
+  background: var(--adm-surface);
   cursor: pointer;
-  transition: border-color 140ms ease, background-color 140ms ease;
+  transition: border-color 0.15s ease, background-color 0.15s ease;
 }
 
 .as-switch-row:hover {
   border-color: var(--adm-border-strong);
-  background: var(--adm-canvas);
+  background: var(--adm-subtle);
 }
 
 .as-switch-row__copy {
@@ -3973,18 +3983,20 @@
 }
 
 .as-switch__thumb {
+  position: absolute;
+  top: 2px;
+  left: 2px;
   width: 18px;
   height: 18px;
   border-radius: 999px;
   background: var(--adm-surface);
-  box-shadow: 0 1px 2px rgba(15, 23, 42, 0.25);
-  transform: translateX(2px);
-  transition: transform 160ms ease;
+  box-shadow: 0 1px 2px rgba(15, 23, 42, 0.22);
+  transition: transform 0.16s ease;
   pointer-events: none;
 }
 
 .as-switch.is-on .as-switch__thumb {
-  transform: translateX(20px);
+  transform: translateX(18px);
 }
 
 .as-switch:has(.as-switch__input:focus-visible) {

@@ -48,17 +48,17 @@
 
 /* Automatic adaptation if an error occurs inside /admin */
 html.hp-admin-theme .eb-shell {
-  --eb-bg: #f3f4f6;
-  --eb-subtle: #f7f8fa;
-  --eb-border: #dcdfe5;
-  --eb-border-strong: #c2c7d0;
-  --eb-ink: #181a1f;
-  --eb-ink-2: #4b525e;
-  --eb-muted: #6b7280;
-  --eb-brand: #1f2328;
-  --eb-brand-hover: #323840;
-  --eb-brand-soft: #eceef2;
-  --eb-brand-text: #1f2328;
+  --eb-bg: var(--adm-canvas, #f8fafc);
+  --eb-subtle: var(--adm-subtle, #f1f5f9);
+  --eb-border: var(--adm-border, #e2e8f0);
+  --eb-border-strong: var(--adm-border-strong, #cbd5e1);
+  --eb-ink: var(--adm-ink, #0f172a);
+  --eb-ink-2: var(--adm-ink-2, #334155);
+  --eb-muted: var(--adm-muted, #64748b);
+  --eb-brand: var(--adm-accent, #2563eb);
+  --eb-brand-hover: var(--adm-accent-hover, #1d4ed8);
+  --eb-brand-soft: var(--adm-accent-tint, #eff6ff);
+  --eb-brand-text: var(--adm-accent-hover, #1d4ed8);
 }
 
 .eb-container {
